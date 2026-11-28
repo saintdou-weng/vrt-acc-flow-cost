@@ -1,0 +1,125 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Odd Color 找不同色</title><link rel="stylesheet" href="game.css"></head><body><canvas id="cv"></canvas>
+<script src="engine.js"></script><script>
+/* 找不同色（原創眼力益智，2026-11-28）：一整片一樣顏色的圖案裡，只有「一個」顏色稍微不一樣，找到它、直接點它就對了。
+   每關 8 回合（上方有回合數和小圓點進度），8 回合都找到就過關（無限關）。
+   難度慢慢增加：格子從 2×2 → 3×3 → … 最多 7×7；顏色差距（亮度／飽和度／色相）越來越小，但永遠保留看得出來的最小差距（亮度至少差 6%），前幾關非常明顯。
+   每回合有時間條（前面 10 秒，慢慢減到最少 5 秒）。點錯或時間到扣一顆心（每關 3 顆心），心用完就輸（可以接關）；點錯後會閃一下正確的那一格，讓大家學會看。
+   圖案會換：圓角方塊、圓形、六角形、花、小魚（全部向量畫）。後面的關卡有時候不是顏色不同，而是形狀小細節不同（例如有一條魚游的方向相反）。
+   連續答對有連擊加分，答得快有 FAST 加分。
+   操作：直接點格子（主要）；也可以用搖桿／十字鍵移動黃框（按住會連續移動），A 鍵選擇。
+   3 種模式（角色）：COLOR（只比顏色）、SHAPE（只比形狀／方向，時間多 2 秒）、MIX（兩種混合，分數 ×1.5）。 */
+const VW=160,VH=256,GX=6,GY=36,GS=148,ROUNDS=8;
+const MODES=[{n:'COLOR',c:'#ff6b9a'},{n:'SHAPE',c:'#4dc3ff'},{n:'MIX',c:'#ffc23d'}];
+let lv,mode,R,round,cols,rows,tiles,odd,phase,pt,tLeft,tMax,combo,parts,floats,cur,curVis,rep,tt=0,shake,bgH,wrongI,kind,diffType,base,att;
+function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hsl(h,s,l){return 'hsl('+h+','+Math.max(0,Math.min(100,s))+'%,'+Math.max(0,Math.min(100,l))+'%)'}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function burst(x,y,n,c,s){for(let i=0;i<n;i++){const a=Math.random()*7,v=(s||50)*(.3+Math.random());parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-10,t:.4+Math.random()*.4,c,r:.8+Math.random()*1.4})}}
+/* 難度 0..1（大約 25 關到頂） */
+function diff(){return Math.min(1,(lv-1+round/ROUNDS)/25)}
+function gridN(){return Math.min(7,2+Math.floor((lv-1)/2)+(round>=4?1:0))}
+const SHAPES=['rsq','circle','hex','flower','fish'];
+function newRound(){att++;const f=diff(),n=gridN();cols=rows=n;
+  const pool=SHAPES.slice(0,Math.min(5,2+Math.floor((lv-1)/1)));kind=pool[Math.floor(R()*pool.length)];
+  let shapeDiff=mode===1?1:mode===0?0:(lv>=3&&R()<.4?1:0);
+  if(shapeDiff&&kind==='hex'&&lv<6)kind='fish';
+  base={h:Math.floor(R()*360),s:55+R()*20,l:46+R()*12};
+  const o={h:base.h,s:base.s,l:base.l,rot:0,sq:1,pet:6,flip:1};
+  if(shapeDiff){diffType='shape';
+    if(kind==='fish')o.flip=-1;else if(kind==='rsq')o.rot=(45-f*25)*Math.PI/180;else if(kind==='circle')o.sq=.62+f*.18;else if(kind==='hex')o.rot=Math.PI/6;else o.pet=f<.7?4:5}
+  else{const t=R(),sg=base.l>52?-1:1;
+    if(t<.6||lv<3){diffType='light';o.l=base.l+sg*Math.max(6,32-f*26)}
+    else if(t<.8){diffType='sat';o.s=base.s+(base.s>60?-1:1)*Math.max(20,48-f*28);if(o.s>100)o.s=100}
+    else{diffType='hue';o.h=base.h+(R()<.5?-1:1)*Math.max(14,40-f*26)}}
+  tiles=[];for(let i=0;i<n*n;i++)tiles.push({h:base.h,s:base.s,l:base.l,rot:0,sq:1,pet:6,flip:1,pop:0,shk:0,d:R()*.15});
+  odd=Math.floor(R()*n*n);Object.assign(tiles[odd],o);
+  tMax=Math.max(5,10-(lv-1)*.22-round*.05)+(mode===1?2:0);tLeft=tMax;phase='in';pt=0;wrongI=-1;
+  cur.c=Math.min(cur.c,n-1);cur.r=Math.min(cur.r,n-1)}
+function cell(){return GS/cols}
+function tileXY(i){const c=cell();return{x:GX+(i%cols+.5)*c,y:GY+(Math.floor(i/cols)+.5)*c}}
+function pick(G,i){if(phase!=='in'&&phase!=='play')return;if(i<0||i>=tiles.length)return;cur.c=i%cols;cur.r=Math.floor(i/cols);
+  const p=tileXY(i);
+  if(i===odd){combo++;const fast=tLeft>tMax*.6;let pts=Math.round((50+lv*10+combo*10+(fast?50:0))*(mode===2?1.5:1));G.add(pts);
+    tiles[i].pop=.01;burst(p.x,p.y,22,hsl(tiles[i].h,tiles[i].s,tiles[i].l+15),60);burst(p.x,p.y,8,'#fff',40);
+    floats.push({x:p.x,y:p.y-8,s:'+'+pts,t:.9,c:'#fff'});if(fast)floats.push({x:VW/2,y:GY+GS+14,s:'FAST!',t:.9,c:'#ffe14d',big:1});
+    if(combo>=2)floats.push({x:VW/2,y:GY+GS+28,s:'COMBO X'+combo,t:.9,c:'#ff8fd0'});
+    G.sfx.coin();round++;phase='good';pt=0}
+  else{miss(G,i)}}
+function miss(G,i){combo=0;G.lives--;shake=.35;G.sfx.hit();G.beep(150,.18,'triangle',.06,90);wrongI=i;if(i>=0)tiles[i].shk=.4;
+  floats.push({x:VW/2,y:GY+GS+14,s:i<0?'TIME UP!':'MISS!',t:1,c:'#ff6b6b',big:1});phase='bad';pt=0;
+  if(G.lives<=0){G.lives=0}}
+/* 圖案（單位：半徑 r） */
+function shapePath(g,k,r,t){g.beginPath();
+  if(k==='rsq'){const a=r*.86;rr(g,-a,-a,a*2,a*2,a*.38)}
+  else if(k==='circle'){g.ellipse(0,0,r*.9,r*.9*t.sq,0,0,7)}
+  else if(k==='hex'){for(let j=0;j<6;j++){const a=j*Math.PI/3;g[j?'lineTo':'moveTo'](Math.cos(a)*r*.95,Math.sin(a)*r*.95)}g.closePath()}
+  else if(k==='flower'){const n=t.pet;for(let j=0;j<n;j++){const a=j*Math.PI*2/n-Math.PI/2,px=Math.cos(a)*r*.6,py=Math.sin(a)*r*.6;g.moveTo(px+r*.33,py);g.arc(px,py,r*.33,0,7)}g.moveTo(r*.36,0);g.arc(0,0,r*.36,0,7)}
+  else if(k==='fish'){g.ellipse(r*.12,0,r*.66,r*.48,0,0,7);g.moveTo(-r*.42,0);g.lineTo(-r*.95,-r*.5);g.quadraticCurveTo(-r*.8,0,-r*.95,r*.5);g.closePath()}}
+function drawTile(g,x,y,r,t,k,alpha){g.save();g.translate(x,y);if(t.rot)g.rotate(t.rot);if(k==='fish'&&t.flip<0)g.scale(-1,1);
+  if(alpha!=null)g.globalAlpha=alpha;
+  g.save();g.translate(r*.06,r*.12);g.fillStyle='rgba(30,20,60,.22)';shapePath(g,k,r,t);g.fill();g.restore();
+  const gr=g.createLinearGradient(0,-r,0,r);gr.addColorStop(0,hsl(t.h,t.s,t.l+7));gr.addColorStop(1,hsl(t.h,t.s,t.l-7));g.fillStyle=gr;shapePath(g,k,r,t);g.fill();
+  g.save();shapePath(g,k,r,t);g.clip();g.fillStyle='rgba(255,255,255,.28)';g.beginPath();g.ellipse(-r*.25,-r*.55,r*.75,r*.38,-.3,0,7);g.fill();g.fillStyle='rgba(0,0,0,.08)';g.fillRect(-r,r*.55,r*2,r);g.restore();
+  if(k!=='flower'){g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=Math.max(.3,r*.05);shapePath(g,k,r,t);g.stroke()}
+  if(k==='flower'){g.fillStyle='rgba(255,250,220,.9)';g.beginPath();g.arc(0,0,r*.2,0,7);g.fill()}
+  if(k==='fish'){g.fillStyle='#fff';g.beginPath();g.arc(r*.42,-r*.1,r*.15,0,7);g.fill();g.fillStyle='#1a1530';g.beginPath();g.arc(r*.46,-r*.1,r*.08,0,7);g.fill();
+    g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=r*.05;g.beginPath();g.arc(r*.05,0,r*.28,-1.1,1.1);g.stroke()}
+  g.restore()}
+function heart(g,x,y,s,c){g.fillStyle=c;g.beginPath();g.moveTo(x,y+s*.9);g.bezierCurveTo(x-s*1.6,y-s*.2,x-s*.8,y-s*1.3,x,y-s*.45);g.bezierCurveTo(x+s*.8,y-s*1.3,x+s*1.6,y-s*.2,x,y+s*.9);g.fill()}
+function act(G){pick(G,cur.r*cols+cur.c)}
+GE.run({id:'oddcolor',title:'ODD COLOR',w:VW,h:VH,chars:MODES.map(m=>m.n),lives:3,
+ start(G,l,ch){lv=l;mode=G.char;G.lives=3;R=rng(l*7919+mode*101+13);round=0;att=0;combo=0;parts=[];floats=[];cur={c:0,r:0};curVis=0;rep=0;shake=0;bgH=(l*47)%360;newRound();
+   if(!window._ocTap){window._ocTap=1;const cv=document.getElementById('cv');cv.addEventListener('pointerdown',e=>{const A=window.GE_API;if(!A||A.mode!=='play')return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*VW,y=(e.clientY-r.top)/r.height*VH;
+     if(x<GX||y<GY||x>=GX+GS||y>=GY+GS)return;const c=Math.floor((x-GX)/cell()),rw=Math.floor((y-GY)/cell());curVis=0;pick(A,rw*cols+c)})}
+   window._ocS={get oddIndex(){return odd},get cols(){return cols},get rows(){return rows},get phase(){return phase},get round(){return round},get cur(){return cur},get curVis(){return curVis},GX,GY,GS}},
+ step(G,dt,k,pr){tt+=dt;shake=Math.max(0,shake-dt);pt+=dt;
+   tiles.forEach(t=>{if(t.pop>0)t.pop+=dt;t.shk=Math.max(0,t.shk-dt)});
+   parts.forEach(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=60*dt;q.t-=dt});parts=parts.filter(q=>q.t>0);floats.forEach(f=>{f.y-=12*dt;f.t-=dt});floats=floats.filter(f=>f.t>0);
+   /* 游標：一按就動，按住 0.3 秒後每 0.16 秒連續移動 */
+   let dx=0,dy=0;if(pr.L)dx=-1;else if(pr.R)dx=1;else if(pr.U)dy=-1;else if(pr.D)dy=1;
+   if(dx||dy)rep=.3;else{const ax=G.ax,ay=G.ay;if(Math.abs(ax)>.5||Math.abs(ay)>.5){rep-=dt;if(rep<=0){if(Math.abs(ax)>=Math.abs(ay))dx=ax<0?-1:1;else dy=ay<0?-1:1;rep=.16}}else rep=0}
+   if(dx||dy){curVis=1;cur.c=Math.max(0,Math.min(cols-1,cur.c+dx));cur.r=Math.max(0,Math.min(rows-1,cur.r+dy));G.sfx.move()}
+   if(pr.A){if(!curVis)curVis=1;else act(G)}
+   if(phase==='in'){if(pt>.3)phase='play'}
+   if(phase==='in'||phase==='play'){tLeft-=dt;if(tLeft<=0){tLeft=0;miss(G,-1)}}
+   else if(phase==='good'){if(pt>.5){if(round>=ROUNDS){G.add(300+lv*20+G.lives*100);G.win();return}newRound()}}
+   else if(phase==='bad'){if(pt>1.1){if(G.lives<=0){G.lose();return}newRound()}}},
+ draw(G){const g=G.g,M=MODES[G.char];
+   const bg=g.createLinearGradient(0,0,VW,VH);bg.addColorStop(0,hsl(bgH,70,88));bg.addColorStop(.55,hsl(bgH+40,60,82));bg.addColorStop(1,hsl(bgH+90,55,76));g.fillStyle=bg;g.fillRect(0,0,VW,VH);
+   g.fillStyle='rgba(255,255,255,.25)';for(let i=0;i<7;i++){const x=(i*53+tt*4)%(VW+40)-20,y=40+((i*71)%200);g.beginPath();g.arc(x,y,8+(i%3)*6,0,7);g.fill()}
+   g.save();if(shake>0)g.translate((Math.random()-.5)*shake*8,(Math.random()-.5)*shake*5);
+   /* 盤子 */
+   g.fillStyle='rgba(60,40,110,.18)';rr(g,GX-3,GY-1,GS+6,GS+6,8);g.fill();g.fillStyle='#fbf9ff';rr(g,GX-3,GY-3,GS+6,GS+6,8);g.fill();g.strokeStyle='rgba(120,100,180,.25)';g.lineWidth=.6;g.stroke();
+   const c=cell(),r0=c*.42;
+   tiles.forEach((t,i)=>{const p=tileXY(i);let s=1,a=null;
+     if(phase==='in'){const q=Math.max(0,Math.min(1,(pt-t.d)/.18));s=q<1?q*1.12:1;}
+     if(t.pop>0){s=1+t.pop*1.4;a=Math.max(0,1-t.pop*2.2)}
+     else if(phase==='good'&&i!==odd){s=1-Math.min(1,pt*2)*.1}
+     let x=p.x;if(t.shk>0)x+=Math.sin(t.shk*60)*t.shk*5;
+     if(s>0&&(a==null||a>0))drawTile(g,x,p.y,r0*s,t,kind,a)});
+   /* 點錯：閃正確那格 */
+   if(phase==='bad'){const p=tileXY(odd),on=Math.floor(pt*6)%2===0,R2=c*.5;g.strokeStyle=on?'#22c55e':'rgba(34,197,94,.4)';g.lineWidth=1.6;g.beginPath();g.arc(p.x,p.y,R2,0,7);g.stroke();g.fillStyle='#22c55e';g.beginPath();g.moveTo(p.x,p.y-R2-1);g.lineTo(p.x-3,p.y-R2-5);g.lineTo(p.x+3,p.y-R2-5);g.fill();
+     if(wrongI>=0){const w=tileXY(wrongI);g.strokeStyle='#ef4444';g.lineWidth=1.2;g.beginPath();g.moveTo(w.x-c*.25,w.y-c*.25);g.lineTo(w.x+c*.25,w.y+c*.25);g.moveTo(w.x+c*.25,w.y-c*.25);g.lineTo(w.x-c*.25,w.y+c*.25);g.stroke()}}
+   if(curVis){const x=GX+cur.c*c,y=GY+cur.r*c,pu=Math.sin(tt*7)*.6;g.strokeStyle='#ffb000';g.lineWidth=1.4;rr(g,x+1-pu,y+1-pu,c-2+pu*2,c-2+pu*2,3);g.stroke()}
+   parts.forEach(q=>{g.globalAlpha=Math.min(1,q.t*3);g.fillStyle=q.c;g.beginPath();g.arc(q.x,q.y,q.r,0,7);g.fill()});g.globalAlpha=1;
+   g.restore();
+   /* 上方：心、回合、時間條 */
+   g.fillStyle='rgba(40,25,80,.55)';g.fillRect(0,9,VW,13);
+   for(let i=0;i<3;i++)heart(g,7+i*9,15.5,3,i<G.lives?'#ff4d6d':'rgba(255,255,255,.25)');
+   G.text(g,'ROUND '+Math.min(ROUNDS,round+(phase==='good'?0:1))+'/'+ROUNDS,VW-3,13,'#fff',1,'r');
+   G.text(g,M.n,62,13,M.c,1,'c');
+   for(let i=0;i<ROUNDS;i++){const x=VW/2-((ROUNDS-1)*7)/2+i*7;g.fillStyle=i<round?'#22c55e':'rgba(60,40,110,.25)';g.beginPath();g.arc(x,25.5,2.2,0,7);g.fill()}
+   const fr=tLeft/tMax,bw=VW-16;g.fillStyle='rgba(60,40,110,.25)';rr(g,8,29.5,bw,3.5,1.75);g.fill();
+   g.fillStyle=fr>.5?'#22c55e':fr>.25?'#f5b800':'#ef4444';if(fr>0){rr(g,8,29.5,Math.max(3.5,bw*fr),3.5,1.75);g.fill()}
+   floats.forEach(f=>{g.globalAlpha=Math.min(1,f.t*2.5);G.text(g,f.s,f.x+.5,f.y+.5,'rgba(40,20,80,.6)',f.big?2:1,'c');G.text(g,f.s,f.x,f.y,f.c,f.big?2:1,'c');g.globalAlpha=1});
+   const tip=G.char===0?'LOOK FOR THE COLOR':G.char===1?'LOOK FOR THE SHAPE OR WAY':'COLOR OR SHAPE';
+   g.fillStyle='rgba(255,255,255,.55)';rr(g,14,VH-30,VW-28,14,7);g.fill();G.text(g,tip,VW/2,VH-25,'#4a3a8a',1,'c');
+   if(combo>=2){for(let i=0;i<Math.min(10,combo);i++){const x=VW/2-(Math.min(10,combo)-1)*4+i*8,y=VH-40;g.fillStyle='#ffb000';g.beginPath();for(let j=0;j<10;j++){const a=j*Math.PI/5-Math.PI/2,rd=j%2?1.3:3;g.lineTo(x+Math.cos(a)*rd,y+Math.sin(a)*rd)}g.fill()}}
+   g.fillStyle='rgba(40,25,80,.6)';g.fillRect(0,VH-12,VW,12);G.text(g,'TAP THE ONE THAT IS DIFFERENT',VW/2,VH-8.5,'#fff',1,'c')},
+ titleArt(G,f){const g=G.g,bg=g.createLinearGradient(0,0,0,VH);bg.addColorStop(0,'#2a1a5e');bg.addColorStop(1,'#0d1030');g.fillStyle=bg;g.fillRect(0,0,VW,VH);
+   const ks=['rsq','circle','fish','flower'],k=ks[Math.floor(f/2.5)%4],h=(Math.floor(f/2.5)*67)%360,oi=Math.floor(f/2.5)*5%9;
+   for(let i=0;i<9;i++){const x=58+(i%3)*22,y=64+Math.floor(i/3)*21,t={h,s:70,l:55,rot:0,sq:1,pet:6,flip:1};if(i===oi)t.l=55+12+Math.sin(f*4)*3;drawTile(g,x,y,9,t,k)}
+   if(Math.floor(f*2)%2===0){const x=58+(oi%3)*22,y=64+Math.floor(oi/3)*21;g.strokeStyle='#ffe14d';g.lineWidth=1.2;rr(g,x-10.5,y-10.5,21,21,4);g.stroke()}}
+});
+</script></body></html>
