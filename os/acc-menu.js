@@ -84,7 +84,7 @@
       g.items.forEach(function(x){var u=abs(x[3]);h+='<a href="'+esc(u)+'"'+(u.split('#')[0]===here?' class="cur"':'')+'>'+x[0]+' '+esc(zh?x[1]:x[2])+'<small>'+esc(zh?x[4]:x[1])+'</small></a>';});
       h+='</div><a class="am-more" href="'+esc(abs('index.html?view='+g.id))+'">'+(zh?'開分類首頁 →':'Open category →')+'</a></details>';
     });
-    h+='<a class="am-row" href="'+esc(abs('../factory-map.html'))+'">🗺️ '+(zh?'工廠數位地圖 / Factory Map':'Factory Map')+'</a>';
+    /* 2026-11-29：工廠數位地圖已移到 PSJGA */
     h+='<a class="am-row" href="https://saintdou-weng.github.io/PSJERP/?s=fin">💰 '+(zh?'會計 → VRT ERP 財務':'Accounting → VRT ERP Finance')+'</a>';
     return h+'</div>';
   }
