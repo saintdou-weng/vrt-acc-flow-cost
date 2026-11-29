@@ -54,7 +54,7 @@
   - 漫畫：只寫「第1卷」的補上作品名；「第298-299話」「番外」併回原系列。
 ### 待辦
 1. GAS 端（程式不在 repo）：summary_requests.json 是 {id:{t,at}} 物件、排程無法改寫 → 精華做完後清單不會清掉，需在 GAS 加「已有精華就從清單移除」。
-2. 精華完成後在書卡上顯示「有精華」標記。
+2. ~~精華完成後在書卡上顯示「有精華」標記。~~ 2026-11-29 完成：新增「📝 精華」分頁（learn/library/summaries.js 存精華副本，目前 11 本），書卡顯示「📝 有精華」。之後新增的精華要同步更新 summaries.js。
 
 ## 之後的工具
 - 📈 台股（twse-stock-analyzer.html）：產業分類代表股（modules/data/twse-watchlist.json 已有）、TWSE OpenAPI 財報、交叉驗算核對、大盤、多空參考訊號、頁首改為頁面自己即時讀 TWSE（大盤、三大法人、觀察清單強弱），不再依賴排程寫入的 twse-intel.json（舊檔保留當備援）；改良群組發送程式 TWSE_SENDER（內容、欄位容錯）、Audit 外部參考範本。
