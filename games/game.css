@@ -34,3 +34,6 @@ body{display:flex;flex-direction:column;align-items:center}
 .ge-ghost{position:fixed;display:none;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;border:2px solid rgba(150,170,255,.7);background:rgba(60,70,130,.25);pointer-events:none;z-index:4}
 .ge-ghost i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8ea0ff,#3d4aa0);opacity:.85}
 .ge-menu .ctl span{align-self:center;color:#8890b8;font-size:12px}.ge-menu .ctl button{padding:6px 8px;font-size:13px}
+
+/* 2026-11-29 點滑模式：不顯示搖桿／按鈕 */
+.ge-pad.ctl-swipe{display:none!important}

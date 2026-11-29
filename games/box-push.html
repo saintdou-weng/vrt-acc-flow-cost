@@ -66,7 +66,7 @@ function tryMove(G,d){const o=off(d),n=man+o;face=d;if(wall[n]){if(bumpT<=0){G.b
   if(solved()){winT=1.5;G.sfx.coin();for(const b of boxes)for(let k=0;k<14;k++){const a=Math.random()*7,v=20+Math.random()*40;parts.push({x:px(b)+T/2,y:py(b)+T/2,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,t:.8+Math.random()*.6,c:['#ffd23f','#7dffa0','#ff6b8a','#7cf','#fff'][k%5],r:1+Math.random()*1.2,conf:1})}}
   return true}
 function undo(G){const h=hist.pop();if(!h){G.beep(140,.04,'triangle',.03);return}mf=man;bf=boxes.slice();man=h.m;boxes=h.bx;moves=h.moves;pushes=h.pushes;si=h.si;face=h.face;animT=0;G.beep(440,.04,'square',.03,300)}
-GE.run({id:'boxpush',title:'BOX PUSH',w:VW,h:VH,chars:HERO.map(h=>h.n),lives:3,
+GE.run({tap:true,id:'boxpush',title:'BOX PUSH',w:VW,h:VH,chars:HERO.map(h=>h.n),lives:3,
  start(G,l,c){lv=l;hc=c||0;parts=[];tt=0;winT=0;cd=0;holdA=0;tapQ=null;bumpT=0;gen(l);reset();
    if(!window._bpTap){window._bpTap=1;const cv=document.getElementById('cv');cv.addEventListener('pointerdown',e=>{if(!window.GE_API||window.GE_API.mode!=='play')return;const r=cv.getBoundingClientRect();tapQ=[(e.clientX-r.left)/r.width*VW,(e.clientY-r.top)/r.height*VH]})}
    window._bp={get man(){return man},get boxes(){return boxes},get W(){return W},get sol(){return sol},solved,tap:(x,y)=>{tapQ=[x,y]}}},

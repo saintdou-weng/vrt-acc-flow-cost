@@ -32,7 +32,7 @@ function lerpC(a,b,t){return a.map((v,i)=>Math.round(v+(b[i]-v)*t))}
 function skyCols(t){const K=[[[110,198,255],[224,244,255]],[[255,138,92],[255,213,154]],[[11,15,46],[58,42,106]]];const s=Math.min(1.999,t*2),i=Math.floor(s),f=s-i;const a=lerpC(K[i][0],K[i+1][0],f),b=lerpC(K[i][1],K[i+1][1],f);return['rgb('+a+')','rgb('+b+')']}
 function drop(){if(G0&&G0.mode==='play'&&!dropping){dropping=1;cur.vy=60}}
 let G0=null;
-GE.run({id:'stacktower',title:'STACK TOWER',w:VW,h:VH,chars:STY.map(s=>s.n),lives:3,
+GE.run({tap:true,id:'stacktower',title:'STACK TOWER',w:VW,h:VH,chars:STY.map(s=>s.n),lives:3,
  start(G,l){G0=G;lv=l;target=Math.min(60,10+l);wind=l%4===3;bob=l%5===4;parts=[];tt=0;prevAy=0;tapQ=0;msg='';msgT=0;G.lives=3;
    stars=[];for(let i=0;i<50;i++)stars.push([Math.random()*VW,Math.random()*VH,Math.random()]);resetTower();
    if(!window._stTap){window._stTap=1;document.getElementById('cv').addEventListener('pointerdown',()=>{tapQ=1})}tapQ=0},

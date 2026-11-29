@@ -60,7 +60,7 @@ function drawGem(g,G,gm,x,y,sc){const c=gm.c;if(c<0)return;const P=GEMS[c],r=7.2
   if(gm.sp===2){const h=(tt*120)%360;g.strokeStyle='hsl('+h+',100%,70%)';g.lineWidth=1.2;g.beginPath();g.arc(0,0,r*.95,0,7);g.stroke();g.fillStyle='hsl('+((h+180)%360)+',100%,75%)';g.beginPath();g.arc(0,0,r*.3,0,7);g.fill()}
   g.restore()}
 let rep=0;
-GE.run({id:'gemmatch',title:'GEM MATCH',w:VW,h:VH,chars:SKINS,lives:1,
+GE.run({tap:true,id:'gemmatch',title:'GEM MATCH',w:VW,h:VH,chars:SKINS,lives:1,
  start(G,lv){lvRef=lv;nc=lv<8?5:lv<25?6:7;moves=Math.max(14,26-Math.floor(lv/10));target=800+lv*220+Math.floor(lv*lv*2);parts=[];floatTxt=[];anim=null;combo=0;busy=0;hintT=6;tt=0;
    ice=Array.from({length:N},(_,y)=>Array.from({length:N},(_,x)=>{if(lv<5)return 0;const s=Math.sin(lv*12.9898+x*78.233+y*37.719)*43758.5453;const f=s-Math.floor(s);return f<Math.min(.35,(lv-4)*.012)?(lv>30&&f<.06?2:1):0}));
    fill();cur={x:3,y:4};selC=null;

@@ -74,7 +74,7 @@ function btn(g,x,y,w,h,label,c,act){const gr=g.createLinearGradient(0,y,0,y+h);g
   g.fillStyle='rgba(255,255,255,.3)';rr(g,x+2,y+1,w-4,h*.4,3);g.fill();g.font='900 9px Arial Black,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='rgba(0,0,0,.35)';g.fillText(label,x+w/2+.4,y+h/2+.7);g.fillStyle='#fff';g.fillText(label,x+w/2,y+h/2)}
 const BTN={peek:[8,192,68,20],undo:[84,192,68,20]};
 function inB(b,x,y){return x>=b[0]&&x<=b[0]+b[2]&&y>=b[1]&&y<=b[1]+b[3]}
-GE.run({id:'slidetiles',title:'SLIDE TILES',w:VW,h:VH,chars:THEME,lives:3,
+GE.run({tap:true,id:'slidetiles',title:'SLIDE TILES',w:VW,h:VH,chars:THEME,lives:3,
  start(G,l,ch){lv=l;theme=ch||0;N=sizeFor(l);TS=BS/N;K=scrambleFor(l);parts=[];tt=0;peekT=0;solveT=null;tapQ=null;cd=0;moves=0;hist=[];homeAt=-1;popT=0;G.lives=3;
    if(theme===2&&picLv!==l){pic=makePic(l);picLv=l}if(!pic){pic=makePic(l);picLv=l}
    board=[];for(let i=0;i<N*N-1;i++)board.push(i+1);board.push(0);gap=N*N-1;

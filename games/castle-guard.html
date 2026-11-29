@@ -54,7 +54,7 @@ function drawFoe(g,f){const r=f.k==='boss'?9:f.k==='brute'?6.6:f.k==='runner'?4.
   if(f.slowT>0){g.fillStyle='rgba(140,220,255,.4)';g.beginPath();g.ellipse(x,y,r+1,r*.9+1,0,0,7);g.fill()}
   if(f.hp<f.mhp){g.fillStyle='rgba(0,0,0,.6)';g.fillRect(x-r,y-r-4,r*2,2);g.fillStyle=f.hp/f.mhp>.5?'#5f5':f.hp/f.mhp>.25?'#ffd23f':'#f44';g.fillRect(x-r,y-r-4,r*2*Math.max(0,f.hp/f.mhp),2)}}
 function hurtFoe(G,f,d){f.hp-=d;f.hit=.08}
-GE.run({id:'castleguard',title:'CASTLE GUARD',w:VW,h:VH,chars:HERO.map(h=>h.n),lives:10,
+GE.run({tap:true,id:'castleguard',title:'CASTLE GUARD',w:VW,h:VH,chars:HERO.map(h=>h.n),lives:10,
  start(G,l){lv=l;gen(l);towers=[];foes=[];shots=[];parts=[];floats=[];const H=HERO[G.char];gold=100+Math.min(l-1,80)*14+H.gold;G.lives=H.lives;WN=Math.min(15,5+Math.floor(l/5));wave=0;queue=[];spT=0;waitT=5;
    cur={c:Math.max(0,Math.min(COLS-1,path[2][0]+1)),r:2};sel=0;rep=0;shake=0;flashT=0;
    if(!window._cgTap){window._cgTap=1;const cv=document.getElementById('cv');cv.addEventListener('pointerdown',e=>{const A=window.GE_API;if(!A||A.mode!=='play')return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*VW,y=(e.clientY-r.top)/r.height*VH;

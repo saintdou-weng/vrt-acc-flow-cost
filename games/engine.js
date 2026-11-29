@@ -62,8 +62,8 @@
     /* 2026-11-27 Paul：畫質要清楚 → 解析度跟著手機螢幕的實際像素（最多 8 倍），不再固定 4 倍放大而糊掉 */
     var _pad0 = W.matchMedia('(pointer:coarse)').matches ? 170 : 20, _s0 = Math.min((W.innerWidth - 8) / G.w, (W.innerHeight - _pad0) / G.h);
     var RES = Math.max(4, Math.min(8, Math.ceil(_s0 * (W.devicePixelRatio || 1)))); cv.width = G.w * RES; cv.height = G.h * RES; var g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.setTransform(RES, 0, 0, RES, 0, 0);
-    function fit() { var pad = W.matchMedia('(pointer:coarse)').matches ? 170 : 20, s = Math.max(1, Math.floor(Math.min((W.innerWidth - 8) / G.w, (W.innerHeight - pad) / G.h) * 2) / 2);
-      s = Math.min((W.innerWidth - 8) / G.w, (W.innerHeight - pad) / G.h); cv.style.width = Math.floor(G.w * s) + 'px'; cv.style.height = Math.floor(G.h * s) + 'px'; }
+    function fit() { var pad = W.matchMedia('(pointer:coarse)').matches && CTL !== 'swipe' ? 170 : 20, s = Math.max(1, Math.floor(Math.min((W.innerWidth - 8) / G.w, (W.innerHeight - pad) / G.h) * 2) / 2);
+      s = Math.min((W.innerWidth - 8) / G.w, (W.innerHeight - pad - 40) / G.h); cv.style.width = Math.floor(G.w * s) + 'px'; cv.style.height = Math.floor(G.h * s) + 'px'; }
     W.addEventListener('resize', fit); fit();
     var keys = {}, pressed = {};
     var MAP = { ArrowLeft: 'L', ArrowRight: 'R', ArrowUp: 'U', ArrowDown: 'D', a: 'L', d: 'R', w: 'U', s: 'D', ' ': 'A', z: 'A', j: 'A', x: 'B', k: 'B', Enter: 'S', p: 'S', Escape: 'S' };
@@ -74,9 +74,11 @@
     pad.innerHTML = '<div class="stick"><i></i></div><div class="dpad"><u class="u">▲</u><u class="l">◀</u><u class="r">▶</u><u class="d">▼</u></div><div class="ab"><b data-k="B">B</b><b data-k="A">A</b></div>';
     document.body.appendChild(pad);
     /* 2026-11-27 Paul：操控方式要能選 → 🕹 搖桿（類比）／✚ 十字鍵（8 方向、一按就全速、手指可在上面滑）／👆 隨處滑（手指按在畫面哪裡，搖桿就出現在哪裡）；還可左右手互換。存在這台裝置（arc_ctl、arc_swap），所有遊戲共用 */
-    var CTL = LS.get('arc_ctl', 'stick'), SWAP = LS.get('arc_swap', false);
+    /* 2026-11-29 Paul：操作還是不好按 → 加「👆 點滑」模式（不顯示搖桿和按鈕、畫面放大；在畫面上滑＝方向，點一下＝A（益智遊戲直接點畫面上的東西），按住不動 0.6 秒＝B）；
+       操控方式改成每個遊戲各自記住（arc_ctl_<id>），益智類（G.tap）預設就是點滑 */
+    var CTL = LS.get('arc_ctl_' + G.id, G.tap ? 'swipe' : LS.get('arc_ctl', 'stick')), SWAP = LS.get('arc_swap', false);
     var ghost = document.createElement('div'); ghost.className = 'ge-ghost'; ghost.innerHTML = '<i></i>'; document.body.appendChild(ghost);
-    function applyCtl() { pad.className = 'ge-pad ctl-' + CTL + (SWAP ? ' swap' : ''); ghost.style.display = 'none'; if (typeof endStick === 'function') endStick(); }
+    function applyCtl() { pad.className = 'ge-pad ctl-' + CTL + (SWAP ? ' swap' : ''); ghost.style.display = 'none'; if (typeof endStick === 'function') endStick(); if (typeof fit === 'function') fit(); }
     /* 2026-11-26 Paul：方向鍵難按 → 圓形搖桿，手指在圈內自由移動（8 方向＋類比值 API.ax／API.ay，-1～1） */
     var stick = pad.querySelector('.stick'), knob = stick.querySelector('i'), sid = null, AX = 0, AY = 0;
     function setStick(x, y) { var r = stick.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width / 2 - 14, dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy);
@@ -104,6 +106,18 @@
         setKeys({ L: AX < -dead && Math.abs(AX) > Math.abs(AY) * 0.45, R: AX > dead && Math.abs(AX) > Math.abs(AY) * 0.45, U: AY < -dead && Math.abs(AY) > Math.abs(AX) * 0.45, D: AY > dead && Math.abs(AY) > Math.abs(AX) * 0.45 }); } }, { passive: true });
     function fEnd(e) { if (fid === null) return; for (var i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === fid) endStick(); }
     document.addEventListener('touchend', fEnd); document.addEventListener('touchcancel', fEnd);
+    var sw = null;
+    document.addEventListener('touchstart', function (e) { if (CTL !== 'swipe' || sw) return; var t = e.changedTouches[0], el = t.target; if (el.closest && el.closest('.ge-bar,.ge-menu,a,button,input')) return;
+      sw = { id: t.identifier, x: t.clientX, y: t.clientY, t: Date.now(), moved: false, held: false }; ac();
+      sw.lp = setTimeout(function () { if (sw && !sw.moved) { sw.held = true; if (!keys.B) pressed.B = 1; keys.B = 1; setTimeout(function () { keys.B = 0; }, 120); } }, 600); }, { passive: true });
+    document.addEventListener('touchmove', function (e) { if (!sw) return; for (var i = 0; i < e.changedTouches.length; i++) { var t = e.changedTouches[i]; if (t.identifier !== sw.id) continue;
+        var dx = t.clientX - sw.x, dy = t.clientY - sw.y, d = Math.hypot(dx, dy); if (d < 24) continue; sw.moved = true; clearTimeout(sw.lp);
+        var h = Math.abs(dx) > Math.abs(dy); setKeys({ L: h && dx < 0, R: h && dx > 0, U: !h && dy < 0, D: !h && dy > 0 });
+        if (d > 70) { sw.x += dx / d * (d - 70); sw.y += dy / d * (d - 70); } } }, { passive: true });
+    function swEnd(e) { if (!sw) return; for (var i = 0; i < e.changedTouches.length; i++) { if (e.changedTouches[i].identifier !== sw.id) continue; clearTimeout(sw.lp);
+        if (!sw.moved && !sw.held && Date.now() - sw.t < 450 && !G.tap && mode === 'play') { pressed.A = 1; keys.A = 1; setTimeout(function () { keys.A = 0; }, 90); }
+        sw = null; setKeys({}); } }
+    document.addEventListener('touchend', swEnd); document.addEventListener('touchcancel', swEnd);
     applyCtl();
     stick.addEventListener('touchstart', function (e) { e.preventDefault(); var t = e.changedTouches[0]; sid = t.identifier; setStick(t.clientX, t.clientY); ac(); }, { passive: false });
     stick.addEventListener('touchmove', function (e) { e.preventDefault(); for (var i = 0; i < e.changedTouches.length; i++) { var t = e.changedTouches[i]; if (t.identifier === sid) setStick(t.clientX, t.clientY); } }, { passive: false });
@@ -135,18 +149,18 @@
     };
     function persist() { SAVE.best = Math.max(SAVE.best || 0, level - 1); SAVE.char = char; LS.set(KEY, SAVE); }
     function begin(lv) { level = lv; SAVE.level = lv; persist(); API.lives = G.lives || 3; G.start(API, lv, char); mode = 'play'; }
-    W.GE_API = API;
+    W.GE_API = API; API.ctl = function () { return CTL; };
     /* 2026-11-26 Paul：可選關、跳關 → 開始選單（手機好按）：選角色、關卡可直接跳（−10／−1／+1／+10 或直接打數字），開始／接著玩 */
     var menu = document.createElement('div'); menu.className = 'ge-menu'; document.body.appendChild(menu);
     function paintMenu() {
       if (mode !== 'title') { menu.style.display = 'none'; return; } menu.style.display = '';
       menu.innerHTML = (G.chars && G.chars.length > 1 ? '<div class="row">' + G.chars.map(function (c, i) { return '<button class="chip' + (i === char ? ' on' : '') + '" data-ch="' + i + '">' + c + '</button>'; }).join('') + '</div>' : '') +
-        '<div class="row ctl"><span>操控</span>' + [['stick', '🕹 搖桿'], ['dpad', '✚ 十字鍵'], ['float', '👆 隨處滑']].map(function (c) { return '<button class="chip' + (CTL === c[0] ? ' on' : '') + '" data-ctl="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '<button class="chip' + (SWAP ? ' on' : '') + '" data-swap="1">⇄ 左右換</button></div>' +
+        '<div class="row ctl"><span>操控</span>' + [['swipe', '👆 點滑（不顯示按鈕）'], ['stick', '🕹 搖桿'], ['dpad', '✚ 十字鍵'], ['float', '🖐 隨處搖桿']].map(function (c) { return '<button class="chip' + (CTL === c[0] ? ' on' : '') + '" data-ctl="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '<button class="chip' + (SWAP ? ' on' : '') + '" data-swap="1">⇄ 左右換</button></div>' +
         '<div class="row lv"><button data-d="-10">−10</button><button data-d="-1">−1</button><input id="geLv" type="number" min="1" max="999" inputmode="numeric" value="' + sel + '"><button data-d="1">+1</button><button data-d="10">+10</button></div>' +
         '<div class="row"><button class="go" data-go="sel">▶ 從第 ' + sel + ' 關開始</button>' + ((SAVE.level || 1) > 1 ? '<button class="go2" data-go="cont">⏩ 接著玩 第 ' + (SAVE.level || 1) + ' 關</button>' : '') + '</div>' +
         '<div class="hint">已過 ' + (SAVE.best || 0) + ' 關・最高分 ' + (SAVE.hi || 0) + '</div>';
       menu.querySelectorAll('[data-ch]').forEach(function (b) { b.onclick = function () { char = +b.dataset.ch; persist(); SFX.move(); paintMenu(); }; });
-      menu.querySelectorAll('[data-ctl]').forEach(function (b) { b.onclick = function () { CTL = b.dataset.ctl; LS.set('arc_ctl', CTL); applyCtl(); SFX.move(); paintMenu(); }; });
+      menu.querySelectorAll('[data-ctl]').forEach(function (b) { b.onclick = function () { CTL = b.dataset.ctl; LS.set('arc_ctl_' + G.id, CTL); if (!G.tap) LS.set('arc_ctl', CTL); applyCtl(); SFX.move(); paintMenu(); }; });
       menu.querySelector('[data-swap]').onclick = function () { SWAP = !SWAP; LS.set('arc_swap', SWAP); applyCtl(); SFX.move(); paintMenu(); };
       menu.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { sel = Math.max(1, Math.min(999, sel + +b.dataset.d)); SFX.move(); paintMenu(); }; });
       var li = menu.querySelector('#geLv'); li.onchange = function () { sel = Math.max(1, Math.min(999, Math.round(+li.value) || 1)); paintMenu(); };

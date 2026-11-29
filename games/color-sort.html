@@ -125,7 +125,7 @@ function drawShelf(g,y){const sg=g.createLinearGradient(0,y,0,y+5);sg.addColorSt
 function drawBtn(g,x,y,w,h,label,on,col,off){g.fillStyle='rgba(0,0,0,.3)';rr(g,x+.6,y+1,w,h,4);g.fill();const bg=g.createLinearGradient(0,y,0,y+h);bg.addColorStop(0,on?shade(col,.25):'#4a4a5e');bg.addColorStop(1,on?shade(col,-.35):'#2c2c3a');g.fillStyle=bg;rr(g,x,y,w,h,4);g.fill();
   g.strokeStyle=on?'rgba(255,255,255,.5)':'rgba(255,255,255,.15)';g.lineWidth=.6;g.stroke();g.fillStyle='rgba(255,255,255,.18)';rr(g,x+2,y+1.2,w-4,h*.35,2.5);g.fill();G_text(g,label,x+w/2-(off||0),y+h/2-4,on?'#fff':'#888',2,'c')}
 let G_text=null;
-GE.run({id:'colorsort',title:'COLOR SORT',w:VW,h:VH,chars:HERO.map(h=>h.n),lives:3,
+GE.run({tap:true,id:'colorsort',title:'COLOR SORT',w:VW,h:VH,chars:HERO.map(h=>h.n),lives:3,
  start(G,l){lv=l;G_text=G.text;gen(l);sel=-1;cur=0;rep=0;hist=[];moves=0;extra=0;parts=[];celeb=0;anim=null;msg='';msgT=0;usedKeys=false;
    lift=T.map(()=>0);glow=T.map(()=>0);shk=T.map(()=>0);layout();G.lives=3;
    if(emp===1){msg='ONLY 1 EMPTY TUBE!';msgT=2.2}else if(l===1){msg='SORT BY COLOUR';msgT=2.5}

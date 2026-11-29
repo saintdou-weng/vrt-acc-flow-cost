@@ -251,7 +251,7 @@ function heart(g,x,y,c){g.fillStyle=c;g.beginPath();g.moveTo(x,y+3);g.bezierCurv
 function mag(g,x,y,r){g.strokeStyle='#5a3a10';g.lineWidth=r*.45;g.lineCap='round';g.beginPath();g.moveTo(x+r*.7,y+r*.7);g.lineTo(x+r*1.6,y+r*1.6);g.stroke();
   circ(g,x,y,r);g.fillStyle='rgba(200,240,255,.35)';g.fill();g.strokeStyle='#333';g.lineWidth=r*.3;g.stroke();g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=r*.15;g.beginPath();g.arc(x,y,r*.6,PI*1.1,PI*1.5);g.stroke()}
 function band(G,s,c,s2){const g=G.g;g.fillStyle='rgba(0,0,0,.62)';g.fillRect(0,136,VW,s2?26:22);G.text(g,s,VW/2,140,c,2,'c');if(s2)G.text(g,s2,VW/2,153,'#fff',1,'c')}
-GE.run({id:'spotdiff',title:'SPOT DIFF',w:VW,h:VH,chars:CH.map(c=>c.n),lives:3,
+GE.run({tap:true,id:'spotdiff',title:'SPOT DIFF',w:VW,h:VH,chars:CH.map(c=>c.n),lives:3,
  start(G,l){build(G,l);
    if(!window._sdTap){window._sdTap=1;const cv=document.getElementById('cv');cv.addEventListener('pointerdown',e=>{const A=window.GE_API;if(!A||A.mode!=='play')return;const r=cv.getBoundingClientRect();
      tap(A,(e.clientX-r.left)/r.width*VW,(e.clientY-r.top)/r.height*VH)})}

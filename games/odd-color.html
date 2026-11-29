@@ -68,7 +68,7 @@ function drawTile(g,x,y,r,t,k,alpha){g.save();g.translate(x,y);if(t.rot)g.rotate
   g.restore()}
 function heart(g,x,y,s,c){g.fillStyle=c;g.beginPath();g.moveTo(x,y+s*.9);g.bezierCurveTo(x-s*1.6,y-s*.2,x-s*.8,y-s*1.3,x,y-s*.45);g.bezierCurveTo(x+s*.8,y-s*1.3,x+s*1.6,y-s*.2,x,y+s*.9);g.fill()}
 function act(G){pick(G,cur.r*cols+cur.c)}
-GE.run({id:'oddcolor',title:'ODD COLOR',w:VW,h:VH,chars:MODES.map(m=>m.n),lives:3,
+GE.run({tap:true,id:'oddcolor',title:'ODD COLOR',w:VW,h:VH,chars:MODES.map(m=>m.n),lives:3,
  start(G,l,ch){lv=l;mode=G.char;G.lives=3;R=rng(l*7919+mode*101+13);round=0;att=0;combo=0;parts=[];floats=[];cur={c:0,r:0};curVis=0;rep=0;shake=0;bgH=(l*47)%360;newRound();
    if(!window._ocTap){window._ocTap=1;const cv=document.getElementById('cv');cv.addEventListener('pointerdown',e=>{const A=window.GE_API;if(!A||A.mode!=='play')return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*VW,y=(e.clientY-r.top)/r.height*VH;
      if(x<GX||y<GY||x>=GX+GS||y>=GY+GS)return;const c=Math.floor((x-GX)/cell()),rw=Math.floor((y-GY)/cell());curVis=0;pick(A,rw*cols+c)})}

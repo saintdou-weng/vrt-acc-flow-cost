@@ -32,7 +32,7 @@ function drawBub(g,G,x,y,c,r){r=r||RAD;const P=COL[c],sk=G.char;const gr=g.creat
   else if(c===0){g.beginPath();g.arc(x,y+1,s,0,7);g.fill()}else if(c===1){g.fillRect(x-s,y+1-s,s*2,s*2)}else if(c===2){g.beginPath();g.moveTo(x,y-s+1);g.lineTo(x+s,y+s+1);g.lineTo(x-s,y+s+1);g.fill()}else if(c===3){g.fillRect(x-s,y+.4,s*2,1.2);g.fillRect(x-.6,y-s+1,1.2,s*2)}
   else if(c===4){g.beginPath();g.moveTo(x,y-s+1);g.lineTo(x+s,y+1);g.lineTo(x,y+s+1);g.lineTo(x-s,y+1);g.fill()}else if(c===5){g.fillRect(x-s,y,s*2,.9);g.fillRect(x-s,y+2,s*2,.9)}}
 function fire(G){if(ball)return;ball={x:SX,y:SY,vx:Math.sin(ang)*230,vy:-Math.cos(ang)*230,c:cur};cur=nxt;nxt=pick();G.sfx.shoot()}
-GE.run({id:'bubblepop',title:'BUBBLE POP',w:VW,h:VH,chars:SKIN,lives:1,
+GE.run({tap:true,id:'bubblepop',title:'BUBBLE POP',w:VW,h:VH,chars:SKIN,lives:1,
  start(G,l){gen(l);ang=0;ball=null;shots=0;parts=[];falls=[];tt=0;limitShots=Math.max(4,9-Math.floor(l/8));cur=pick();nxt=pick();
    if(!window._bpTap){window._bpTap=1;const cv=document.getElementById('cv');cv.addEventListener('pointerdown',e=>{const A=window.GE_API;if(!A||A.mode!=='play'||ball)return;const r=cv.getBoundingClientRect(),lx=(e.clientX-r.left)/r.width*VW,ly=(e.clientY-r.top)/r.height*VH;if(ly>SY-6)return;ang=Math.max(-1.35,Math.min(1.35,Math.atan2(lx-SX,SY-ly)));fire(A)})}},
  step(G,dt,k,p){tt+=dt;const ax=G.ax;if(Math.abs(ax)>.12)ang=Math.max(-1.35,Math.min(1.35,ang+ax*Math.abs(ax)*1.8*dt+ax*.25*dt));

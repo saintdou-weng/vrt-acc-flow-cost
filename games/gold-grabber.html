@@ -26,7 +26,7 @@ function drawItem(g,G,o){const x=o.x,y=o.y,r=o.r;g.save();g.translate(x,y);
   else if(o.k==='mole'){if(o.vx>0)g.scale(-1,1);const gr=g.createRadialGradient(-1,-2,1,0,0,6);gr.addColorStop(0,'#b08a6a');gr.addColorStop(1,'#5a3a22');g.fillStyle=gr;g.beginPath();g.ellipse(0,0,6,4,0,0,7);g.fill();g.fillStyle='#ffb3c0';g.beginPath();g.arc(-6,0,1.1,0,7);g.fill();g.fillStyle='#111';g.fillRect(-4,-2,1,1);
     g.fillStyle='#7fe9ff';g.beginPath();g.moveTo(-8.5,-2.5);g.lineTo(-6,-4.5);g.lineTo(-4,-2.5);g.lineTo(-6.2,0);g.fill()}
   g.restore()}
-GE.run({id:'goldgrabber',title:'GOLD GRABBER',w:VW,h:VH,chars:MINERS.map(m=>m.n),lives:1,
+GE.run({tap:true,id:'goldgrabber',title:'GOLD GRABBER',w:VW,h:VH,chars:MINERS.map(m=>m.n),lives:1,
  start(G,l){gen(l);ang=0;L=12;st='swing';held=null;money=0;timeL=45+Math.min(25,l);dyn=3;parts=[];pops=[];tt=0;
    if(!window._ggTap){window._ggTap=1;document.getElementById('cv').addEventListener('pointerdown',()=>{window._ggFire=1})}window._ggFire=0},
  step(G,dt,k,p){tt+=dt;timeL-=dt;const fire=p.A||p.D||window._ggFire;window._ggFire=0;

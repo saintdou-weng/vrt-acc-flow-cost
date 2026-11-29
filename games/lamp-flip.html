@@ -67,7 +67,7 @@ function room(g){const bg=g.createLinearGradient(0,0,0,VH);bg.addColorStop(0,'#2
   /* 窗戶＋月亮 */const wx=118,wy=12;g.fillStyle='#0d1530';rr(g,wx,wy,30,28,2);g.fill();const mg=g.createRadialGradient(wx+21,wy+9,0,wx+21,wy+9,6);mg.addColorStop(0,'#fffbe0');mg.addColorStop(1,'#c9c2a0');g.fillStyle=mg;g.beginPath();g.arc(wx+21,wy+9,4,0,7);g.fill();
   g.fillStyle='#fff';[[5,6],[11,19],[24,22],[8,13]].forEach(p=>{g.globalAlpha=.4+.4*Math.sin(tt*2+p[0]);g.fillRect(wx+p[0],wy+p[1],.8,.8)});g.globalAlpha=1;
   g.strokeStyle='#6b4a2a';g.lineWidth=1.6;rr(g,wx,wy,30,28,2);g.stroke();g.lineWidth=1;g.beginPath();g.moveTo(wx+15,wy);g.lineTo(wx+15,wy+28);g.moveTo(wx,wy+14);g.lineTo(wx+30,wy+14);g.stroke()}
-GE.run({id:'lampflip',title:'LAMP FLIP',w:VW,h:VH,chars:STY,lives:3,
+GE.run({tap:true,id:'lampflip',title:'LAMP FLIP',w:VW,h:VH,chars:STY,lives:3,
  start(G,l){lv=l;parts=[];gen(l);vis=grid.slice();pop=new Array(n*n).fill(0);dly=new Array(n*n).fill(0);hist=[];cur=Math.floor(n*n/2);rep=0;celeb=0;won=0;keyT=9;msgT=2.5;
    if(!window._lfTap){window._lfTap=1;const cv=document.getElementById('cv');cv.addEventListener('pointerdown',e=>{const A=window.GE_API;if(!A||A.mode!=='play')return;const r=cv.getBoundingClientRect();tap(A,(e.clientX-r.left)/r.width*VW,(e.clientY-r.top)/r.height*VH)})}
    window._lf={get n(){return n},get grid(){return grid},get hist(){return hist},GX,GY,GW,VW,VH,remaining}},
