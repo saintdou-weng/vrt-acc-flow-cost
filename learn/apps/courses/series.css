@@ -1,0 +1,67 @@
+/* ACC Flow 自動連載課程共用樣式（2026-11-30 起，每天由排程慢慢加一課）
+   顏色沿用學習中心既有課程的紙張色系，支援淺色／深色。 */
+:root{
+  --paper:#EEF0EA;--card:#F8F9F5;--ink:#1F2A2E;--muted:#5D6A6C;--line:#D3D8CF;
+  --tone:#2F5D7C;--tone-soft:#E3ECF2;--good:#3F7A4F;--bad:#A6352B;--warn:#9A6B1F;
+  --code:#EDEFE8;
+  --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--paper:#141A1C;--card:#1C2427;--ink:#DCE3DD;--muted:#98A5A5;--line:#2E3A3D;--tone:#8EBBD6;--tone-soft:#223039;--good:#8CC79A;--bad:#E07A6C;--warn:#D9B36A;--code:#111719}
+}
+:root[data-theme="dark"]{--paper:#141A1C;--card:#1C2427;--ink:#DCE3DD;--muted:#98A5A5;--line:#2E3A3D;--tone:#8EBBD6;--tone-soft:#223039;--good:#8CC79A;--bad:#E07A6C;--warn:#D9B36A;--code:#111719}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.8;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit}
+main{max-width:760px;margin:0 auto;padding:12px 16px 140px}
+.hero{background:linear-gradient(135deg,var(--tone),#1F2A2E);color:#fff;border-radius:18px;padding:20px 18px;margin:8px 0 14px;position:relative;overflow:hidden}
+.hero h1{font-family:var(--serif);margin:0 0 6px;font-size:23px;line-height:1.35}
+.hero p{margin:4px 0;opacity:.92;font-size:14px}
+.hero .big{position:absolute;right:10px;top:4px;font-size:62px;opacity:.18}
+.hero .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.hero .chips span{background:#ffffff26;border:1px solid #ffffff44;border-radius:999px;padding:2px 10px;font-size:12px}
+.toc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 14px}
+.toc h2{margin:0 0 6px;font-size:16px}
+.toc ol{margin:0;padding-left:0;list-style:none}
+.toc li{display:flex;gap:8px;align-items:baseline;padding:6px 0;border-top:1px dashed var(--line)}
+.toc li:first-child{border-top:0}
+.toc a{color:var(--tone);text-decoration:none;font-weight:700;flex:1}
+.toc .st{font-size:12px;color:var(--muted);white-space:nowrap}
+.toc .st.ok{color:var(--good);font-weight:700}
+.toc .soon{color:var(--muted);font-size:13px;margin:8px 0 0}
+section.lesson{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;scroll-margin-top:70px}
+section.lesson>h2{font-family:var(--serif);margin:0 0 2px;font-size:20px;line-height:1.4}
+.lno{display:inline-block;background:var(--tone);color:#fff;border-radius:8px;padding:0 8px;font-size:13px;margin-right:6px;font-family:var(--sans)}
+.goal{color:var(--muted);font-size:14px;margin:4px 0 10px}
+section.lesson h3{font-size:16.5px;margin:18px 0 6px;color:var(--tone)}
+section.lesson ul,section.lesson ol{padding-left:22px;margin:6px 0}
+section.lesson li{margin:3px 0}
+.box{border-radius:12px;padding:10px 12px;margin:10px 0;font-size:15px}
+.box.tip{background:#e9f5ee;border:1px solid #c6e5d2}
+.box.warn{background:#fbf1e3;border:1px solid #eed7b1}
+.box.bad{background:#fbecea;border:1px solid #f0c9c3}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .box.tip{background:#1c2d24;border-color:#2f4a3a}:root:not([data-theme="light"]) .box.warn{background:#2e2719;border-color:#4d3f22}:root:not([data-theme="light"]) .box.bad{background:#2f1e1c;border-color:#4f2f2b}}
+:root[data-theme="dark"] .box.tip{background:#1c2d24;border-color:#2f4a3a}:root[data-theme="dark"] .box.warn{background:#2e2719;border-color:#4d3f22}:root[data-theme="dark"] .box.bad{background:#2f1e1c;border-color:#4f2f2b}
+.prompt{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--tone);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:14.5px;white-space:pre-wrap;word-break:break-word;position:relative}
+.prompt .lbl{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:2px}
+.prompt button.copy{position:absolute;right:6px;top:6px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:0 8px;font-size:12px;cursor:pointer}
+table.t{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.t th{background:var(--tone-soft)}
+.tw{overflow-x:auto}
+.steps{counter-reset:s;list-style:none;padding-left:0!important}
+.steps li{counter-increment:s;position:relative;padding-left:34px;margin:8px 0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--tone);color:#fff;font-size:13px;display:grid;place-items:center;font-weight:700}
+.practice{background:var(--tone-soft);border-radius:12px;padding:10px 12px;margin:12px 0}
+.practice h4{margin:0 0 4px;font-size:15px}
+.quiz{border-top:2px solid var(--line);margin-top:18px;padding-top:6px}
+.q{margin:12px 0}
+.q p{margin:0 0 6px;font-weight:700}
+.q .opts{display:grid;gap:6px}
+.q .opts button{text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:8px 10px;cursor:pointer;font-size:15px}
+.q .opts button.right{border-color:var(--good);background:#e5f3ea;color:#1d4d2b}
+.q .opts button.wrong{border-color:var(--bad);background:#f9e5e2;color:#6d1f17}
+.q .why{font-size:14px;color:var(--muted);margin-top:4px}
+.score{font-weight:700;color:var(--tone);margin-top:8px}
+.foot{color:var(--muted);font-size:12.5px;text-align:center;margin:24px 0}

@@ -1,0 +1,59 @@
+/* 365 行學堂共用樣式（2026-11-30）— 沿用 biz/sop.html 開業 SOP 學院的配色與卡片 */
+:root{--bg:#eef3f7;--ink:#182d40;--muted:#627487;--line:#dbe4ec;--card:#fff;--tone:#13786d;--soft:#e7f4f1;--good:#17845f;--bad:#c0392b;--warn:#b7791f}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+header{position:sticky;top:0;z-index:20;background:#ffffffef;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:10px}
+header .logo{width:38px;height:38px;border-radius:11px;background:#183247;color:#fff;display:grid;place-items:center;font-size:20px;flex:none}
+header b{display:block;font-size:16px;line-height:1.2}header small{display:block;color:var(--muted);font-size:11px}
+header .sp{flex:1}
+header a.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:6px 10px;font-weight:700;text-decoration:none;font-size:13px;white-space:nowrap}
+button,select,input{font:inherit}
+nav.tabs{position:sticky;top:59px;z-index:15;background:var(--bg);display:flex;gap:7px;overflow-x:auto;padding:9px 14px;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-weight:750;color:var(--ink);text-decoration:none;font-size:13px}
+nav.tabs a.on{background:var(--tone);border-color:var(--tone);color:#fff}
+main{max-width:1000px;margin:auto;padding:4px 14px 110px}
+.hero{border-radius:20px;padding:20px 18px;color:#fff;background:linear-gradient(135deg,var(--tone),#183247);margin:6px 0 14px;position:relative;overflow:hidden}
+.hero h1{margin:0 0 4px;font-size:23px;line-height:1.3}.hero p{margin:4px 0 0;opacity:.92;font-size:13.5px}
+.hero .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}.hero .chip{background:#ffffff26;border:1px solid #ffffff40;border-radius:999px;padding:3px 10px;font-size:12px}
+.hero .big{position:absolute;right:12px;top:6px;font-size:64px;opacity:.18}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;scroll-margin-top:110px}
+section.card>h2{margin:0 0 4px;font-size:18px;display:flex;align-items:center;gap:8px}
+section.card>h2 .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--tone);color:#fff;font-size:13px;flex:none}
+.sub{color:var(--muted);font-size:13px;margin:0 0 10px}
+.phase{border:1px solid var(--line);border-left:5px solid var(--tone);border-radius:14px;padding:10px 13px;background:#fbfdfe;margin:8px 0}
+.phase h3{margin:0 0 4px;font-size:15.5px}
+.phase ul{margin:4px 0;padding-left:20px}.phase li{margin:2px 0}
+.tip,.oops{border-radius:11px;padding:8px 11px;margin:8px 0 0;font-size:13.5px}
+.tip{background:#eaf7f0;border:1px solid #c5e8d6}.oops{background:#fdf0ee;border:1px solid #f2cbc4}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+table.t th{background:var(--soft);color:#0d5a52;font-size:12.5px;white-space:nowrap}
+table.t td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.t tr.tot td{font-weight:800;border-top:2px solid var(--tone)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:14px;padding:11px 12px;background:#fbfdfe}
+.kpi b{font-size:15px}.kpi .f{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:#f1f5f9;border-radius:8px;padding:5px 8px;margin:6px 0;display:block}
+.kpi .ex{font-size:13px}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px}
+.calc label{font-size:12.5px;color:#41566a;font-weight:700}.calc input{width:100%;border:1px solid #cdd8e3;border-radius:10px;padding:8px 10px;margin-top:3px;font-variant-numeric:tabular-nums}
+.res{margin-top:12px;border-radius:14px;padding:12px 14px;background:#183247;color:#fff}
+.res .r1{font-size:21px;font-weight:900}.res small{opacity:.85}
+.gauge{height:12px;border-radius:8px;background:#ffffff33;margin:8px 0 4px;overflow:hidden}.gauge i{display:block;height:100%;background:#7ee0b8}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.faq details{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:6px 0;background:#fbfdfe}
+.faq summary{font-weight:750;cursor:pointer}
+.faq .lv{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:0 6px;margin-right:6px;color:#fff}
+.lv.h{background:var(--bad)}.lv.m{background:var(--warn)}.lv.l{background:var(--good)}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.gl .it{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:#fff}
+.gl .it b{color:var(--tone)}.gl .it small{display:block;color:var(--muted);font-size:11.5px}
+.gsearch{width:100%;border:1px solid #cdd8e3;border-radius:12px;padding:10px 12px;margin:4px 0 10px}
+.trade-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.trade-cards a{display:block;border:1px solid var(--line);border-left:5px solid var(--tone);border-radius:14px;padding:12px;background:#fbfdfe;color:var(--ink);text-decoration:none}
+.trade-cards a b{font-size:16px}.trade-cards a small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.trade-cards .soon{opacity:.55;border-left-color:#9aabba}
+.note{font-size:12px;color:var(--muted);margin-top:14px}
+@media(max-width:620px){.hero h1{font-size:20px}}
+@media print{header,nav.tabs,#accMenuBtn{display:none}section.card{break-inside:avoid}}

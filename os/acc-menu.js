@@ -10,6 +10,7 @@
   var GROUPS=[
     {id:'biz',icon:'🏢',zh:'企業營運',en:'Business OS',color:'#13786d',items:[
       ['📘','開業 SOP 學院','Startup SOP Academy','../biz/sop.html','五種生意從無到有・圖解・名詞・中英'],
+      ['🏬','365 行學堂','365 Trades','../biz/trades/index.html','一週一行・最新：小型按摩店'],
       ['🏨','精品酒店','Hotel OS','../biz/hotel.html','訂房・房務・餐飲・USALI 財務'],
       ['🍽️','餐廳經營','Restaurant OS','../biz/restaurant.html','Saintdou Premium 菜單・帳單＋餐飲營運'],
       ['🛒','超市進銷存','Supermarket','../biz/supermarket.html','進貨・銷售・庫存・報表'],
