@@ -1662,5 +1662,25 @@ window.AC_CATALOG.push(...[
     "desc": {"zh": "AI 與創作 · 連載中，已上架 1 課 · 提示詞、AI 繪圖、影片、音樂、寫作、簡報、工作自動化 · 範例提示詞、練習與小測驗。", "en": "AI 與創作", "km": "AI 與創作"},
     "links": [{"label": {"zh": "開課／續讀", "en": "Open / resume", "km": "Open / resume"}, "url": "apps/courses/series-ai-creative.html"}],
     "search": "AI 創作 每日一課 提示詞 prompt 繪圖 影片 音樂 寫作 簡報 自動化"
+  },
+  {
+    "id": "series-classics-daily",
+    "group": "learning",
+    "category": "classics",
+    "icon": "📜",
+    "title": {"zh": "古書每日一課｜一句經典，用在今天（連載中）", "en": "Classics, One Line a Day", "km": "Classics, One Line a Day"},
+    "desc": {"zh": "古書與傳統文化 · 連載中，已上架 1 課 · 論語、道德經、孫子兵法、易經、三字經、菜根譚、史記故事 · 原文、白話、職場例子與小測驗。", "en": "古書與傳統文化", "km": "古書與傳統文化"},
+    "links": [{"label": {"zh": "開課／續讀", "en": "Open / resume", "km": "Open / resume"}, "url": "apps/courses/series-classics-daily.html"}],
+    "search": "古書 每日一課 論語 學而 道德經 孫子兵法 易經 三字經 大學 中庸 菜根譚 莊子 史記 經典"
+  },
+  {
+    "id": "series-drinks-daily",
+    "group": "learning",
+    "category": "drinks",
+    "icon": "🧋",
+    "title": {"zh": "飲品研究室｜每五天認識一杯（連載中）", "en": "Drinks Lab, One Every Five Days", "km": "Drinks Lab, One Every Five Days"},
+    "desc": {"zh": "茶・咖啡・酒 · 連載中，已上架 1 杯 · 珍珠奶茶、冷萃咖啡、氣泡飲、清酒… · 由來、原料、做法比例、器具、品鑑、保存與安全。", "en": "茶・咖啡・酒", "km": "茶・咖啡・酒"},
+    "links": [{"label": {"zh": "開課／續讀", "en": "Open / resume", "km": "Open / resume"}, "url": "apps/courses/series-drinks-daily.html"}],
+    "search": "飲品 珍珠奶茶 bubble tea 奶茶 咖啡 冷萃 氣泡飲 果汁 清酒 調飲 做法"
   }
 ]);
