@@ -22,7 +22,8 @@ body:has(.v3-themescrim) #app{filter:none}
 </style></head><body><header><button class="hamb" onclick="toggleDrawer(true)" aria-label="開啟選單">☰</button><div><div class="brand">ShoeOS</div><div class="sub">製鞋營運中心 · 現場作業</div></div><div class="grow"></div><span class="headpill" id="storageLabel">● 本機離線</span></header>
 <div class="drawerbg" id="drawerbg" onclick="toggleDrawer(false)"></div><aside class="drawer" id="drawer"><div class="dhead"><strong>👟 ShoeOS · 所有作業</strong><div class="grow"></div><button class="btn sm" onclick="toggleDrawer(false)">✕</button></div><input id="navSearch" class="dsearch" placeholder="🔎 找頁面：訂單、楦頭、裁斷..." oninput="renderNav()"><div id="navList" class="dmenu"></div><div class="dfoot"><button onclick="refreshAll()">🔄 全部刷新</button><button onclick="nav('backup')">⚙ 備份設定</button><button onclick="cloudDisabled()">☁↑ 上傳</button><button onclick="cloudDisabled()">☁↓ 下載</button></div></aside>
 <main class="shell" id="app"></main><div id="modalRoot"></div><div id="toastRoot"></div>
-<script>
+<script src="../shared/ac-storage.js?v=1" data-offload="shoeos_v1_data"></script>
+<script type="text/x-ac-after-storage">
 'use strict';
 const KEY='shoeos_v1_data',SIZES=['7','8','9','10','11'],STAGES=[['cut','裁斷'],['sew','針車'],['last','成型']];
 const groupList=[{id:'ops',name:'🏭 生產營運',tone:'#117d73',tone2:'#176963',menus:[['dashboard','營運總覽','▦'],['customers','客戶與品牌','👥'],['suppliers','供應商','🚚'],['styles','鞋型與樣品','👟'],['materials','物料主檔','🧵'],['bom','鞋型 BOM','🧩'],['orders','客戶訂單／尺碼','📄'],['mrp','MRP 算料與缺料','🧮'],['purchases','採購追料','🛒'],['receipts','收料與 IQC','📦'],['stock','原料庫存','🏬'],['workorders','製令／發料','📋'],['production','裁斷／針車／成型','🏭'],['quality','成品 QC','🔍'],['packing','包裝／成品入庫','🎁'],['finished','成品庫存','📥'],['shipping','裝箱／出貨','🚢'],['costing','成本與交期','📈']]},{id:'finance',name:'💰 財務收付',tone:'#345ca4',tone2:'#193d76',menus:[['financehome','財務總覽','▦'],['ap','應付對帳／付款','💸'],['ar','應收請款／收款','💵'],['expenses','費用／零用金','🧾']]},{id:'hr',name:'👥 人事薪資',tone:'#6859a4',tone2:'#514682',menus:[['hrhome','人事總覽','▦'],['employees','員工檔案','👨‍🏭'],['attendance','出勤與工時','⏱']]},{id:'ga',name:'🛡️ 總務保全',tone:'#74834b',tone2:'#53673e',menus:[['gahome','總務總覽','▦'],['tooling','楦頭／刀模／機具','🛠'],['maintenance','設備維修','⚙'],['security','保全與巡邏','🛡'],['chemical','化學品／環安衛','🧪'],['logs','操作異動紀錄','📝'],['backup','備份與雲端設定','☁'],['guide','操作指引','❔']]}];
@@ -479,7 +480,7 @@ load();migrateExt();v3InitSamples();v3ApplyTheme();setupSwipe();render();
 .v4-image-lightbox .btn{margin-top:15px}
 
 </style>
-<script>
+<script type="text/x-ac-after-storage">
 /* ShoeOS 4.0: compact, photo catalog, continuous browsing, module Keynotes, 3 months of sample transaction records. */
 const V4_VERSION = '4.0.0';
 const v4Bilingual = (cn,en) => t(cn,en);

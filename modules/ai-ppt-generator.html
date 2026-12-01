@@ -98,7 +98,8 @@ body{font-family:'Noto Sans TC',sans-serif;background:#0C0E14;color:#E8EDF3;min-
 #ov-sub{color:#4B5563;font-size:13px}
 </style>
   <link rel="stylesheet" href="../acc-module-shell.css?v=20261121">
-  <script defer src="../acc-module-shell.js"></script>
+  <script src="../shared/ac-storage.js?v=1" data-offload="pptg_item_*"></script>
+<script defer src="../acc-module-shell.js"></script>
 <style id="acc-mobile-fit">/* 2026-11-21 手機版：側邊設定改到上方，內容用滿整個寬度 */
 @media(max-width:760px){
 #hdr{height:auto!important;flex-wrap:wrap;padding:8px 12px!important}
@@ -187,7 +188,7 @@ body{font-family:'Noto Sans TC',sans-serif;background:#0C0E14;color:#E8EDF3;min-
 </div>
 
 <!-- ═══ SCRIPTS: load in order, confirm each ═══ -->
-<script>
+<script type="text/x-ac-after-storage">
 // ── Dynamic script loader with fallback ──────────────────────────────────────
 var LIBS = [
   { name:'XLSX',      test:function(){return !!window.XLSX;},
@@ -262,7 +263,7 @@ function onLibsReady() {
 loadAllLibs();
 </script>
 
-<script>
+<script type="text/x-ac-after-storage">
 // ═══════════════════════════════════════════════════════════════
 //  STATE & CONSTANTS
 // ═══════════════════════════════════════════════════════════════
