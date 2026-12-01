@@ -8,7 +8,8 @@
   新連載第一次上架時：建 HTML（複製 series-ai-creative.html 改 id／category）＋資料檔＋目錄一筆。
 - 企業營運：`biz/trades/<slug>.js`（window.TRADE，欄位照 massage.js）＋ `<slug>.html`（複製 massage.html 改資料檔名），
   登記在 `biz/trades/trades-list.js`（TRADES_LIST 加一筆、TRADES_SOON 移掉），並更新 `os/acc-menu.js` 365 行學堂那行的「最新：xxx」。
-- 語言：`modules/language-learning.html` 的 COURSES 陣列加一筆，課程檔放 `modules/languages/`。
+- 語言：`modules/language-learning.html` 的 COURSES 陣列加一筆（並更新「N 種語言 · M 套課程」三語字樣），課程檔放 `modules/languages/`。
+  新語言可複製 `english-starter.html`（LESSONS 陣列：[原文, 音標／拼音, 中文, 記法]，改 TTS 語言碼與 localStorage 鍵）。
 
 ## 古書與傳統文化（series：classics-daily，learn/apps/courses/series-classics-daily.*）
 - 已完成：第 1 課 論語〈學而〉學而時習之（2026-12-01）
@@ -16,8 +17,8 @@
 - 備註：既有整門課已有道德經、莊子、易經、佛學、道教，連載以「一句一課」短課為主，不重複整門課。
 
 ## AI 與創作（series：ai-creative）
-- 已完成：第 1 課 提示詞入門：五個要素（2026-11-30）
-- 下一個：2 提示詞進階：給範例、分步驟、要它先問你 → 3 AI 繪圖入門：畫面描述公式 → 4 AI 繪圖：風格、構圖、光線 → 5 AI 繪圖：修圖與一致性 → 6 AI 影片：一句話到 5 秒鏡頭 → 7 AI 音樂：歌曲結構與風格描述 → 8 AI 寫作：大綱到初稿 → 9 AI 寫作：改稿與語氣 → 10 AI 做簡報 → 11 AI 整理 Excel 資料 → 12 工作自動化：例行報告範本 → 13 工作自動化：排程與通知 → 14 AI 安全與查證
+- 已完成：第 1 課 提示詞入門：五個要素（2026-11-30）、第 2 課 提示詞進階：給範例、分步驟、要它先問你（2026-12-02）
+- 下一個：3 AI 繪圖入門：畫面描述公式 → 4 AI 繪圖：風格、構圖、光線 → 5 AI 繪圖：修圖與一致性 → 6 AI 影片：一句話到 5 秒鏡頭 → 7 AI 音樂：歌曲結構與風格描述 → 8 AI 寫作：大綱到初稿 → 9 AI 寫作：改稿與語氣 → 10 AI 做簡報 → 11 AI 整理 Excel 資料 → 12 工作自動化：例行報告範本 → 13 工作自動化：排程與通知 → 14 AI 安全與查證
 
 ## 企業營運（365 行學堂 biz/trades）
 - 已完成：#1 小型按摩店（2026-11-30）
@@ -25,8 +26,8 @@
 
 ## 語言學習（modules/language-learning.html）
 - 既有：祖魯語、泰語、西班牙語、越南語、日語、馬來語、高棉語（入門＋30 天）
-- 已完成（自動）：（無）
-- 下一個：英語 → 法語 → 德語 → 韓語 → 義大利語 → 葡萄牙語 → 阿拉伯語 → 俄語 → 印尼語 → 印地語 → 土耳其語 → 緬甸語
+- 已完成（自動）：英語（modules/languages/english-starter.html，9 課 72 句：發音、打招呼、數字、時間、工廠、開會、Email 電話、接待客戶、救援句）（2026-12-02）
+- 下一個：法語 → 德語 → 韓語 → 義大利語 → 葡萄牙語 → 阿拉伯語 → 俄語 → 印尼語 → 印地語 → 土耳其語 → 緬甸語
 
 ## 基礎學科（category general）
 - 既有整門課：歷史、世界地理、心算、統計、經濟學、記憶術；learning：會計、微積分、統計、經濟、國貿

@@ -21,7 +21,7 @@
   <header class="course-head">
     <div class="head-row">
       <div class="head-copy"><h1 id="hubTitle">🌏 語言學習中心</h1><p id="hubSub">所有課程歸在同一類，先選想學的語言；每種語言進度分開保存。</p></div>
-      <div class="chooser"><label id="chooseLabel" for="courseSelect">選擇課程</label><select id="courseSelect" aria-label="選擇語言課程"></select><span class="status" id="courseStatus">7 種語言 · 8 套課程</span></div>
+      <div class="chooser"><label id="chooseLabel" for="courseSelect">選擇課程</label><select id="courseSelect" aria-label="選擇語言課程"></select><span class="status" id="courseStatus">8 種語言 · 9 套課程</span></div>
     </div>
   </header>
   <section class="catalog"><div class="cards" id="courseCards"></div></section>
@@ -32,6 +32,7 @@
   <script>
   (()=>{
     const COURSES=[
+      {id:'english',flag:'🇬🇧',zh:'英語',en:'English',km:'ភាសាអង់គ្លេស',sub:'發音、職場會話與小測驗',file:'languages/english-starter.html'},
       {id:'zulu',flag:'🇿🇦',zh:'祖魯語',en:'Zulu',km:'ភាសាហ្សូលូ',sub:'30 天手機互動課程',file:'languages/zulu-30-day.html'},
       {id:'thai',flag:'🇹🇭',zh:'泰語',en:'Thai',km:'ភាសាថៃ',sub:'30 天零基礎課程',file:'languages/thai-30-day.html'},
       {id:'spanish',flag:'🇪🇸',zh:'西班牙語',en:'Spanish',km:'ភាសាអេស្ប៉ាញ',sub:'零基礎到 A1',file:'languages/spanish-a1.html'},
@@ -45,7 +46,7 @@
     const $=s=>document.querySelector(s), label=c=>LANG()==='en'?c.en:LANG()==='km'?c.km:c.zh;
     let active=localStorage.getItem('vrt_language_active')||'khmer-30';
     if(!COURSES.some(c=>c.id===active))active=COURSES[0].id;
-    function text(){const l=LANG();$('#hubTitle').textContent=l==='en'?'🌏 Language Learning':l==='km'?'🌏 មជ្ឈមណ្ឌលរៀនភាសា':'🌏 語言學習中心';$('#hubSub').textContent=l==='en'?'Choose one language. Every course keeps its own progress.':l==='km'?'ជ្រើសភាសាដែលចង់រៀន។ វគ្គនីមួយៗរក្សាទុកវឌ្ឍនភាពដាច់ដោយឡែក។':'所有課程歸在同一類，先選想學的語言；每種語言進度分開保存。';$('#chooseLabel').textContent=l==='en'?'Choose course':l==='km'?'ជ្រើសវគ្គ':'選擇課程';$('#courseStatus').textContent=l==='en'?'7 languages · 8 courses':l==='km'?'៧ ភាសា · ៨ វគ្គ':'7 種語言 · 8 套課程';$('#stageNote').textContent=l==='en'?'Switching does not erase another course.':l==='km'?'ប្ដូរវគ្គមិនលុបវឌ្ឍនភាពវគ្គផ្សេងទេ។':'切換課程不會清除其他語言進度'}
+    function text(){const l=LANG();$('#hubTitle').textContent=l==='en'?'🌏 Language Learning':l==='km'?'🌏 មជ្ឈមណ្ឌលរៀនភាសា':'🌏 語言學習中心';$('#hubSub').textContent=l==='en'?'Choose one language. Every course keeps its own progress.':l==='km'?'ជ្រើសភាសាដែលចង់រៀន។ វគ្គនីមួយៗរក្សាទុកវឌ្ឍនភាពដាច់ដោយឡែក។':'所有課程歸在同一類，先選想學的語言；每種語言進度分開保存。';$('#chooseLabel').textContent=l==='en'?'Choose course':l==='km'?'ជ្រើសវគ្គ':'選擇課程';$('#courseStatus').textContent=l==='en'?'8 languages · 9 courses':l==='km'?'៨ ភាសា · ៩ វគ្គ':'8 種語言 · 9 套課程';$('#stageNote').textContent=l==='en'?'Switching does not erase another course.':l==='km'?'ប្ដូរវគ្គមិនលុបវឌ្ឍនភាពវគ្គផ្សេងទេ។':'切換課程不會清除其他語言進度'}
     function draw(){text();const sel=$('#courseSelect');sel.innerHTML=COURSES.map(c=>`<option value="${c.id}" ${c.id===active?'selected':''}>${c.flag} ${label(c)}</option>`).join('');$('#courseCards').innerHTML=COURSES.map(c=>`<button class="course-card ${c.id===active?'on':''}" data-course="${c.id}"><div class="flag">${c.flag}</div><div class="course-name">${label(c)}</div><div class="course-sub">${c.sub}</div></button>`).join('');const c=COURSES.find(x=>x.id===active);$('#stageTitle').textContent=`${c.flag} ${label(c)} · ${c.sub}`;const frame=$('#courseFrame'),next=`${c.file}?embedded=1`;if(!frame.src.endsWith(next))frame.src=next;document.querySelectorAll('[data-course]').forEach(b=>b.onclick=()=>select(b.dataset.course));sel.onchange=e=>select(e.target.value)}
     function select(id){if(!COURSES.some(c=>c.id===id)||id===active)return;active=id;localStorage.setItem('vrt_language_active',active);draw()}
     window.addEventListener('storage',e=>{if(e.key==='vrt_flow_lang')draw()});

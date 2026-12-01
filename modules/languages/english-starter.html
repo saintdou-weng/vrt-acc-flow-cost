@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<!-- 2026-12-02 自動上架：英語入門（照 khmer-primer.html 格式）。進度見 learn/_auto/PLAN.md -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英語從零開始 · 職場生活實用</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1E2A3A;        /* 深夜藍 */
+  --gold:#C79A2A;       /* 金邊塔金 */
+  --gold-soft:#F3E7C8;
+  --paper:#FBFAF6;
+  --card:#FFFFFF;
+  --green:#2E7D5B;      /* 學會綠 */
+  --red:#B8452F;
+  --line:#E6E1D5;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Noto Sans TC',sans-serif;background:var(--paper);color:var(--ink);font-size:18px;line-height:1.6}
+.khmer{font-family:'Noto Sans Khmer','Noto Sans TC',sans-serif}
+header{background:var(--ink);color:#fff;padding:22px 18px 18px;position:relative;overflow:hidden}
+header::after{content:"A B C";position:absolute;right:-6px;top:-18px;font-family:Georgia,serif;font-size:90px;color:rgba(199,154,42,.14);letter-spacing:6px;pointer-events:none}
+header h1{font-size:24px;font-weight:900}
+header p{color:var(--gold);font-size:15px;margin-top:2px}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 90px}
+.progress-band{background:var(--gold-soft);border-radius:14px;padding:12px 16px;margin-bottom:16px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.progress-band b{color:var(--green);font-size:22px}
+/* 課程卡 */
+.lesson-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:transform .1s}
+.lesson-card:active{transform:scale(.98)}
+.lesson-num{font-family:Georgia,serif;font-size:30px;color:var(--gold);min-width:46px;text-align:center;font-weight:700}
+.lesson-card h3{font-size:19px;font-weight:700}
+.lesson-card small{color:#7A7466;font-size:14px}
+.lesson-done{margin-left:auto;font-size:14px;color:var(--green);white-space:nowrap}
+/* 片語卡 */
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.btn-back{background:none;border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:16px;font-family:inherit;color:var(--ink);cursor:pointer}
+.phrase{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin-bottom:14px}
+.phrase .km{font-family:Georgia,'Noto Sans TC',serif;font-size:28px;font-weight:700;line-height:1.5}
+.phrase .roman{font-size:16px;color:var(--gold);font-weight:700;margin-top:2px}
+.phrase .zh{font-size:20px;font-weight:700;margin-top:6px}
+.phrase .memo{background:var(--gold-soft);border-radius:10px;padding:8px 12px;margin-top:10px;font-size:16px}
+.phrase .memo b{color:var(--red)}
+.phrase .row{display:flex;gap:10px;margin-top:12px}
+.btn-say{flex:1;background:var(--ink);color:#fff;border:none;border-radius:12px;padding:12px;font-size:17px;font-family:inherit;cursor:pointer}
+.btn-learn{flex:1;background:#fff;border:2px solid var(--green);color:var(--green);border-radius:12px;padding:12px;font-size:17px;font-family:inherit;cursor:pointer;font-weight:700}
+.btn-learn.on{background:var(--green);color:#fff}
+.tts-hint{background:#FFF4E5;border-radius:12px;padding:12px 14px;font-size:15px;margin-bottom:14px;display:none}
+/* 測驗 */
+.btn-quiz{width:100%;background:var(--gold);color:var(--ink);border:none;border-radius:14px;padding:16px;font-size:19px;font-weight:900;font-family:inherit;cursor:pointer;margin-top:6px}
+.quiz-q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px;text-align:center}
+.quiz-q .ask{font-size:17px;color:#7A7466}
+.quiz-q .big{font-size:26px;font-weight:900;margin:10px 0 18px}
+.opt{display:block;width:100%;background:#fff;border:2px solid var(--line);border-radius:12px;padding:14px;font-size:19px;font-family:inherit;margin-bottom:10px;cursor:pointer;text-align:left}
+.opt .k{font-family:Georgia,serif;font-size:20px}
+.opt.right{border-color:var(--green);background:#EAF6EF}
+.opt.wrong{border-color:var(--red);background:#FBECE8}
+.quiz-result{text-align:center;padding:30px 10px}
+.quiz-result .score{font-size:52px;font-weight:900;color:var(--gold)}
+.hidden{display:none}
+footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:10px;text-align:center;font-size:14px;color:#7A7466}
+</style>
+</head>
+<body>
+<header>
+  <h1>英語從零開始</h1>
+  <p>先練發音 · 一天 5 句 · 工廠、開會、客戶都用得上</p>
+</header>
+
+<div class="wrap">
+  <div id="home">
+    <div class="progress-band"><span>已學會片語</span><span><b id="learnedCount">0</b> / <span id="totalCount">0</span> 句</span></div>
+    <div id="lessonList"></div>
+  </div>
+
+  <div id="lessonView" class="hidden">
+    <div class="topbar">
+      <button class="btn-back" onclick="goHome()">← 返回</button>
+      <h2 id="lessonTitle" style="font-size:20px"></h2>
+    </div>
+    <div class="tts-hint" id="ttsHint">📢 你的裝置沒有找到英語語音。可以先看<b>金色音標</b>和<b>記法</b>練習；想聽發音，可在手機設定的「文字轉語音」下載英語語音。</div>
+    <div id="phraseList"></div>
+    <button class="btn-quiz" onclick="startQuiz()">✏️ 小測驗（5 題）</button>
+  </div>
+
+  <div id="quizView" class="hidden">
+    <div class="topbar">
+      <button class="btn-back" onclick="openLesson(curLesson)">← 返回課程</button>
+      <h2 style="font-size:20px">小測驗</h2>
+    </div>
+    <div id="quizBody"></div>
+  </div>
+</div>
+
+<footer>每天練 5 句、大聲唸出來，英語就是用出來的 💪</footer>
+
+<script>
+const LESSONS=[
+ {t:"發音入門",s:"華人最常卡住的 8 個音",p:[
+  ["think / three","/θɪŋk/ /θriː/ 舌尖輕放上下齒間吹氣","想／三","th 不是「ㄙ」也不是「ㄈ」：舌頭伸出一點點，輕輕吹氣"],
+  ["this / that","/ðɪs/ /ðæt/ 舌尖在齒間、喉嚨要震動","這個／那個","同樣舌頭放齒間，但聲帶要震（摸喉嚨會麻麻的）"],
+  ["very / wear","/ˈveri/ /wer/","非常／穿","v 是上齒輕咬下唇；w 是嘴唇嘟圓、不碰牙齒"],
+  ["light / right","/laɪt/ /raɪt/","燈光／右邊、對的","l 舌尖頂上齒後方；r 舌頭往後捲、不碰任何地方"],
+  ["ship / sheep","/ʃɪp/ /ʃiːp/","船／綿羊","i 短而放鬆；ee 嘴角拉開、拉長音"],
+  ["bed / bad","/bed/ /bæd/","床／壞的","bad 的 a 嘴巴張大、像「欸」和「啊」中間"],
+  ["need / needs","/niːd/ /niːdz/","需要（加 s）","字尾子音要唸出來：d、s、t 不能吞掉"],
+  ["PROduct / proDUCE","/ˈprɑːdʌkt/ /prəˈduːs/","產品／生產","重音位置會改變意思和詞性，重音那一節要唸大聲、拉長"]
+ ]},
+ {t:"打招呼・自我介紹",s:"第一次見面就用得上",p:[
+  ["Hello. / Hi.","/həˈloʊ/ /haɪ/","你好","Hi 比較輕鬆，跟同事、熟人說"],
+  ["Good morning.","/ɡʊd ˈmɔːrnɪŋ/","早安","中午 12 點前用；下午改 Good afternoon"],
+  ["Nice to meet you.","/naɪs tə miːt juː/","很高興認識你","第一次見面配握手；對方回 Nice to meet you, too."],
+  ["My name is Paul.","/maɪ neɪm ɪz pɔːl/","我叫 Paul","也可以說 I'm Paul.，更自然"],
+  ["I work at a textile factory.","/aɪ wɜːrk æt ə ˈtekstaɪl ˈfæktri/","我在紡織廠工作","textile 紡織；garment 成衣"],
+  ["I'm the factory manager.","/aɪm ðə ˈfæktri ˈmænɪdʒər/","我是廠務主管","職稱放在 the 後面：the HR manager、the GA manager"],
+  ["How are you?","/haʊ ɑːr juː/","你好嗎？","回答：I'm good, thanks. And you?"],
+  ["See you tomorrow.","/siː juː təˈmɑːroʊ/","明天見","下班道別；週五說 Have a nice weekend!"]
+ ]},
+ {t:"數字・價錢",s:"報數量、講金額不出錯",p:[
+  ["thirteen / thirty","/θɜːrˈtiːn/ /ˈθɜːrti/","13／30","-teen 重音在後面拉長；-ty 重音在前面。最容易聽錯，必要時寫下來確認"],
+  ["one hundred","/wʌn ˈhʌndrəd/","100","hundred 不加 s：three hundred（300）"],
+  ["one thousand","/wʌn ˈθaʊzənd/","1,000","英文三位一組：12,000 = twelve thousand"],
+  ["one million","/wʌn ˈmɪljən/","1,000,000（一百萬）","中文的「萬」英文沒有：一萬 = ten thousand"],
+  ["How much is it?","/haʊ mʌtʃ ɪz ɪt/","多少錢？","How many 問數量（可數），How much 問金額或份量"],
+  ["two point five","/tuː pɔɪnt faɪv/","2.5","小數點唸 point；0.5 唸 zero point five"],
+  ["fifteen percent","/ˌfɪfˈtiːn pərˈsent/","15%","percent 不加 s"],
+  ["twelve dollars and fifty cents","/twelv ˈdɑːlərz ən ˈfɪfti sents/","12.50 美元","報價常簡稱 twelve fifty"]
+ ]},
+ {t:"時間・日期",s:"排班、約會議、交期",p:[
+  ["What time is it?","/wʌt taɪm ɪz ɪt/","現在幾點？","回答：It's nine thirty.（9:30）"],
+  ["at eight a.m.","/æt eɪt eɪ em/","早上 8 點","a.m. 上午、p.m. 下午；時間點前面用 at"],
+  ["on Monday","/ɑːn ˈmʌndeɪ/","在星期一","星期與日期前面用 on：on December 9"],
+  ["in December","/ɪn dɪˈsembər/","在 12 月","月份、年份前面用 in"],
+  ["today / tomorrow / yesterday","/təˈdeɪ/ /təˈmɑːroʊ/ /ˈjestərdeɪ/","今天／明天／昨天","交代工作最常用的三個字"],
+  ["next week","/nekst wiːk/","下週","last week 上週、this week 這週"],
+  ["The deadline is Friday.","/ðə ˈdedlaɪn ɪz ˈfraɪdeɪ/","期限是星期五","deadline 截止日；delivery date 交期"],
+  ["Can we meet at 2 p.m.?","/kæn wiː miːt æt tuː piː em/","下午兩點可以開會嗎？","約時間的萬用句，換時間就能用"]
+ ]},
+ {t:"工廠現場",s:"巡線、交代工作",p:[
+  ["production line","/prəˈdʌkʃən laɪn/","生產線","Line A、Line B；sewing line 縫紉線"],
+  ["output","/ˈaʊtpʊt/","產量","Today's output is 1,200 pieces.（今天產量 1,200 件）"],
+  ["efficiency","/ɪˈfɪʃənsi/","效率","Efficiency is 85%.；重音在 fi"],
+  ["The machine is broken.","/ðə məˈʃiːn ɪz ˈbroʊkən/","機器壞了","叫維修：Please call the mechanic."],
+  ["quality problem","/ˈkwɑːləti ˈprɑːbləm/","品質問題","defect 瑕疵；rework 重工"],
+  ["Please check it again.","/pliːz tʃek ɪt əˈɡen/","請再檢查一次","品管金句"],
+  ["Safety first!","/ˈseɪfti fɜːrst/","安全第一！","Be careful!（小心！）也常用"],
+  ["Well done!","/wel dʌn/","做得好！","稱讚員工；Good job! 也可以"]
+ ]},
+ {t:"開會",s:"主持、發言、確認",p:[
+  ["Let's get started.","/lets ɡet ˈstɑːrtɪd/","我們開始吧","主持會議第一句"],
+  ["The purpose of this meeting is…","/ðə ˈpɜːrpəs əv ðɪs ˈmiːtɪŋ ɪz/","這次會議的目的是…","開場說清楚目的，會議就不會散"],
+  ["Any questions?","/ˈeni ˈkwestʃənz/","有問題嗎？","每段報告完問一次"],
+  ["I agree. / I don't agree.","/aɪ əˈɡriː/ /aɪ doʊnt əˈɡriː/","我同意／我不同意","客氣版：I see your point, but…"],
+  ["Could you explain that?","/kʊd juː ɪkˈspleɪn ðæt/","可以解釋一下嗎？","聽不懂時禮貌地請對方說明"],
+  ["Who is in charge?","/huː ɪz ɪn tʃɑːrdʒ/","誰負責？","每件事都要有負責人和期限"],
+  ["Let's follow up next week.","/lets ˈfɑːloʊ ʌp nekst wiːk/","下週再追蹤","follow up 追蹤，主管常用"],
+  ["That's all for today.","/ðæts ɔːl fər təˈdeɪ/","今天就到這裡","散會；Thank you, everyone."]
+ ]},
+ {t:"Email・電話",s:"寫信、接電話的固定句",p:[
+  ["Dear Mr. Smith,","/dɪr ˈmɪstər smɪθ/","親愛的 Smith 先生（信件開頭）","女士用 Ms.；不知道名字用 Dear Sir or Madam,"],
+  ["Please find attached the report.","/pliːz faɪnd əˈtætʃt ðə rɪˈpɔːrt/","附件是報告","附件信的標準句"],
+  ["Please let me know by Friday.","/pliːz let miː noʊ baɪ ˈfraɪdeɪ/","請在週五前告訴我","by + 時間 = 在…之前"],
+  ["Thank you for your quick reply.","/θæŋk juː fər jɔːr kwɪk rɪˈplaɪ/","謝謝你迅速回覆","回信開頭很好用"],
+  ["Best regards,","/best rɪˈɡɑːrdz/","敬祝商祺（信件結尾）","後面換行寫自己名字"],
+  ["Hello, this is Paul speaking.","/həˈloʊ ðɪs ɪz pɔːl ˈspiːkɪŋ/","您好，我是 Paul","電話中自我介紹用 this is，不說 I am"],
+  ["Could you speak more slowly?","/kʊd juː spiːk mɔːr ˈsloʊli/","可以說慢一點嗎？","電話聽不清楚的救星"],
+  ["I'll call you back.","/aɪl kɔːl juː bæk/","我再回電給你","call back 回電"]
+ ]},
+ {t:"接待客戶・驗廠",s:"客戶來訪時最常說",p:[
+  ["Welcome to our factory.","/ˈwelkəm tuː ˈaʊər ˈfæktri/","歡迎來到我們工廠","接待第一句，配微笑"],
+  ["Let me show you around.","/let miː ʃoʊ juː əˈraʊnd/","我帶您參觀一下","show around = 帶人參觀"],
+  ["This is our cutting room.","/ðɪs ɪz ˈaʊər ˈkʌtɪŋ ruːm/","這是我們的裁剪間","sewing 縫紉、finishing 整燙、packing 包裝、warehouse 倉庫"],
+  ["We have about 600 workers.","/wiː hæv əˈbaʊt sɪks ˈhʌndrəd ˈwɜːrkərz/","我們大約有 600 位員工","about = 大約"],
+  ["Please wear this safety vest.","/pliːz wer ðɪs ˈseɪfti vest/","請穿上這件安全背心","驗廠、參觀前的安全說明"],
+  ["Here are the documents.","/hɪr ɑːr ðə ˈdɑːkjəmənts/","文件在這裡","驗廠時遞文件用"],
+  ["We will fix it by next week.","/wiː wɪl fɪks ɪt baɪ nekst wiːk/","我們下週前會改善","回應缺失；記得說到做到"],
+  ["Thank you for visiting.","/θæŋk juː fər ˈvɪzɪtɪŋ/","謝謝您來訪","送客；Have a safe trip!（一路平安）"]
+ ]},
+ {t:"救援句",s:"聽不懂也不慌",p:[
+  ["Sorry, I don't understand.","/ˈsɑːri aɪ doʊnt ˌʌndərˈstænd/","抱歉，我聽不懂","最重要的一句，對方會放慢或換說法"],
+  ["Could you say that again?","/kʊd juː seɪ ðæt əˈɡen/","可以再說一次嗎？","也可以只說 Pardon?（語調上揚）"],
+  ["How do you spell it?","/haʊ duː juː spel ɪt/","怎麼拼？","人名、地名、型號聽不清楚時用"],
+  ["What does this mean?","/wʌt dʌz ðɪs miːn/","這是什麼意思？","指著單字問"],
+  ["Can you write it down?","/kæn juː raɪt ɪt daʊn/","可以寫下來嗎？","數字、金額、日期最好寫下來確認"],
+  ["Just a moment, please.","/dʒʌst ə ˈmoʊmənt pliːz/","請稍等","想答案、找資料時爭取時間"],
+  ["Let me check and get back to you.","/let miː tʃek ən ɡet bæk tuː juː/","我確認後再回覆你","不確定時不要亂答，先說這句"],
+  ["Where is the restroom?","/wer ɪz ðə ˈrestruːm/","洗手間在哪裡？","Where is…? 換名詞就能問任何地點"]
+ ]}
+];
+
+let learned={}, curLesson=0;
+
+async function loadProgress(){
+  try{
+    if(window.storage?.get){const r=await window.storage.get('english-starter-learned');if(r)learned=JSON.parse(r.value);}
+    else learned=JSON.parse(localStorage.getItem('english_starter_learned')||'{}');
+  }catch(e){learned={};}
+  renderHome();
+}
+async function saveProgress(){
+  try{
+    localStorage.setItem('english_starter_learned',JSON.stringify(learned));
+    if(window.storage?.set)await window.storage.set('english-starter-learned',JSON.stringify(learned));
+  }catch(e){}
+}
+function key(li,pi){return li+'-'+pi}
+function totalPhrases(){return LESSONS.reduce((a,l)=>a+l.p.length,0)}
+function learnedInLesson(li){return LESSONS[li].p.filter((_,i)=>learned[key(li,i)]).length}
+
+function renderHome(){
+  document.getElementById('totalCount').textContent=totalPhrases();
+  document.getElementById('learnedCount').textContent=Object.values(learned).filter(Boolean).length;
+  const el=document.getElementById('lessonList');el.innerHTML='';
+  LESSONS.forEach((l,i)=>{
+    const d=document.createElement('div');d.className='lesson-card';d.onclick=()=>openLesson(i);
+    const done=learnedInLesson(i);
+    d.innerHTML=`<div class="lesson-num">${i+1}</div>
+      <div><h3>第 ${i+1} 課 · ${l.t}</h3><small>${l.s}</small></div>
+      <div class="lesson-done">${done===l.p.length?'✅ 完成':done+'/'+l.p.length}</div>`;
+    el.appendChild(d);
+  });
+}
+function show(id){['home','lessonView','quizView'].forEach(v=>document.getElementById(v).classList.toggle('hidden',v!==id));window.scrollTo(0,0);}
+function goHome(){renderHome();show('home');}
+
+function openLesson(i){
+  curLesson=i;
+  document.getElementById('lessonTitle').textContent=`第 ${i+1} 課 · ${LESSONS[i].t}`;
+  const el=document.getElementById('phraseList');el.innerHTML='';
+  LESSONS[i].p.forEach((ph,pi)=>{
+    const on=!!learned[key(i,pi)];
+    const d=document.createElement('div');d.className='phrase';
+    d.innerHTML=`<div class="km">${ph[0]}</div>
+      <div class="roman">${ph[1]}</div>
+      <div class="zh">${ph[2]}</div>
+      <div class="memo">💡 <b>記法：</b>${ph[3]}</div>
+      <div class="row">
+        <button class="btn-say" onclick="speak('${ph[0].replace(/'/g,"\\'")}')">🔊 聽發音</button>
+        <button class="btn-learn ${on?'on':''}" onclick="toggleLearn(${i},${pi},this)">${on?'✓ 學會了':'標記學會'}</button>
+      </div>`;
+    el.appendChild(d);
+  });
+  checkTTS();
+  show('lessonView');
+}
+function toggleLearn(li,pi,btn){
+  learned[key(li,pi)]=!learned[key(li,pi)];
+  btn.classList.toggle('on');btn.textContent=learned[key(li,pi)]?'✓ 學會了':'標記學會';
+  saveProgress();
+}
+let kmVoice=null;
+function findVoice(){
+  const vs=speechSynthesis.getVoices();
+  kmVoice=vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith('en-us'))||vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith('en'))||null;
+}
+function checkTTS(){
+  if(!('speechSynthesis' in window)){document.getElementById('ttsHint').style.display='block';return;}
+  findVoice();
+  document.getElementById('ttsHint').style.display=kmVoice?'none':'block';
+}
+if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=findVoice;}
+function speak(text){
+  if(!('speechSynthesis' in window))return;
+  findVoice();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='en-US';u.rate=0.8;
+  if(kmVoice)u.voice=kmVoice;
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+
+/* ---- 測驗 ---- */
+let quiz=[],qi=0,score=0;
+function startQuiz(){
+  const pool=LESSONS[curLesson].p.slice();
+  quiz=shuffle(pool).slice(0,Math.min(5,pool.length));
+  qi=0;score=0;show('quizView');renderQ();
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function renderQ(){
+  const body=document.getElementById('quizBody');
+  if(qi>=quiz.length){
+    body.innerHTML=`<div class="quiz-result">
+      <div class="score">${score} / ${quiz.length}</div>
+      <p style="margin:10px 0 20px">${score===quiz.length?'太厲害了！全對 🎉':score>=3?'很不錯，再複習一下 👍':'沒關係，回去多聽幾次再來 💪'}</p>
+      <button class="btn-quiz" onclick="startQuiz()">再測一次</button>
+      <button class="btn-back" style="margin-top:10px;width:100%;padding:14px" onclick="openLesson(curLesson)">回課程</button>
+    </div>`;return;
+  }
+  const q=quiz[qi];
+  const others=shuffle(LESSONS[curLesson].p.filter(p=>p!==q)).slice(0,2);
+  const opts=shuffle([q,...others]);
+  body.innerHTML=`<div class="quiz-q">
+    <div class="ask">第 ${qi+1} 題／共 ${quiz.length} 題 — 「${q[2]}」的英語是？</div>
+    <div class="big">${q[2]}</div>
+    ${opts.map(o=>`<button class="opt" onclick="answer(this,${o===q})"><span class="k">${o[0]}</span><br><span style="color:#C79A2A">${o[1]}</span></button>`).join('')}
+  </div>`;
+}
+function answer(btn,ok){
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  btn.classList.add(ok?'right':'wrong');
+  if(ok)score++;
+  setTimeout(()=>{qi++;renderQ();},900);
+}
+
+loadProgress();
+</script>
+<script src="https://saintdou-weng.github.io/PSJERP/music.js?v=2.29" defer></script><!-- 2026-11-25 Paul：ACC Flow 也套用 ♪ 音樂＋🎨 調色盤／背景／3D 等設定（每個平台各自記住） -->
+</body>
+</html>
