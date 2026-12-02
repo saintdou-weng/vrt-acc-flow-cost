@@ -333,6 +333,12 @@ input:focus, textarea:focus, select:focus { border-color: var(--ink); background
   justify-content: space-between;
 }
 .page-topbar strong { color: #fff; }
+.page-topbar { align-items: center; gap: 8px; flex-wrap: wrap; }
+.pg-dl { margin-left: auto; background: #fff; color: #111; border: 0; padding: 3px 9px; font-size: 11px; cursor: pointer; font-family: 'Noto Serif TC', serif; }
+.pg-dl:disabled { opacity: .6; cursor: wait; }
+#btn-pdf { background: #c0392b; border: 0; color: #fff; padding: 5px 12px; cursor: pointer; font-family: 'Noto Serif TC', serif; font-size: 11px; }
+#btn-pdf:disabled { opacity: .6; cursor: wait; }
+#dl-toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #111; color: #fff; padding: 8px 14px; font-size: 13px; z-index: 9999; display: none; max-width: 90vw; border-radius: 4px; }
 
 /* ─── MANGA GRID ─── */
 .manga-grid {
@@ -545,6 +551,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--ink); background
   </div>
   <div class="header-right">
     <span id="hdr-status" class="tag" style="display:none;"></span>
+    <button id="btn-pdf" onclick="downloadAllPDF()" style="display:none;" title="把已生成的每一頁存成一本 PDF">⬇ 整本 PDF</button>
     <button id="btn-restart" onclick="restartSetup()" style="display:none; background:transparent; border:1px solid #444; color:#aaa; padding:5px 12px; cursor:pointer; font-family:'Noto Serif TC',serif; font-size:11px;">← 重新開始</button>
   </div>
 </header>
@@ -845,6 +852,7 @@ async function launchPipeline() {
   $('manga-viewer').classList.add('show');
   $('progress-bar-wrap').classList.add('show');
   $('btn-restart').style.display = 'block';
+  $('btn-pdf').style.display = 'block';
   $('hdr-status').style.display = 'inline';
 
   updateProgress(0, S.total, '正在分析人物角色…');
@@ -1331,6 +1339,7 @@ function replaceSkeleton(chunkId, epNum, pageNum, pageData) {
     <div class="page-topbar">
       <span><strong>P.${pageNum}</strong> ${pageData.pageTitle ? '— ' + esc(pageData.pageTitle) : ''}</span>
       <span class="mono" style="font-size:9px;">${esc(stylePreset().zh)} · ${S.color === 'color' ? '彩色' : '黑白'}${S.offline ? ' · 本機分鏡' : ''}</span>
+      <button class="pg-dl" data-html2canvas-ignore onclick="event.stopPropagation(); downloadPagePNG(this.closest('.manga-page'), ${pageNum})" title="把這一頁存成 PNG 圖片">⬇ PNG</button>
     </div>
     <div class="manga-grid ${layoutClass}">
       ${panels.map((p, i) => renderPanelHTML(p, i, S.color, S.style, chunkId)).join('')}
@@ -1669,6 +1678,89 @@ function zoomPanel(el, index, seed) {
 }
 
 // ═══════════════════════════════════════════
+//  下載：單頁 PNG／整本 PDF（html2canvas＋jsPDF，用到時才從 cdnjs 載入）
+//  AI 圖片用 CORS 重新讀取；讀不到的格子會保留示意圖，不會整頁失敗
+// ═══════════════════════════════════════════
+const LIBS = {
+  h2c: 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+  pdf: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+};
+const _libP = {};
+function loadLib(key) {
+  if (_libP[key]) return _libP[key];
+  return _libP[key] = new Promise((ok, bad) => {
+    const sc = document.createElement('script');
+    sc.src = LIBS[key];
+    sc.onload = ok;
+    sc.onerror = () => { delete _libP[key]; bad(new Error('下載元件載入失敗，請檢查網路後再試')); };
+    document.head.appendChild(sc);
+  });
+}
+let _toastT = null;
+function dlToast(msg, ms) {
+  let t = $('dl-toast');
+  if (!t) { t = document.createElement('div'); t.id = 'dl-toast'; document.body.appendChild(t); }
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(_toastT);
+  if (ms) _toastT = setTimeout(() => { t.style.display = 'none'; }, ms);
+}
+function safeName(s) { return String(s || '漫畫').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40); }
+async function pageCanvas(pageEl) {
+  await loadLib('h2c');
+  return window.html2canvas(pageEl, {
+    scale: 2, useCORS: true, allowTaint: false, backgroundColor: '#ffffff', logging: false,
+    imageTimeout: 20000,
+    ignoreElements: el => el.hasAttribute && el.hasAttribute('data-html2canvas-ignore'),
+  });
+}
+function readyPages() {
+  return [...document.querySelectorAll('#episodes-container .manga-page')].filter(p => p.querySelector('.manga-grid .panel:not(.panel-skeleton)'));
+}
+async function downloadPagePNG(pageEl, pageNum) {
+  if (!pageEl) return;
+  const btn = pageEl.querySelector('.pg-dl');
+  if (btn) btn.disabled = true;
+  dlToast('正在產生 P.' + pageNum + ' 圖片…');
+  try {
+    const cv = await pageCanvas(pageEl);
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.download = `${safeName(S.title)}_P${pageNum}.png`;
+    a.href = url;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    dlToast('✓ 已下載 P.' + pageNum + ' PNG', 2500);
+  } catch (e) {
+    dlToast('下載失敗：' + (e.message || e), 5000);
+  } finally { if (btn) btn.disabled = false; }
+}
+async function downloadAllPDF() {
+  const pages = readyPages();
+  if (!pages.length) { dlToast('還沒有完成的頁面可以下載', 3000); return; }
+  const btn = $('btn-pdf'); btn.disabled = true;
+  try {
+    await Promise.all([loadLib('h2c'), loadLib('pdf')]);
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const PW = 210, PH = 297, M = 8;
+    for (let i = 0; i < pages.length; i++) {
+      dlToast(`正在產生 PDF…（${i + 1}/${pages.length} 頁）`);
+      const cv = await pageCanvas(pages[i]);
+      const r = Math.min((PW - M * 2) / cv.width, (PH - M * 2) / cv.height);
+      const w = cv.width * r, h = cv.height * r;
+      if (i) doc.addPage();
+      doc.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', (PW - w) / 2, M, w, h);
+    }
+    doc.save(`${safeName(S.title)}.pdf`);
+    const pending = S.running && S.done < S.total;
+    dlToast(`✓ 已下載 PDF（${pages.length} 頁）` + (pending ? '，還有頁面生成中，完成後可再下載一次' : ''), 4000);
+  } catch (e) {
+    dlToast('PDF 產生失敗：' + (e.message || e), 5000);
+  } finally { btn.disabled = false; }
+}
+
+// ═══════════════════════════════════════════
 //  RESTART
 // ═══════════════════════════════════════════
 function restartSetup() {
@@ -1683,6 +1775,7 @@ function restartSetup() {
   $('char-cards-list').innerHTML = '';
   $('char-sheet').classList.remove('show');
   $('btn-restart').style.display = 'none';
+  $('btn-pdf').style.display = 'none';
   $('hdr-status').style.display = 'none';
   updateStats();
 }
