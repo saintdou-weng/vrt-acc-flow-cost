@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101c2a"><title>太極羅盤・3D 聯想學堂</title><style>:root{--bg:#101c2a;--accent:#e5bb6e;--ink:#f2ede3;--muted:#adb9ca;--line:#ffffff24;--tilt:20deg;--rotation:0deg;--wood:#5dcc9b;--fire:#ee8d83;--earth:#eac36e;--metal:#c8d5e8;--water:#70bfea;color-scheme:dark;font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:radial-gradient(ellipse at 26% 25%,#ffffff08,transparent 65%),var(--bg);color:var(--ink);line-height:1.65}button,input,select{font:inherit}button,a,input{touch-action:manipulation}button{border:1px solid var(--line);background:#ffffff09;color:inherit;padding:8px 13px;border-radius:11px;cursor:pointer;transition:background .2s,transform .2s,border-color .2s}button:hover{background:#ffffff18;border-color:var(--accent)}button:active{transform:translateY(1px)}button:focus-visible,a:focus-visible,input:focus-visible,[role=button]:focus-visible{outline:3px solid var(--accent);outline-offset:4px}button[aria-pressed=true],button.chosen{background:color-mix(in srgb,var(--accent) 22%,transparent);border-color:var(--accent);color:var(--accent)}button:disabled{opacity:.4;cursor:default}a{color:var(--accent)}[hidden]{display:none!important}.topbar{display:flex;align-items:center;gap:24px;padding:15px 28px;border-bottom:1px solid var(--line);background:#07101b66}.back{font-size:12px;white-space:nowrap;text-decoration:none}.brand{display:flex;gap:11px;align-items:center;flex:1}.brandmark{font-size:38px;line-height:1;color:var(--accent);text-shadow:0 2px 0 #493215,0 0 25px #f8d88a40}.brand strong{font-family:serif;font-size:19px;letter-spacing:1px}.brand strong span{font-size:15px;font-weight:400}.brand small{display:block;color:var(--muted);font-size:11px}.top-actions{display:flex;gap:9px;align-items:center;font-size:12px}.top-actions>span{color:var(--muted)}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 420px;max-width:1720px;margin:auto}.explorer{min-width:0;padding:28px 34px 35px}.intro h1{font-family:serif;font-weight:500;font-size:37px;letter-spacing:4px;line-height:1.25;margin:9px 0}.eyebrow{color:var(--accent);font-size:10px;letter-spacing:2px}.intro p{color:var(--muted);font-size:13px;margin:8px 0 19px}.stagebar{display:flex;gap:8px;position:relative;z-index:5;font-size:12px}.searchbox{display:flex;align-items:center;gap:8px;background:#060e1980;border:1px solid var(--line);padding:6px 12px;border-radius:12px;flex:1;position:relative}.searchbox>span{font-size:22px;color:var(--accent)}input[type=search]{min-width:0;width:100%;background:none;border:0;color:var(--ink);outline:0;font-size:12px}#searchResults{position:absolute;left:0;right:0;top:100%;max-height:350px;overflow:auto;background:#142232;border:1px solid var(--accent);border-radius:12px;padding:7px;box-shadow:0 20px 40px #0008}#searchResults button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;margin-bottom:4px}#searchResults small{color:var(--muted);font-size:10px}.stage{height:clamp(360px,44vw,600px);position:relative;perspective:1200px;isolation:isolate;overflow:hidden;cursor:grab;border-radius:20px;background:radial-gradient(ellipse at center,#ffffff04 0%,transparent 65%);margin-top:10px}.stage:active{cursor:grabbing}.disc{position:absolute;inset:0;display:grid;grid-template:100%/100%;place-items:center;transform:rotateX(var(--tilt)) rotateZ(var(--rotation));transform-style:preserve-3d;transition:transform .25s ease;pointer-events:none}#luopanSvg{width:100%;height:100%;overflow:visible;touch-action:none;pointer-events:auto;filter:drop-shadow(0 10px 0 #111319) drop-shadow(0 14px 0 #614f35) drop-shadow(0 24px 17px #0009)}.compass-foot{position:absolute;left:15%;right:15%;bottom:11%;height:30%;border-radius:50%;background:#0005;filter:blur(25px);z-index:-1}.luopan-layer{transition:opacity .5s,transform .7s;transform-origin:0 0}.hidden-layer{opacity:0;transform:scale(.05) rotate(-30deg);pointer-events:none}.sector{cursor:pointer;transition:transform .35s,filter .35s;transform-origin:0 0}.sector .face{stroke:#efd7a84d;stroke-width:.85;transition:stroke .3s,fill .3s}.sector:hover{filter:brightness(1.35)}.sector.active{transform:translateY(-17px);filter:drop-shadow(0 7px 0 #06090e) drop-shadow(0 12px 5px #000d)}.sector.active .face{stroke:var(--accent);stroke-width:2.1;fill:url(#selectedMetal)}.sector.related .face{stroke:var(--accent);stroke-width:2.5;filter:brightness(1.25)}.sector.related{filter:drop-shadow(0 0 4px #f8d48166)}.sector-label{pointer-events:none;user-select:none;font-family:serif}.card-float{position:absolute;left:16px;bottom:51px;display:flex;align-items:center;gap:10px;padding:9px 14px;background:#08121be8;backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;pointer-events:none;max-width:65%}.card-float>span{font-size:30px;line-height:1.1;color:var(--accent)}.card-float small{display:block;color:var(--muted);font-size:9px}.card-float strong{font-size:12px;display:block;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.zoomtools{position:absolute;bottom:12px;right:10px;display:flex;gap:3px;align-items:center;background:#08121be8;border:1px solid var(--line);border-radius:12px;padding:3px;font-size:12px}.zoomtools button{border:none;padding:7px 10px}.zoomtools output{min-width:42px;text-align:center}.stagehint{position:absolute;bottom:18px;left:16px;color:var(--muted);font-size:10px;pointer-events:none}.layers{border-top:1px solid var(--line);padding-top:13px}.layers>label{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:11px}.layers input{flex:1;max-width:230px}.layers output{color:var(--accent)}input[type=range]{accent-color:var(--accent);height:24px;cursor:pointer}.layer-buttons{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}.layer-buttons button{font-size:10px;padding:5px 8px}.elements{display:flex;gap:7px;margin:12px 0 23px;flex-wrap:wrap}.elements button{display:flex;align-items:center;gap:6px;font-size:12px}.elements i{width:8px;height:8px;display:inline-block;border-radius:50%;box-shadow:0 0 9px currentColor}.journey{padding:20px;border:1px solid var(--line);border-radius:19px;background:linear-gradient(130deg,#ffffff08,transparent)}.journey-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}.journey h2{font-family:serif;font-size:21px;font-weight:500;margin:0 0 12px}.journey-heading>button{font-size:11px}.route-tabs{display:flex;gap:6px;flex-wrap:wrap}.route-tabs button{font-size:11px;padding:5px 10px}.journey>p{font-size:12px;color:var(--muted);margin:12px 0}.route-steps{display:flex;gap:6px;overflow:auto;padding:3px 0 10px;scrollbar-width:thin}.route-node{flex-shrink:0;min-width:72px;max-width:135px;font-size:11px;position:relative}.route-node small{display:block;font-size:9px;color:var(--muted)}.route-node span{font-size:22px;display:block;color:var(--accent)}.route-controls{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding-top:13px;margin-top:3px;font-size:11px}.route-controls>span{flex:1;text-align:center;color:var(--muted)}.route-controls button{padding:6px 9px}.sources{margin-top:20px;font-size:11px;color:var(--muted)}.sources summary{cursor:pointer;color:var(--accent)}.sources a{display:block;margin:7px 0}.knowledge{min-width:0;border-left:1px solid var(--line);background:linear-gradient(155deg,#ffffff05,#0002);position:sticky;top:0;height:100dvh;overflow:hidden}.card-content{height:100%;overflow:auto;padding:28px 26px}.mobile-handle{display:none}.card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.tag{font-size:10px;color:var(--accent);letter-spacing:.7px}.bookmark{padding:5px 9px;font-size:15px}.card-title{font-family:serif;font-size:34px;line-height:1.3;font-weight:500;margin:12px 0 6px;letter-spacing:1px}.pronounce{font-size:12px;color:var(--accent)}.pronounce small{color:var(--muted);margin-left:8px;font-size:10px}.meta{font-size:11px;color:var(--muted);margin:12px 0}.visual{border:1px solid var(--line);border-radius:17px;overflow:hidden;background:linear-gradient(145deg,#ffffff0c,#0003);position:relative;margin:16px 0 10px}.visual svg{display:block;width:100%;height:auto;max-height:195px}.visual .w-full{width:100%}.visual .font-serif-tc{font-family:serif}.visual-caption{padding:8px 12px;color:var(--accent);font-size:11px;background:#0002;border-top:1px solid var(--line)}.story-scenes{display:flex;gap:5px;margin:10px 0 16px}.story-scenes button{font-size:10px;flex:1;padding:6px 4px}.story-block{border-top:1px solid var(--line);padding-top:15px;margin-top:15px}.story-block h3{font-size:12px;color:var(--accent);margin:0 0 6px;font-weight:600}.story-block p{font-size:13px;line-height:1.85;margin:0;color:#dce2e9;white-space:pre-line}.mnemonic{border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:13px;padding:13px 14px;background:color-mix(in srgb,var(--accent) 8%,transparent);font-size:13px;line-height:1.8}.mnemonic small{display:block;color:var(--accent);font-size:10px;margin-bottom:4px}.relations{margin-top:19px}.relations h3{font-size:12px;font-weight:600;margin:0 0 9px;color:var(--accent)}.relation{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:6px 0;background:#ffffff06;padding:9px 11px}.relation>span{width:31px;text-align:center;font-size:23px;color:var(--accent);flex-shrink:0}.relation b{font-size:12px;font-weight:500}.relation small{font-size:10px;display:block;color:var(--muted)}.relation .arrow{margin-left:auto;font-size:16px;width:auto}.tiny-note{font-size:10px;color:var(--muted);margin:12px 0}.memory{margin-top:17px;border-top:1px solid var(--line);padding-top:14px}.memory summary{font-size:12px;cursor:pointer;color:var(--accent)}.memory button{margin-top:9px;font-size:11px}.memory-list{display:flex;gap:5px;flex-wrap:wrap}.memory-list button{padding:4px 7px;font-size:10px}.settings{display:flex;align-items:center;gap:16px;padding:17px 28px;background:#07101b99;flex-wrap:wrap;border-bottom:1px solid var(--line);font-size:11px}.settings b{font-size:10px;font-weight:500;color:var(--muted)}.settings label{display:flex;gap:7px;align-items:center;white-space:nowrap}.settings input[type=color]{width:29px;height:29px;border:0;border-radius:8px;background:none;cursor:pointer;padding:0}.settings input[type=range]{width:85px}.settings output{width:27px;font-size:10px}.presets{display:flex;gap:5px;margin-top:4px}.presets button{padding:3px 7px;font-size:10px}.color-row{display:flex;gap:9px}dialog{width:min(460px,calc(100vw - 30px));border:1px solid var(--accent);border-radius:22px;background:#142232;color:var(--ink);padding:30px;box-shadow:0 30px 100px #000a}dialog::backdrop{background:#0009;backdrop-filter:blur(6px)}dialog h2{font-family:serif;font-weight:500;font-size:24px}.close{float:right;padding:2px 10px;font-size:20px}#quizContent>button{display:block;width:100%;text-align:left;margin:8px 0}.quiz-symbol{font-size:68px;text-align:center;color:var(--accent)}.quiz-feedback{color:var(--accent);font-size:13px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#23374f;border:1px solid var(--accent);padding:10px 18px;border-radius:13px;z-index:100;font-size:12px;box-shadow:0 10px 40px #0008}::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-thumb{background:#bba06d66;border-radius:5px}@keyframes spinSlow{to{transform:rotate(360deg)}}@keyframes floatY{50%{transform:translateY(-5px)}}@keyframes pulseGlow{50%{opacity:.58}}@keyframes waveMove{50%{transform:translateX(8px)}}@keyframes flicker{50%{transform:scale(.94,1.08)}}@keyframes flashBolt{0%,75%,100%{opacity:.2}80%,90%{opacity:1}}@keyframes windBlow{from{transform:translateX(-8px);opacity:.2}50%{opacity:1}to{transform:translateX(10px);opacity:.2}}@keyframes rainFall{to{transform:translate(-8px,22px)}}@keyframes grow{50%{transform:scaleY(.82)}}@keyframes orbitDot{to{stroke-dashoffset:-600}}.anim-spin{animation:spinSlow 22s linear infinite;transform-origin:center}.anim-float{animation:floatY 3s ease-in-out infinite}.anim-pulse{animation:pulseGlow 3s ease-in-out infinite}.anim-wave{animation:waveMove 3s ease-in-out infinite}.anim-fire{animation:flicker 1.3s ease-in-out infinite;transform-origin:bottom center}.anim-bolt{animation:flashBolt 3s ease-in-out infinite}.anim-wind{animation:windBlow 3s ease-in-out infinite}.rain{animation:rainFall 1.8s linear infinite}.grow{animation:grow 4s ease-in-out infinite;transform-origin:center bottom}.flow-dot{stroke-dasharray:3 597;animation:orbitDot 10s linear infinite}.motion-paused *{animation-play-state:paused!important;scroll-behavior:auto!important}.motion-paused .sector,.motion-paused .luopan-layer,.motion-paused .disc{transition:none!important}
+@media(min-width:1500px){.workspace{grid-template-columns:minmax(0,1fr) 460px}.explorer{padding-left:55px;padding-right:55px}.card-content{padding:32px}}
+@media(max-width:1100px){.topbar{gap:15px;padding:13px 20px}.brand strong{font-size:16px}.brand strong span{font-size:12px}.brand small{display:none}.workspace{grid-template-columns:minmax(0,1fr) 350px}.explorer{padding:23px 21px}.card-content{padding:23px 19px}.intro h1{font-size:29px}.stage{height:43vw;min-height:350px}.top-actions>span{display:none}.back{font-size:10px}.route-controls button{font-size:10px}.card-title{font-size:28px}}
+@media(max-width:800px){.topbar{flex-wrap:wrap;gap:8px 12px;padding:12px 16px}.brand{order:0;min-width:180px}.brand strong{font-size:15px}.brand strong span{font-size:11px;display:block;margin-top:2px}.brandmark{font-size:30px}.back{order:2;flex:1}.top-actions{order:3;font-size:10px}.top-actions button{padding:5px 9px}.workspace{display:block}.explorer{padding:22px 16px 90px}.intro h1{font-size:29px;letter-spacing:2px}.intro p{font-size:11px}.stage{height:calc(100vw - 10px);min-height:330px;max-height:600px}.stagebar{font-size:10px;gap:5px}.stagebar>button{padding:6px 9px}.stagehint{font-size:9px;bottom:16px;left:7px}.card-float{left:8px;bottom:52px;padding:6px 10px}.card-float>span{font-size:24px}.zoomtools{right:2px;font-size:11px}.zoomtools button{padding:6px 9px}.knowledge{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:20;height:76dvh;background:#142232fa;backdrop-filter:blur(18px);border:1px solid #ffffff30;border-bottom:none;border-radius:22px 22px 0 0;box-shadow:0 -10px 60px #0008;transform:translateY(calc(100% - 56px));transition:transform .35s;display:flex;flex-direction:column}.knowledge.open{transform:translateY(0)}.mobile-handle{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-shrink:0;width:100%;height:56px;padding:13px 19px;border:0;border-bottom:1px solid var(--line);font-size:12px;text-align:left;border-radius:22px 22px 0 0}.mobile-handle>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mobile-handle>span:last-child{font-size:10px;color:var(--accent);white-space:nowrap}.card-content{min-height:0;height:auto;flex:1;padding:20px 23px 35px}.card-title{font-size:30px}.journey{padding:15px}.journey h2{font-size:20px}.journey-heading>button{font-size:10px;padding:6px 8px}.route-controls{font-size:10px}.settings{padding:13px 16px;gap:12px}.elements button{padding:6px 10px}.color-row{flex-wrap:wrap}.stage #luopanSvg{filter:drop-shadow(0 6px 0 #151b23) drop-shadow(0 10px 0 #665439) drop-shadow(0 18px 12px #0009)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+a.relation{text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:11px}.acc-courses .all-classics{display:inline-block;margin-top:6px;font-size:12px;color:var(--accent);text-decoration:none}.acc-courses .all-classics:hover{text-decoration:underline}</style></head>
+<body>
+<header class="topbar"><a id="backLink" class="back" href="../../index.html?view=learning&amp;category=classics">← 知識學習</a><div class="brand"><span class="brandmark">☯</span><div><strong>太極羅盤<span>・3D 聯想學堂</span></strong><small>看見圖像，串起知識，把古老概念記進生活。</small></div></div><div class="top-actions"><span id="progressLabel">探索 0 項</span><button id="settingsBtn" aria-expanded="false" aria-controls="settingsPanel">🎨 外觀</button><button id="motionBtn" aria-pressed="false">暫停動畫</button></div></header>
+<section id="settingsPanel" class="settings" hidden aria-label="外觀設定"><div><b>金屬配色</b><div class="presets"><button data-preset="gold">琉金</button><button data-preset="silver">月銀</button><button data-preset="jade">青玉</button><button data-preset="rose">玫瑰</button><button data-preset="sky">天藍淺粉</button></div></div><label>金屬主色 <input id="accentColor" type="color" value="#e5bb6e"></label><label>背景色 <input id="bgColor" type="color" value="#101c2a"></label><div id="elementColors" class="color-row"></div><label>立體傾角 <input id="tiltSlider" type="range" min="0" max="38" value="20"><output id="tiltLabel">20°</output></label><label>羅盤旋轉 <input id="rotateSlider" type="range" min="-180" max="180" value="0"><output id="rotateLabel">0°</output></label><button id="resetSettings">恢復外觀</button></section>
+<main class="workspace"><section class="explorer" aria-label="互動羅盤"><div class="intro"><div class="eyebrow">THE ART OF CONNECTION · 七層知識</div><h1>一圈萬象，一路串懂。</h1><p>點一格，它會浮起；沿著關聯，走進下一個故事。</p></div>
+<div class="stagebar"><label class="searchbox"><span>⌕</span><input id="searchInput" type="search" autocomplete="off" aria-label="搜尋知識" placeholder="搜尋：震、驚蟄、水雷屯…"><div id="searchResults" hidden role="listbox" aria-label="搜尋結果"></div></label><button id="replayBtn" title="重播逐層展開">✦ 展開</button><button id="flatBtn" aria-pressed="false">俯視</button></div>
+<div id="compassStage" class="stage"><div class="compass-foot"></div><div id="disc" class="disc"><svg id="luopanSvg" viewBox="-530 -530 1060 1060" aria-label="七層互動羅盤，可拖曳與雙指縮放"><defs id="metalDefs"></defs><g id="viewportGroup"><circle r="504" fill="url(#rimMetal)" stroke="var(--accent)" stroke-width="3"/><circle r="498" fill="#121c2c"/><g id="layer-6" class="luopan-layer"></g><g id="layer-5" class="luopan-layer"></g><g id="layer-4" class="luopan-layer"></g><g id="layer-3" class="luopan-layer"></g><g id="layer-2" class="luopan-layer"></g><g id="layer-1" class="luopan-layer"></g><g id="layer-0" class="luopan-layer"></g></g></svg></div><div class="card-float" aria-hidden="true"><span id="selectedGlyph">☯</span><div><small>正在探索</small><strong id="selectedLabel">太極・陰陽的開始</strong></div></div><div class="zoomtools"><button id="btnZoomOut" aria-label="縮小">−</button><output id="zoomLabel">100%</output><button id="btnZoomIn" aria-label="放大">＋</button><button id="btnResetView">歸位</button></div><span id="stageStatus" class="stagehint" role="status">拖曳移動 · 雙指縮放 · 點選浮起</span></div>
+<div class="layers"><label>由內而外 <input id="layerSlider" type="range" min="0" max="6" value="6"><output id="layerCountLabel">7 / 7 層</output></label><div id="layerButtons" class="layer-buttons"></div></div>
+<div class="elements" id="elementButtons" aria-label="五行連動"></div>
+<section class="journey"><div class="journey-heading"><div><span class="eyebrow">FOLLOW A STORY</span><h2>跟著一條線學</h2></div><button id="quizBtn">✧ 記憶小挑戰</button></div><div class="route-tabs" id="routeTabs"></div><p id="routeDescription"></p><div id="routeSteps" class="route-steps"></div><div class="route-controls"><button id="prevStep">← 上一站</button><span id="routeCount"></span><button id="autoBtn" aria-pressed="false">▶ 自動導覽</button><button id="nextStep">下一站 →</button></div></section>
+<details class="sources"><summary>怎麼閱讀這張羅盤？・資料與範圍</summary><p>本頁用北在上、順時針的現代方位，八卦採後天排列。六十四卦圈按《周易》通行卦序排成學習索引，並非風水定向盤；節氣圈為時間示意，不能把畫面角度當作太陽黃經或地面方向。</p><p>八卦象徵和五行關係屬傳統文化；小故事與工作比喻是本頁的記憶教學。節氣氣候意象以古代中原為背景，柬埔寨雨季、旱季與它並不一一相同。</p><a href="https://ctext.org/book-of-changes/shuo-gua/zh" target="_blank" rel="noopener">《周易・說卦》：八卦象徵與後天方位 ↗</a><a href="https://ctext.org/book-of-changes/xi-ci-shang/zh" target="_blank" rel="noopener">《周易・繫辭上》：太極與兩儀 ↗</a><a href="https://www.hko.gov.hk/tc/gts/time/24solarterms.htm" target="_blank" rel="noopener">香港天文台：節氣與太陽黃經 ↗</a><p>v2.0 · 2026-12-02 · 無外部程式依賴。學習進度及調色只記在這台裝置。</p></details></section>
+<aside id="knowledgeDrawer" class="knowledge" aria-label="知識故事卡"><button id="mobileDrawerToggle" class="mobile-handle" aria-expanded="false"><span id="mobileHandleTitle">☯ 太極・點開故事卡</span><span id="mobileHandleArrow">展開 ↑</span></button><div id="cardContent" class="card-content"></div></aside></main>
+<dialog id="quizDialog"><form method="dialog"><button class="close" aria-label="關閉挑戰">×</button></form><span class="eyebrow">MAKE IT STICK</span><h2>看圖，想起下一站。</h2><div id="quizContent"></div></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script>const ELEMENTS = {
+  wood:  { name: '木', color: '#22c55e', bg: 'rgba(34,197,94,0.16)', border: 'rgba(74,222,128,0.45)', text: '#86efac', css: 'el-wood' },
+  fire:  { name: '火', color: '#ef4444', bg: 'rgba(239,68,68,0.16)', border: 'rgba(248,113,113,0.45)', text: '#fca5a5', css: 'el-fire' },
+  earth: { name: '土', color: '#eab308', bg: 'rgba(234,179,8,0.16)', border: 'rgba(250,204,21,0.45)', text: '#fde047', css: 'el-earth' },
+  metal: { name: '金', color: '#e2e8f0', bg: 'rgba(226,232,240,0.16)', border: 'rgba(248,250,252,0.45)', text: '#f1f5f9', css: 'el-metal' },
+  water: { name: '水', color: '#38bdf8', bg: 'rgba(56,189,248,0.16)', border: 'rgba(56,189,248,0.45)', text: '#7dd3fc', css: 'el-water' },
+  taiji: { name: '太極陰陽', color: '#f6e3b4', bg: 'rgba(246,227,180,0.16)', border: 'rgba(246,227,180,0.45)', text: '#fef3c7', css: 'el-taiji' }
+};
+
+/* ============================================================================
+   二、完整資料庫（第 0 層 ～ 第 6 層，全繁體中文，零空白佔位）
+   ============================================================================ */
+
+// 第 0 層：太極核心
+const TAIJI_DATA = {
+  'taiji-whole': {
+    id: 'taiji-whole', layer: 0, layerName: '第 0 層・核心太極',
+    title: '太極', symbol: '☯', bopomofo: 'ㄊㄞˋ ㄐㄧˊ', homophone: '音同「太及」',
+    element: 'taiji', meta: '宇宙本源・陰陽合一',
+    visual: { type: 'taiji' },
+    mnemonic: '黑白兩條魚互相追逐、你中有我、我中有你 → 世界萬物都在動態平衡中運轉！',
+    explain: '「太」是至大無邊，「極」是終極核心。太極不是靜止的圓，而是代表宇宙中所有對立面（白天黑夜、冷熱、男女、動靜）彼此消長、互相轉化的最高規律。',
+    story: '《周易・繫辭上》把太極、兩儀、四象、八卦連在一起。今天常見的黑白魚形圖是後世的圖像表達；不能把「量影子直接畫出陰陽魚」當作已確證的發明史。',
+    example: '就像工作與休息：一直衝刺（純陽）會過勞，一直躺平（純陰）會失去動力；忙裡偷閒、張弛有度，就是最好的太極平衡。'
+  },
+  'taiji-yang': {
+    id: 'taiji-yang', layer: 0, layerName: '第 0 層・核心太極',
+    title: '陽魚（白魚）', symbol: '⚪', bopomofo: 'ㄧㄤˊ ㄩˊ', homophone: '音同「羊魚」',
+    element: 'fire', meta: '光明・向上・主動・溫暖',
+    visual: { type: 'taiji-yang' },
+    mnemonic: '白色向上升起、裡面藏著一顆黑眼睛 → 再旺的陽光裡，也藏著轉冷的伏筆。',
+    explain: '代表一切明亮、積極、外放、溫暖、主動推進的能量。魚頭裡的「黑點（陰眼）」提醒我們：陽氣到達頂點時，陰氣就悄悄萌芽了。',
+    story: '「陽」字左邊是山坡（阝），右邊是太陽照耀，本義就是「山坡向著太陽的那一面」。',
+    example: '就像白天精力充沛地開會、運動，或是創業初期全力衝刺；但衝太快時，別忘了留一點冷靜思考的「黑點」。'
+  },
+  'taiji-yin': {
+    id: 'taiji-yin', layer: 0, layerName: '第 0 層・核心太極',
+    title: '陰魚（黑魚）', symbol: '⚫', bopomofo: 'ㄧㄣ ㄩˊ', homophone: '音同「音魚」',
+    element: 'water', meta: '靜謐・包容・沉澱・滋養',
+    visual: { type: 'taiji-yin' },
+    mnemonic: '黑色向下沉澱、裡面藏著一顆白眼睛 → 再黑的夜晚裡，都藏著黎明的希望。',
+    explain: '代表一切柔和、內斂、冷靜、包容、蓄積能量的狀態。陰絕不是「壞」，沒有夜晚的睡眠與冬天的休養，就沒有白天的爆發力。',
+    story: '「陰」字本義是「山坡背對太陽、雲霧遮蔽的那一面」，涼爽而安靜，是萬物休息的地方。',
+    example: '就像遇到低潮或失敗時，暫停下來復盤學習；那顆「白點」就是你谷底反彈的種子。'
+  }
+};
+
+// 第 1 層：八卦（依現代指南針方位：正北 0° 為坎，順時針排列後天八卦）
+// 順序：0°坎(北), 45°艮(東北), 90°震(東), 135°巽(東南), 180°離(南), 225°坤(西南), 270°兌(西), 315°乾(西北)
+const BAGUA_DATA = [
+  {
+    id: 'bagua-kan', key: 'kan', angle: 0, layer: 1, layerName: '第 1 層・後天八卦',
+    title: '坎卦', short: '坎', symbol: '☵', bits: [0,1,0],
+    bopomofo: 'ㄎㄢˇ', homophone: '音同「砍」',
+    element: 'water', nature: '水', meta: '正北・冬季・中男・智慧與考驗',
+    visual: { type: 'trigram', key: 'kan' },
+    mnemonic: '上下都是斷線（兩岸），中間一條實線（河流）→ 像河水流過峽谷，遇坑填滿再往前！',
+    explain: '「坎」代表水、也代表人生的坑洞與險阻。水看似柔弱，但只要持續流動，終能穿石過谷，象徵深層的智慧與韌性。',
+    story: '古字「坎」像地上挖出的坑洞，雨水流進去變成深潭。先天八卦坎在正西，後天八卦移到正北，對應寒冷卻孕育生機的冬天。',
+    example: '職場遇到難題（進了坑），硬碰硬會受傷，像「水」一樣靈活繞道、累積實力，反而能突破困境。'
+  },
+  {
+    id: 'bagua-gen', key: 'gen', angle: 45, layer: 1, layerName: '第 1 層・後天八卦',
+    title: '艮卦', short: '艮', symbol: '☶', bits: [1,0,0],
+    bopomofo: 'ㄍㄣˋ', homophone: '讀 ㄍㄣˋ，像「跟」改讀第四聲',
+    element: 'earth', nature: '山', meta: '東北・冬春之交・少男・止步沉澱',
+    visual: { type: 'trigram', key: 'gen' },
+    mnemonic: '上面一條實線像山峰覆蓋，下面兩條虛線像山體 → 一座倒扣的大碗，穩重如山！',
+    explain: '「艮」代表高山，核心精神是「止」——該停的時候就停下來。懂得煞車、守住界線，才不會衝過頭。',
+    story: '《說卦》以艮為山，也談到止與終始；本頁用回頭檢查作記憶聯想，不把拆字圖說當成確定字源。',
+    example: '投資股票設好停損點，或吵架時先深呼吸閉嘴十秒，這就是「艮山」的智慧。'
+  },
+  {
+    id: 'bagua-zhen', key: 'zhen', angle: 90, layer: 1, layerName: '第 1 層・後天八卦',
+    title: '震卦', short: '震', symbol: '☳', bits: [0,0,1],
+    bopomofo: 'ㄓㄣˋ', homophone: '音同「振」',
+    element: 'wood', nature: '雷', meta: '正東・春季・長男・行動與覺醒',
+    visual: { type: 'trigram', key: 'zhen' },
+    mnemonic: '最下面一條實線像地底爆發的能量，往上衝破兩層烏雲 → 春雷一響，萬物驚醒！',
+    explain: '「震」代表雷電與震動，是啟動、突破、說幹就幹的爆發力。就像春天第一聲響雷，把沉睡的大地叫醒。',
+    story: '古人看見春雷響起後，草木就拼命發芽，所以把震放在日出的「正東方」，代表一天的開始與滿滿朝氣。',
+    example: '想了半年的計畫一直拖延，突然下定決心「今天就開始做！」那股衝勁就是震卦。'
+  },
+  {
+    id: 'bagua-xun', key: 'xun', angle: 135, layer: 1, layerName: '第 1 層・後天八卦',
+    title: '巽卦', short: '巽', symbol: '☴', bits: [1,1,0],
+    bopomofo: 'ㄒㄩㄣˋ', homophone: '音同「訊」',
+    element: 'wood', nature: '風', meta: '東南・春夏之交・長女・滲透與溝通',
+    visual: { type: 'trigram', key: 'xun' },
+    mnemonic: '上面兩條實線像風帆，下面斷開一條縫 → 風從縫隙鑽進去，無孔不入、柔順滲透！',
+    explain: '「巽」代表風與草木，象徵溫柔的滲透力、靈活變通、資訊傳播與好人緣。風看不見，卻能吹遍每個角落。',
+    story: '《說卦》把巽與風、木相聯。本頁用「風從縫隙進入」串起滲透與溝通，是幫助記憶的比喻。',
+    example: '談判或做行銷時，不強迫推銷，而是像微風一樣潛移默化打動人心，這就是巽風的力量。'
+  },
+  {
+    id: 'bagua-li', key: 'li', angle: 180, layer: 1, layerName: '第 1 層・後天八卦',
+    title: '離卦', short: '離', symbol: '☲', bits: [1,0,1],
+    bopomofo: 'ㄌㄧˊ', homophone: '音同「梨」',
+    element: 'fire', nature: '火', meta: '正南・夏季・中女・光明與文明',
+    visual: { type: 'trigram', key: 'li' },
+    mnemonic: '上下兩條實線明亮，中間一條虛線空心 → 就像燭火外焰最亮、焰心是空的！',
+    explain: '「離」代表太陽與火焰，也代表「附麗」（火必須附著在木柴上才能燃燒）。象徵熱情、美麗、清晰洞察與文化藝術。',
+    story: '古人把「離」放在陽光最燦爛的「正南方」（正午十二點），對應火熱的夏天。',
+    example: '做簡報時把複雜資料整理得條理分明、讓人一眼看懂，或是在團隊中散發熱情感染大家，都是離火特質。'
+  },
+  {
+    id: 'bagua-kun', key: 'kun', angle: 225, layer: 1, layerName: '第 1 層・後天八卦',
+    title: '坤卦', short: '坤', symbol: '☷', bits: [0,0,0],
+    bopomofo: 'ㄎㄨㄣ', homophone: '音同「昆」',
+    element: 'earth', nature: '地', meta: '西南・夏秋之交・母親・包容與承載',
+    visual: { type: 'trigram', key: 'kun' },
+    mnemonic: '三條全部斷開 → 像翻鬆的肥沃土壤，敞開懷抱承載萬物生長！',
+    explain: '「坤」代表大地，核心是「厚德載物」——溫柔、踏實、配合度高、默默支持大家成長，是所有成功的根基。',
+    story: '「坤」字左邊是土，右邊是申（伸展），意思是大地無限延伸，無私地養育所有生命。',
+    example: '團隊裡不一定每個人都要當搶眼的主角，那個把後勤、細節都打點好、讓大家無後顧之憂的人，就是坤地。'
+  },
+  {
+    id: 'bagua-dui', key: 'dui', angle: 270, layer: 1, layerName: '第 1 層・後天八卦',
+    title: '兌卦', short: '兌', symbol: '☱', bits: [0,1,1],
+    bopomofo: 'ㄉㄨㄟˋ', homophone: '音同「對」',
+    element: 'metal', nature: '澤', meta: '正西・秋季・少女・喜悅與口才',
+    visual: { type: 'trigram', key: 'dui' },
+    mnemonic: '下面兩條實線是湖底，最上面有個開口 → 像一張愛笑的嘴巴，也像盛滿水的湖澤！',
+    explain: '「兌」代表湖泊沼澤，也代表「悅」（喜悅）與「說」（說話）。象徵開心、分享、口才極佳、人際關係圓融。',
+    story: '「兌」字古文就是「悅」的本字，上面像人笑開了口。在豐收的秋天正西方，大家忙完農事歡聚慶祝。',
+    example: '聚會裡很會講笑話炒熱氣氛的人，或是用幽默化解尷尬的溝通高手，就是滿滿的兌澤魅力。'
+  },
+  {
+    id: 'bagua-qian', key: 'qian', angle: 315, layer: 1, layerName: '第 1 層・後天八卦',
+    title: '乾卦', short: '乾', symbol: '☰', bits: [1,1,1],
+    bopomofo: 'ㄑㄧㄢˊ', homophone: '音同「錢」',
+    element: 'metal', nature: '天', meta: '西北・秋冬之交・父親・開創與領導',
+    visual: { type: 'trigram', key: 'qian' },
+    mnemonic: '三條實線滿滿能量，毫無斷裂 → 像蒼天運轉不息，剛健、領導、自強不息！',
+    explain: '「乾」代表天，是一切動力的源頭。象徵格局宏大、主動開創、扛起責任、不輕易放棄的領袖氣質。',
+    story: '先天八卦中「乾」在最上方（天），「坤」在最下方（地）；後天八卦中乾退居西北，像功成身退、在幕後坐鎮的大長老。',
+    example: '面對沒人敢接的新專案，主動站出來制定方向、帶領團隊開疆闢土，就是乾天的精神。'
+  }
+];
+const BAGUA_BY_KEY = Object.fromEntries(BAGUA_DATA.map(b => [b.key, b]));
+
+// 第 2 層：二十四山・地盤正針（24 格，每格 15°，以 0° 子為起點順時針）
+// 注意：壬在 345°, 子在 0°, 癸在 15° ... 亥在 330°
+const MOUNTAINS_RAW = [
+  ['子','ㄗˇ','音同「紫」','water','十二地支','正北 0°','鼠・深夜23-1點','半夜子時萬籟俱寂，老鼠悄悄出來活動，是一天新能量的起點。','十二地支第一位，對應正北方與農曆十一月（冬至）。','半夜 12 點跨年倒數、靈感突然湧現的深夜時刻。'],
+  ['癸','ㄍㄨㄟˇ','音同「鬼」','water','十天干','北偏東 15°','露水・細雨','像冬天結霜前最後一滴清涼的露水，安靜卻能滲透人心。','十天干最後一位，代表陰水（雨露、溪流），象徵細膩與收尾。','做完大專案後，細心檢查每一個錯字與細節的收尾工作。'],
+  ['丑','ㄔㄡˇ','音同「醜」','earth','十二地支','東北偏北 30°','牛・凌晨1-3點','寒冬凍土裡，老牛已經準備好要下田耕作了！','十二地支第二位，對應牛與凌晨 1-3 點，象徵踏實蓄力。','天還沒亮就默默準備早餐、或提前做好明天簡報的踏實感。'],
+  ['艮','ㄍㄣˋ','讀 ㄍㄣˋ，像「跟」改讀第四聲','earth','四維卦','東北 45°','高山・門檻','東北方的一座大山，擋住寒風，也象徵新舊交替的轉折點。','四維卦之一（乾坤艮巽），在二十四山中負責把守東北角。','家裡玄關的屏風或鞋櫃，把外面的雜亂擋在門外。'],
+  ['寅','ㄧㄣˊ','音同「銀」','wood','十二地支','東北偏東 60°','虎・凌晨3-5點','老虎在黎明前伸懶腰，春天第一股陽氣準備衝出地面！','十二地支第三位，對應虎與立春（正月），象徵萬物萌芽。','早上剛醒來精神飽滿，或是新的一年定下年度目標。'],
+  ['甲','ㄐㄧㄚˇ','音同「假」','wood','十天干','東偏北 75°','大樹・破殼','像種子頂破硬殼（甲殼）長成參天大樹，霸氣第一名！','十天干第一位，代表陽木（大樹、棟樑），象徵正直與領頭。','學校成績拿「甲等」、職場裡扛大樑的資深主管。'],
+  ['卯','ㄇㄠˇ','音同「毛」三聲','wood','十二地支','正東 90°','兔・清晨5-7點','字形像兩扇打開的門，太陽從正東方升起，兔子跳出洞口！','十二地支第四位，對應兔與春分，代表生機勃勃的正東方。','早上起床拉開窗簾，陽光灑進房間、開始新的一天。'],
+  ['乙','ㄧˇ','音同「椅」','wood','十天干','東偏南 105°','花草・藤蔓','字形彎彎曲曲，像柔軟的藤蔓與小草，風一吹就彎、絕不會斷！','十天干第二位，代表陰木（花草），象徵柔軟、彈性與適應力。','遇到強硬客戶不硬槓，用柔韌的身段達成雙贏。'],
+  ['辰','ㄔㄣˊ','音同「陳」','earth','十二地支','東南偏東 120°','龍・上午7-9點','春天雨水充沛，神龍在雲霧中現身，農夫開始忙碌春耕！','十二地支第五位，對應龍與農曆三月，象徵水庫與變化。','早上 8 點上班尖峰時段，整個城市充滿活力運轉起來。'],
+  ['巽','ㄒㄩㄣˋ','音同「訊」','wood','四維卦','東南 135°','微風・東南風','春夏之交吹來溫暖的東南風，把好消息和財氣吹進門！','四維卦之一，把守東南角，主風、溝通、名聲與商貿。','客廳東南角保持通風明亮，或是靠好口碑帶來新客戶。'],
+  ['巳','ㄙˋ','音同「四」','fire','十二地支','東南偏南 150°','蛇・上午9-11點','字形像一條盤起來的小蛇，太陽越來越高，天氣漸漸熱起來！','十二地支第六位，對應蛇與立夏，代表陽氣上升、機敏靈活。','上午 10 點大腦最清醒、工作效率最高的黃金時段。'],
+  ['丙','ㄅㄧㄥˇ','音同「餅」','fire','十天干','南偏東 165°','太陽・烈火','像正午的大太陽，光芒萬丈、照亮每一個人，藏不住的熱情！','十天干第三位，代表陽火（太陽之火），象徵開朗、大方、光明。','那種一走進房間就讓大家笑開懷的陽光型朋友。'],
+  ['午','ㄨˇ','音同「五」','fire','十二地支','正南 180°','馬・中午11-13點','太陽掛在正南方最高點，駿馬奔騰，是一天最熱鬧的時刻！','十二地支第七位，對應馬與夏至，也是「中午、正午」的由來。','中午 12 點吃午餐、曬太陽，也是陽氣到達頂峰的時刻。'],
+  ['丁','ㄉㄧㄥ','音同「釘」','fire','十天干','南偏西 195°','燭火・燈光','像黑夜裡溫暖的蠟燭或檯燈，照亮書桌也溫暖人心。','十天干第四位，代表陰火（燈燭之火），象徵細緻、文明與專注。','深夜書桌前那盞陪你讀書或創作的溫暖小檯燈。'],
+  ['未','ㄨㄟˋ','音同「味」','earth','十二地支','西南偏南 210°','羊・下午13-15點','字形像大樹枝葉茂密，果實快成熟了，山羊在樹蔭下吃草！','十二地支第八位，對應羊與小暑大暑，象徵溫和、儲藏與美味。','下午茶時光，稍作喘息、品嚐甜點補充能量。'],
+  ['坤','ㄎㄨㄣ','音同「昆」','earth','四維卦','西南 225°','大地・母親','西南方厚實的大地，像母親一樣穩穩接住所有果實與家人。','四維卦之一，把守西南角，象徵包容、家庭和諧與穩定根基。','家裡最舒適的沙發區，讓全家人下班後都能安心放鬆。'],
+  ['申','ㄕㄣ','音同「身」','metal','十二地支','西南偏西 240°','猴・下午15-17點','字形像閃電伸展，猴子活潑跳躍，秋天涼風開始吹起！','十二地支第九位，對應猴與立秋，象徵伸展、變革與聰明。','下午 4 點整理今天進度，靈活調整收尾策略。'],
+  ['庚','ㄍㄥ','音同「更」','metal','十天干','西偏南 255°','刀劍・礦石','像剛鍛造好的寶劍與斧頭，果斷、講究原則、一刀切斷猶豫！','十天干第七位，代表陽金（剛鐵、兵器），象徵義氣與改革。','斷捨離時毫不手軟，把三年沒穿的衣服一次清光！'],
+  ['酉','ㄧㄡˇ','音同「有」','metal','十二地支','正西 270°','雞・傍晚17-19點','字形像一個裝滿美酒的酒罈！傍晚夕陽西下，雞回巢、人小酌。','十二地支第十位，對應雞與秋分，代表成熟、收穫與享受。','下班後和朋友聚餐小酌，慶祝辛苦一天的成果。'],
+  ['辛','ㄒㄧㄣ','音同「新」','metal','十天干','西偏北 285°','珠寶・飾品','像經過雕琢的鑽石與黃金飾品，精緻、閃亮、講究品味！','十天干第八位，代表陰金（珠玉），象徵精細、美感與創新。','把作品打磨到完美無瑕，或是挑選一件畫龍點睛的飾品。'],
+  ['戌','ㄒㄩ','音同「需」','earth','十二地支','西北偏西 300°','狗・晚上19-21點','天黑了，忠心的狗狗在家門口守護，秋天進入尾聲準備入冬！','十二地支第十一位，對應狗與寒露霜降，象徵忠誠與守護。','晚上回家鎖好門窗、和家人聊聊天，享受安全感。'],
+  ['乾','ㄑㄧㄢˊ','音同「錢」','metal','四維卦','西北 315°','蒼天・老父','西北方像威嚴的星空與大將軍，掌控全局、充滿貴人運！','四維卦之一，把守西北角，代表領導力、權威與長輩支持。','公司裡經驗最豐富、關鍵時刻能給出精準建議的導師。'],
+  ['亥','ㄏㄞˋ','音同「害」','water','十二地支','西北偏北 330°','豬・晚上21-23點','一天最後一個時辰，萬物歸藏休息，小豬吃飽準備睡大覺！','十二地支第十二位，對應豬與立冬，象徵圓滿結束與休養生息。','晚上 10 點放下手機、泡個熱水澡準備睡覺。'],
+  ['壬','ㄖㄣˊ','音同「人」','water','十天干','北偏西 345°','大海・江河','像奔騰的長江大海，氣勢磅礴、包容百川、點子源源不絕！','十天干第九位，代表陽水（大江大海），象徵智慧、豪邁與流動。','腦力激盪時靈感像海浪一樣一波接一波停不下來。']
+];
+
+const MOUNTAINS_DATA = MOUNTAINS_RAW.map((m, idx) => ({
+  id: `mtn-${idx}`,
+  index: idx,
+  angle: idx * 15, // 0° = 子
+  layer: 2,
+  layerName: '第 2 層・二十四山（地盤正針）',
+  title: `${m[0]}山`,
+  short: m[0],
+  symbol: m[0],
+  bopomofo: m[1],
+  homophone: m[2],
+  element: m[3],
+  category: m[4],
+  meta: `${m[4]}・${m[5]}・${m[6]}`,
+  visual: { type: 'element', element: m[3], label: m[0] },
+  mnemonic: m[7],
+  explain: m[8],
+  story: `羅盤把 360 度切成 24 份，每份剛好 15 度，由「8 個天干（戊己在中央不算）＋12 個地支＋4 個維卦（乾坤艮巽）」組成「二十四山」，比現代 8 方位精細三倍！`,
+  example: m[9]
+}));
+
+// 第 3 層：二十四節氣（24 格，0° 冬至起順時針，與二十四山完美對應）
+const SOLAR_RAW = [
+  ['冬至','ㄉㄨㄥ ㄓˋ','音同「東志」','water','冬','12/21~23','白晝最短、黑夜最長的一天，過了今天白天就越來越長！','「至」是極點，冬至陰氣到頂、一陽初生，古人認為「冬至大如年」。','這天一定要吃湯圓，象徵團圓又長一歲。'],
+  ['小寒','ㄒㄧㄠˇ ㄏㄢˊ','音同「曉含」','water','冬','1/5~7','冷氣團開始發威，雖然叫「小」寒，其實已經冷到縮脖子！','古人觀察到小寒時大雁開始北飛、喜鵲築巢，進入一年最冷的「三九天」。','出門必須把羽絨外套和圍巾拿出來了。'],
+  ['大寒','ㄉㄚˋ ㄏㄢˊ','音同「大含」','earth','冬','1/20~21','一年當中最後一個節氣，冷到極點之後，春天就不遠了！','大寒後緊接著就是除夕與立春，萬物正在冰天雪地裡等待解凍。','大家忙著大掃除、辦年貨，準備迎接農曆新年。'],
+  ['立春','ㄌㄧˋ ㄔㄨㄣ','音同「力春」','wood','春','2/3~5','傳統四季的春季起點；立春換生肖屬部分命理慣例，民俗生肖也常以農曆新年為界。','「立」是開始，古時候皇帝在這天會舉行「鞭春牛」儀式，提醒大家準備耕種。','立春這天很適合許下新年新計畫，把冬天的懶散甩掉。'],
+  ['雨水','ㄩˇ ㄕㄨㄟˇ','音同「羽水」','wood','春','2/18~20','氣溫回暖，天上下來的不再是冷冰冰的雪，而是滋潤大地的春雨！','春雨貴如油，這時候的細雨把沉睡的草木通通澆醒。','出門記得隨身帶把折疊傘，迎接春暖花開。'],
+  ['驚蟄','ㄐㄧㄥ ㄓˊ','音同「京直」','wood','春','3/5~7','用「春雷提醒大地醒來」記驚蟄；動物活動主要隨氣溫等環境變化，不是都被雷聲嚇醒。','「蟄」指蟄伏。驚蟄以春季生物開始活動的物候命名；春雷喚醒大地是記憶比喻。','港澳台有「打小人」習俗，其實就像把生活中的煩惱通通趕跑！'],
+  ['春分','ㄔㄨㄣ ㄈㄣ','音同「春芬」','wood','春','3/20~22','白天和黑夜大致等長，太陽直射赤道，完美平分春天！','「分」就是平分，這天不冷不熱，傳說連雞蛋都特別容易立起來。','在東亞部分地區可觀察春花；生活在柬埔寨，可改記太陽位置，別把中原氣候直接套用西港。'],
+  ['清明','ㄑㄧㄥ ㄇㄧㄥˊ','音同「輕名」','wood','春','4/4~6','天空清澈明亮、草木翠綠，既是節氣也是掃墓踏青的大節日！','氣溫明顯升高，大地呈現「氣清景明」的景象。','除了慎終追遠掃墓，全家人吃潤餅、去郊外踏青。'],
+  ['穀雨','ㄍㄨˇ ㄩˇ','音同「古羽」','earth','春','4/19~21','春天的最後一場及時雨，專程來幫剛插好的秧苗和穀物長大！','「雨生百穀」，傳說倉頡造字成功時，老天爺感動得下了一場穀子雨。','這時候採摘的「穀雨茶」最清香，喝一杯提神醒腦。'],
+  ['立夏','ㄌㄧˋ ㄒㄧㄚˋ','音同「力下」','fire','夏','5/5~7','夏天正式登場！雷雨變多，農作物開始進入瘋狂長大的階段。','古人會在立夏「秤人」量體重，祈求整個夏天平安不苦夏。','該把短袖拿出來、開始想念冰涼的綠豆湯和西瓜了。'],
+  ['小滿','ㄒㄧㄠˇ ㄇㄢˇ','音同「曉滿」','fire','夏','5/20~22','麥穗飽滿但還沒完全熟透——人生最棒的狀態，就是「小滿」剛剛好！','小滿描述部分作物籽粒開始飽滿但未全熟。「水滿則溢」適合作人生聯想，不是沒有「大滿」節氣的確定歷史原因。','做人做事留三分餘地，不追求極端完美，反而最長久。'],
+  ['芒種','ㄇㄤˊ ㄓㄨㄥˋ','音同「忙眾」','fire','夏','6/5~7','有芒（細刺）的麥子該收割、稻穀該播種，農夫忙得不可開交！','「芒種」諧音就像「忙著種」，是仲夏最忙碌的節氣。','就像上班族月中趕專案，雖然忙，但播下的種子很快會收成。'],
+  ['夏至','ㄒㄧㄚˋ ㄓˋ','音同「下志」','fire','夏','6/21~22','一年中白天最長、太陽最高的一天，影子縮到最短！','夏至陽氣到達最高點，之後白天會悄悄變短，古人這天流行吃涼麵。','傍晚七點天都還沒黑，非常適合下班後去河濱散步。'],
+  ['小暑','ㄒㄧㄠˇ ㄕㄨˇ','音同「曉數」','fire','夏','7/6~8','「暑」就是炎熱，小暑代表烤爐模式正式開啟，但還沒到最熱喔！','古人說「小暑大暑，上蒸下煮」，天氣悶熱多午後雷陣雨。','記得多喝水、吃點西瓜或冬瓜湯消暑氣。'],
+  ['大暑','ㄉㄚˋ ㄕㄨˇ','音同「大數」','earth','夏','7/22~24','一年之中最熱、陽光最毒辣的巔峰，連柏油路都快融化！','大暑雖然酷熱，但充足的陽光和雨水讓稻米和水果特別甜美。','吹冷氣、吃芒果冰，同時注意防曬避免中暑。'],
+  ['立秋','ㄌㄧˋ ㄑㄧㄡ','音同「力丘」','metal','秋','8/7~9','雖然白天還是很熱（秋老虎），但早晚的風已經悄悄帶點涼意！','「一葉落而知天下秋」，梧桐樹開始掉下第一片葉子報秋。','傳統上有「貼秋膘」，天氣轉涼後吃點好料補補元氣。'],
+  ['處暑','ㄔㄨˇ ㄕㄨˇ','音同「楚數」','metal','秋','8/22~24','「處」是停止、躲藏的意思——討厭的暑氣終於要打包回家了！','注意唸三聲「ㄔㄨˇ」，不是四聲喔！代表酷熱正式結束。','晚上睡覺不再滿身大汗，秋高氣爽的好天氣來了。'],
+  ['白露','ㄅㄞˊ ㄌㄨˋ','音同「白路」','metal','秋','9/7~9','清晨草葉上凝結出一顆顆白色晶瑩的露珠，代表早晚溫差變大！','「白露秋分夜，一夜涼一夜」，空氣中的水氣遇冷變成露水。','出門記得多帶一件薄外套，早晚別著涼了。'],
+  ['秋分','ㄑㄧㄡ ㄈㄣ','音同「丘芬」','metal','秋','9/22~24','和春分一樣，晝夜大致等長，剛好把秋天切成一半！','過了秋分，北半球白天越來越短、黑夜越來越長，正式進入涼秋。','賞月吃柚子、吃肥美秋蟹的最佳時節！'],
+  ['寒露','ㄏㄢˊ ㄌㄨˋ','音同「含路」','metal','秋','10/8~9','露水不再只是涼涼的，而是冷到快結成霜了，楓葉開始轉紅！','氣溫比白露更低，菊花盛開，適合登高賞秋。','可以安排去山上賞楓，泡個溫泉暖暖身子。'],
+  ['霜降','ㄕㄨㄤ ㄐㄧㄤˋ','音同「雙醬」','earth','秋','10/23~24','秋天的最後一個節氣，地面上的水氣冷到結成一層白白的霜！','霜降後草木枯黃，柿子經過霜打反而變得特別香甜。','這時候的甜柿最好吃，也是準備換季收起夏裝的時候。'],
+  ['立冬','ㄌㄧˋ ㄉㄨㄥ','音同「力東」','water','冬','11/7~8','冬天正式報到！萬物收藏能量，動物開始準備冬眠。','「立冬補冬，補嘴空」，辛苦一整年，這天大家習慣進補。','薑母鴨、麻油雞、羊肉爐店門口開始大排長龍！'],
+  ['小雪','ㄒㄧㄠˇ ㄒㄩㄝˇ','音同「曉血」','water','冬','11/22~23','冷空氣南下，高緯度地區開始飄起細細的初雪，大地漸漸安靜。','雪量還不大，落地就化，提醒人們冬天真的來了。','在家泡杯熱茶或熱可可，享受溫暖的室內時光。'],
+  ['大雪','ㄉㄚˋ ㄒㄩㄝˇ','音同「大血」','water','冬','12/6~8','鵝毛大雪紛飛，積雪變厚，冷到極致卻也覆蓋保護著冬麥！','「瑞雪兆豐年」，厚雪像棉被一樣幫地底的種子保暖並凍死害蟲。','穿起最保暖的大衣，靜待下一個冬至與新循環的到來。']
+];
+
+const SOLAR_DATA = SOLAR_RAW.map((s, idx) => ({
+  id: `solar-${idx}`,
+  index: idx,
+  angle: idx * 15,
+  layer: 3,
+  layerName: '第 3 層・二十四節氣',
+  title: s[0],
+  short: s[0],
+  symbol: s[0],
+  bopomofo: s[1],
+  homophone: s[2],
+  element: s[3],
+  season: s[4],
+  meta: `${s[4]}季・約國曆 ${s[5]}`,
+  visual: { type: 'season', season: s[4], label: s[0] },
+  mnemonic: s[6],
+  explain: s[7],
+  story: `現代定氣法用太陽視黃經劃分節氣，相鄰相差 15°；黃經是太陽在天球黃道上的位置。此圈把冬至畫在上方方便學習，並不是說冬至的太陽黃經或真實地面方位是 0°。`,
+  example: s[8]
+}));
+
+// 第 4 層：羅盤三盤奧秘（人盤中針 & 天盤縫針，刻意錯位 7.5° 還原原圖多層旋轉感）
+const THREE_PLATES_DATA = ['human','heaven'].flatMap((plate,pi)=>MOUNTAINS_RAW.map((m,idx)=>({
+  id:`plate-${idx+pi*24}`,index:idx+pi*24,plate,angle:(idx*15+(pi?7.5:-7.5)+360)%360,
+  layer:4,layerName:'第 4 層・三盤對照（完整人盤／天盤）',title:`${m[0]}・${pi?'天盤':'人盤'}`,short:m[0],symbol:m[0],bopomofo:m[1],homophone:m[2],element:m[3],
+  meta:`${pi?'天盤縫針・順時針 +7.5°':'人盤中針・逆時針 −7.5°'}・教學示意`,visual:{type:'threeplates',focus:plate},
+  mnemonic:'地盤記坐向、人盤記砂、天盤記水。砂是山丘等形勢的傳統稱呼；本頁以三條盤線對照。',
+  explain:'三合羅盤常見地、人、天三盤。地盤作基準，人盤與天盤各錯半格；本頁採北在上、順時針為正的示意。固定 7.5° 是盤制差，不能當作各地磁偏角。',
+  story:'三盤分工來自傳統羅盤的不同判讀方法。具體人物發明的傳說與流派差異，這裡不作歷史定論；它也不是科學測量環境吉凶的儀器。',
+  example:'把三盤想成三張疊在一起的透明索引紙：每張用不同刻度查同一個環境。這只是理解不同盤位的比喻。'
+})));
+
+// 第 5 層：完整周易六十四卦（64 格，含上下卦、注音、同音字、秒懂聯想、解釋、故事、例子）
+// 格式：[卦名, 上卦key, 下卦key, 注音, 同音字, 聯想即知口訣, 白話解釋, 現代例子]
+const HEX_RAW = [
+  ['乾','qian','qian','ㄑㄧㄢˊ','音同「錢」','天上還有天 → 能量滿格、一路開掛，但飛太高要防摔！','純陽之卦，象徵剛健開創、自強不息，從潛龍勿用到飛龍在天的成長六階段。','創業初期默默練功，時機成熟全力衝刺，成功後記得保持謙虛。'],
+  ['坤','kun','kun','ㄎㄨㄣ','音同「昆」','地上還有地 → 雙倍包容力，當最強後盾也能贏！','純陰之卦，象徵順應時勢、厚德載物，以柔克剛、默默耕耘必有回報。','先當好副手把基本功打穩，比急著搶當老大更容易獲得信任。'],
+  ['屯','kan','zhen','ㄓㄨㄣ','音同「諄」','上面暴雨傾盆、下面種子想破土 → 萬事起頭難，撐過就發芽！','水雷屯，「屯」像小草剛冒出地面的樣子，代表開創初期的混亂與考驗。','剛換新工作或剛學新技能，前兩週手忙腳亂很正常，堅持住就上手了。'],
+  ['蒙','gen','kan','ㄇㄥˊ','音同「萌」','山下雲霧籠罩溪水 → 像剛入學的小孩，虛心請教就能開竅！','山水蒙，象徵啟蒙教育，不懂就問、找到好老師比自己瞎摸索重要。','遇到不懂的領域，大方承認「這我不會，可以教我嗎？」反而成長最快。'],
+  ['需','kan','qian','ㄒㄩ','音同「須」','雲氣聚集在天上還沒下雨 → 急也沒用，先吃飽喝足等好時機！','水天需，代表「等待的藝術」。條件還沒成熟時，養精蓄銳就是最好的行動。','投完履歷或談完提案後，別一直焦慮刷手機，趁空檔充實自己。'],
+  ['訟','qian','kan','ㄙㄨㄥˋ','音同「送」','天往上走、水往下流，背道而馳 → 意見不合起爭執，能和解就別硬告！','天水訟，象徵爭訟與官司。就算你佔理，打官司也是兩敗俱傷，見好就收最聰明。','跟同事或鄰居吵架，先找中立第三方協調，別為了爭一口氣搞到雙輸。'],
+  ['師','kun','kan','ㄕ','音同「詩」','大地之下藏著奔騰暗流 → 像帶兵打仗，紀律與好隊長決定勝負！','地水師，象徵團隊作戰與領導力，必須師出有名、賞罰分明才能凝聚人心。','帶專案團隊時，目標要明確、分工要公平，大家才願意跟你一起衝。'],
+  ['比','kan','kun','ㄅㄧˋ','音同「必」','水流進大地、水土緊密相融 → 找對圈子、互相扶持最安心！','水地比，象徵親近、結盟與好人緣。主動釋出善意，就能吸引志同道合的夥伴。','多參加優質社群或主動關心朋友，關鍵時刻貴人就在身邊。'],
+  ['小畜','xun','qian','ㄒㄧㄠˇ ㄒㄩˋ','音同「曉序」','天上吹來一陣微風，雲還沒聚厚 → 力量還小，先慢慢存錢累積實力！','風天小畜，「畜」是積蓄。現在只能做小幅調整，還沒到幹大事的時候。','每個月定期定額存一筆小錢，看似不多，幾年後就是你的底氣。'],
+  ['履','qian','dui','ㄌㄩˇ','音同「旅」','天在上面、湖澤在下面，小心踩在老虎尾巴上 → 懂禮貌、守規矩就能化險為夷！','天澤履，「履」是走路與實踐。面對強大對手時，保持微笑與禮節最安全。','跟大老闆或難搞客戶開會，態度不卑不亢、細節做到位，自然過關。'],
+  ['泰','kun','qian','ㄊㄞˋ','音同「太」','地氣往下降、天氣往上升，剛好交會 → 上下溝通零距離，超順遂！','地天泰，「三陽開泰」的由來！陰陽交流順暢，是萬事亨通的好運卦。','主管願意聽基層意見、基層也懂公司方向，團隊合作無往不利。'],
+  ['否','qian','kun','ㄆㄧˇ','音同「匹」','天往上飄、地往下沉，各走各的 → 溝通卡關、各自為政，先低調保身！','天地否，注意唸「ㄆㄧˇ」（否極泰來）。這時候硬推沒用，不如先充實內在等轉機。','感覺跟對方雞同鴨講時，先暫停爭辯，等雙方冷靜再談。'],
+  ['同人','qian','li','ㄊㄨㄥˊ ㄖㄣˊ','音同「銅仁」','天上的太陽照亮四面八方 → 打開心胸交朋友，別只搞小團體！','天火同人，象徵志同道合的團隊合作，唯有公正無私才能團結所有人。','跨部門合作時，以公司共同目標為重，就能贏得大家的尊重。'],
+  ['大有','li','qian','ㄉㄚˋ ㄧㄡˇ','音同「大友」','太陽高掛在藍天正中央 → 光芒萬丈、大豐收，但別驕傲炫耀！','火天大有，象徵極大的收穫與成功，越成功越要懂得分享與謙虛。','獎金翻倍或業績破紀錄時，請團隊吃頓飯、把功勞分給大家。'],
+  ['謙','kun','gen','ㄑㄧㄢ','音同「千」','高山藏在平地之下 → 有真本事卻不張揚，提醒有實力也要保持謙虛。','地山謙，滿招損、謙受益。越有實力的人姿態越低，走到哪裡都受歡迎。','明明是領域專家，說話卻溫和客氣，大家反而更佩服你。'],
+  ['豫','zhen','kun','ㄩˋ','音同「玉」','春雷在大地上隆隆作響 → 氣氛超嗨、充滿喜悅，但別樂極生悲！','雷地豫，象徵快樂、音樂與事先準備（預備）。開心之餘也要居安思危。','連假出遊玩得很開心，但記得提前訂好回程車票才不會塞在路上。'],
+  ['隨','dui','zhen','ㄙㄨㄟˊ','音同「誰」','湖澤之下有雷聲在動 → 順應潮流、跟著對的人走，別死腦筋！','澤雷隨，象徵靈活變通與追隨趨勢。時代變了，做法也要跟著升級。','AI 工具普及了，與其排斥它，不如順勢學會怎麼用它幫自己省時間。'],
+  ['蠱','gen','xun','ㄍㄨˇ','音同「古」','山下空氣不流通，器皿生蟲了 → 系統老舊發霉，該來場大掃除改革！','山風蠱，象徵長期累積的弊病。發現問題別再拖延，徹底整頓就能重生。','電腦硬碟滿了、房間堆滿雜物，花一個週末徹底斷捨離！'],
+  ['臨','kun','dui','ㄌㄧㄣˊ','音同「林」','大地俯瞰著清澈湖澤 → 像好主管親自關心大家，機會正在靠近！','地澤臨，象徵居高臨下卻又親切待人，好運與成長期即將到來。','主管親自下場了解第一線困難，大家士氣大振。'],
+  ['觀','xun','kun','ㄍㄨㄢ','音同「官」','微風吹過整片大地 → 站高一點冷靜觀察全景，別急著下結論！','風地觀，象徵觀察與示範。看清大局再出手，同時自己的言行也是別人的榜樣。','買房或轉職前，多看多比較、觀察產業趨勢三個月再決定。'],
+  ['噬嗑','li','zhen','ㄕˋ ㄏㄜˊ','音同「市合」','閃電加烈火，像上下顎用力咬碎硬骨頭 → 遇到阻礙別軟弱，果斷咬碎它！','火雷噬嗑，象徵排除障礙、執法公正。嘴巴裡卡了東西，咬碎吞下去就通暢了。','團隊裡有人一直扯後腿，直接把規則講清楚、果斷處理才能前進。'],
+  ['賁','gen','li','ㄅㄧˋ','音同「必」','山下夕陽把山谷照得金光閃閃 → 適當包裝加分，但本質還是最重要！','山火賁，「賁」是裝飾美化。好產品需要好包裝，但不能只剩華麗外表。','履歷排版精美很加分，但面試時還是要靠真材實料過關。'],
+  ['剝','gen','kun','ㄅㄛ','音同「波」','高山被風雨侵蝕到只剩最後一層土 → 狀況在走下坡，先守住本錢別亂衝！','山地剝，象徵剝落與低谷。這時候硬撐會受傷，順勢休息、保留元氣最重要。','市場景氣不好時，減少不必要開銷，留住現金流等春天。'],
+  ['復','kun','zhen','ㄈㄨˋ','音同「富」','冰冷的大地下，第一道春雷蠢蠢欲動 → 谷底反彈！好運正要重新回來！','地雷復，「一元復始」的由來！走過低潮後，一點點微弱的希望開始萌芽。','大病初癒或專案重啟，一步一步慢慢恢復節奏，未來會越來越好。'],
+  ['无妄','qian','zhen','ㄨˊ ㄨㄤˋ','音同「無旺」','天上打雷，自然界運作毫不虛假 → 不起貪念、踏實做事，老天自然幫你！','天雷无妄，「无妄」就是不胡思亂想、不投機取巧，保持初心最安全。','別相信穩賺不賠的詐騙投資，腳踏實地賺的錢睡得最安穩。'],
+  ['大畜','gen','qian','ㄉㄚˋ ㄒㄩˋ','音同「大序」','大山把滿滿的天氣能量儲存在裡面 → 累積了超強實力，準備大展身手！','山天大畜，比小畜格局更大！長年的閱讀、人脈與存款，終於能派上用場。','深耕專業十年後，終於等到那個非你不可的大型舞台。'],
+  ['頤','gen','zhen','ㄧˊ','音同「移」','上顎不動（山）、下顎在動（雷）→ 像張開嘴巴吃東西！管好嘴巴、注意飲食與說話！','山雷頤，「頤」就是臉頰下巴。一方面要吃得健康，另一方面「禍從口出」要慎言。','少吃垃圾食物、少在背後說人壞話，身心靈都會變健康。'],
+  ['大過','dui','xun','ㄉㄚˋ ㄍㄨㄛˋ','音同「大過」','大水淹沒了底下的木頭，房樑快壓彎了 → 壓力超標！需要非常手段來突破！','澤風大過，象徵過度負荷或非常時期。不能用老方法，必須果斷減壓或創新。','工作量爆表快撐不住時，立刻向主管反映重新分配，別硬扛到生病。'],
+  ['坎','kan','kan','ㄎㄢˇ','音同「砍」','一坑未平、一坑又起，重重險阻 → 像水流一樣保持信念，穿過峽谷就是大海！','習坎（重水），象徵連續的考驗。恐慌沒用，把每一次困難當成練功的養分。','遇到連環倒楣事，冷靜下來一件一件解決，撐過去你就升級了。'],
+  ['離','li','li','ㄌㄧˊ','音同「梨」','兩團火焰前後接力燃燒 → 找對值得依附的平台，讓你的熱情永續發光！','重火離，象徵光明延續與依附正道。火需要木柴，人需要好環境與好夥伴。','選對好公司或好老師，你的才華才能持續燃燒而不被消耗。'],
+  ['咸','dui','gen','ㄒㄧㄢˊ','音同「賢」','山上有湖澤，水氣滋潤高山 → 心有靈犀、互相吸引的戀愛感應卦！','澤山咸，「咸」就是「感」（少了心字底，代表無私的感應）。真誠最能打動人。','不用多說一句話，一個眼神就懂對方在想什麼的默契夥伴。'],
+  ['恆','zhen','xun','ㄏㄥˊ','音同「衡」','雷聲響、風就跟著吹，天長地久 → 持之以恆，把一件小事做到極致！','雷風恆，感情與事業都需要「恆心」，三分鐘熱度成不了大事。','每天背 10 個單字或運動 20 分鐘，堅持一年效果驚人。'],
+  ['遯','qian','gen','ㄉㄨㄣˋ','音同「盾」','天高高在上、山在下面默默退守 → 局勢不利時，帥氣撤退不是認輸，是智慧！','天山遯，「遯」就是退隱。三十六計走為上策，保留實力才能打下一場仗。','發現這場爭論毫無意義，微笑說聲「你說得有道理」優雅離場。'],
+  ['大壯','zhen','qian','ㄉㄚˋ ㄓㄨㄤˋ','音同「大撞」','雷聲響徹整個天空，氣勢超強 → 實力很猛，但別像公羊一樣亂撞牆！','雷天大壯，象徵強盛有力。有力量時更要守規矩，不然容易因為太衝動而卡住。','剛升官或剛賺大錢時，保持冷靜，別衝動做出高風險決定。'],
+  ['晉','li','kun','ㄐㄧㄣˋ','音同「進」','太陽從大地緩緩升起，越照越亮 → 用來聯想逐步進展與被看見。','火地晉，象徵光明進取、升遷順利，保持溫和踏實的態度會更上一層樓。','長期努力被看見，順利獲得升職加薪或作品爆紅。'],
+  ['明夷','kun','li','ㄇㄧㄥˊ ㄧˊ','音同「名移」','太陽落入地平線下，光明暫時被遮住 → 鋒芒先收起來，裝傻保平安！','地火明夷，「夷」是受傷。環境對你不利時，把才華藏在心裡，靜待天亮。','遇到愛忌妒人的小人主管，低調做事不搶風頭，保護好自己。'],
+  ['家人','xun','li','ㄐㄧㄚ ㄖㄣˊ','音同「加仁」','屋裡爐火溫暖、微風吹拂 → 家和萬事興！先把身邊最重要的人照顧好！','風火家人，象徵家庭倫理與內部凝聚力。每個人守好自己的角色，家就溫暖。','忙於工作之餘，記得回家好好吃頓飯，對家人說話溫柔一點。'],
+  ['睽','li','dui','ㄎㄨㄟˊ','音同「葵」','火苗往上燒、湖水往下流 → 想法不同很正常，求同存異就能化解誤會！','火澤睽，「睽」是眼光背離、互相猜忌。小事可以不同，大事目標一致就好。','情侶一個愛吃辣、一個愛吃甜，點鴛鴦鍋就能開心解決！'],
+  ['蹇','kan','gen','ㄐㄧㄢˇ','音同「簡」','前面是深水、後面是高山，進退兩難 → 腳步卡住了就先停下來，找貴人幫忙！','水山蹇，「蹇」是走路跛腳困難。硬闖只會跌倒，先反思自己並尋求外援。','專案卡關做不出來，別自己熬夜硬撐，找前輩請教五分鐘可能就解開了。'],
+  ['解','zhen','kan','ㄐㄧㄝˇ','音同「姐」','春雷伴隨春雨落下，寒冰融化 → 警報解除！誤會與困難終於散開了！','雷水解，象徵危機解除、豁然開朗。事情解決後要寬恕對方，趕快回歸正常生活。','卡了好幾個月的難題終於簽約過關，長舒一口氣！'],
+  ['損','gen','dui','ㄙㄨㄣˇ','音同「筍」','挖掉下面湖澤的土來填補上面的山 → 捨得減法，減少慾望反而收穫更多！','山澤損，象徵「減法哲學」。減少怒氣、減少衝動消費，內心會更富足。','推掉無效社交，把時間留給真正重要的學習與健康。'],
+  ['益','xun','zhen','ㄧˋ','音同「義」','風助雷勢、雷助風威，互相加持 → 幫別人就是在幫自己，雙贏大加分！','風雷益，象徵「加法哲學」與互利共贏。看到別人的優點就學，有錯就立刻改。','主動分享自己的工作筆記給同事，大家效率變高，你的人緣也爆棚。'],
+  ['夬','dui','qian','ㄍㄨㄞˋ','音同「怪」','湖水漲到天上，隨時要決堤 → 忍無可忍，公開果斷地做決定吧！','澤天夬，「夬」是決斷。但記得用光明正大的方式處理，別用暴力硬碰硬。','猶豫了半年的不合適關係或工作，今天終於鼓起勇氣和平說再見。'],
+  ['姤','qian','xun','ㄍㄡˋ','音同「夠」','藍天之下突然吹來一陣不期而遇的風 → 意外的邂逅與誘惑，要保持清醒！','天風姤，「姤」是相遇。生活中突如其來的好康或桃花，先看清楚再決定要不要接。','路上遇到超便宜的限時推銷，先冷靜三分鐘想想自己真的需要嗎？'],
+  ['萃','dui','kun','ㄘㄨㄟˋ','音同「脆」','湖水匯聚在大地上 → 人潮與資源大聚集！記得準備好應對人多的狀況！','澤地萃，「萃」是薈萃、聚集。人氣旺、資金進來時，更要有好制度來管理。','活動報名爆滿，提前做好動線規劃與備案，才不會現場手忙腳亂。'],
+  ['升','kun','xun','ㄕㄥ','音同「生」','小樹苗從肥沃的大地裡慢慢往上長 → 順其自然、一步一腳印穩健上升！','地風升，不像暴發戶那樣大起大落，而是像樹木一樣每天長高一點點。','每天累積專業作品集，不知不覺就成為業界搶手人才。'],
+  ['困','dui','kan','ㄎㄨㄣˋ','音同「睏」','湖裡的水全漏到地底下了，池塘乾涸 → 資源枯竭的逆境，靠信念撐過就是強者！','澤水困，象徵窮途末路般的考驗。越是沒資源的時候，越能練出真本事，少抱怨多行動。','預算被砍半，反而逼出超有創意的低成本行銷點子！'],
+  ['井','kan','xun','ㄐㄧㄥˇ','音同「景」','木桶伸進地底打出清涼井水 → 像一口好井，源源不絕提供價值，大家自然來找你！','水風井，村莊會搬家，但井不會動。只要你持續精進實力（清淤泥），就不怕被淘汰。','把自己的專業打磨成「不可替代的技能」，走到哪裡都有飯吃。'],
+  ['革','dui','li','ㄍㄜˊ','音同「格」','大水澆在烈火上，水火不容 → 舊方法已經行不通，徹底改革換新吧！','澤火革，「革」是把獸皮去毛變皮革，象徵脫胎換骨。改革要挑對時機、贏得大家信任。','傳統老店轉型做線上電商，雖然陣痛，卻開拓出全新客群。'],
+  ['鼎','li','xun','ㄉㄧㄥˇ','音同「頂」','木柴在下面燒、上面大鍋煮美食 → 革故鼎新！建立全新穩固的新秩序！','火風鼎，三隻腳穩穩站立，象徵穩定、滋養人才與長久基業。','新團隊成立後，建立清楚的制度與文化，像鼎一樣穩如泰山。'],
+  ['震','zhen','zhen','ㄓㄣˋ','音同「振」','雷聲一聲接一聲響起 → 突發狀況嚇一跳，但冷靜面對就能笑著過關！','重雷震，象徵突如其來的震撼。只要內心穩住（笑言啞啞），危機就是轉機。','簡報前五分鐘電腦突然當機，深呼吸拿出備用手機雲端檔，淡定救場！'],
+  ['艮','gen','gen','ㄍㄣˋ','讀 ㄍㄣˋ，像「跟」改讀第四聲','一座山後面還有一座山 → 靜下心來！該停就停、專注當下！','重山艮，象徵深度的靜止與專注。別被外界雜訊干擾，把心收回來。','週末關掉手機通知，安靜泡杯茶看一本好書，幫大腦徹底充電。'],
+  ['漸','xun','gen','ㄐㄧㄢˋ','音同「見」','高山上的大樹隨風慢慢長大 → 循序漸進、急不得，像大雁排隊一步步飛高！','風山漸，象徵穩步發展，特別適合婚姻、學習與長期職涯規劃。','健身減重不吃偏方，每週穩定運動加飲食控制，健康瘦下來才不復胖。'],
+  ['歸妹','zhen','dui','ㄍㄨㄟ ㄇㄟˋ','音同「規妹」','湖澤上有雷聲，情緒衝動 → 別因為一時衝動做決定，想清楚長遠後果！','雷澤歸妹，原指少女出嫁，提醒我們別被眼前激情沖昏頭，要看清現實條件。','看到網購限時特價超心動，先放進購物車冷靜一天再決定要不要結帳。'],
+  ['豐','zhen','li','ㄈㄥ','音同「風」','閃電伴隨烈火，光明盛大如正午太陽 → 人生高光時刻！但日中則昃，早做規劃！','雷火豐，象徵極度豐盛與輝煌。最風光的時候別驕傲，把盈餘拿來布局未來。','公司業績創歷史新高時，提撥一筆資金研發下一個明星產品。'],
+  ['旅','li','gen','ㄌㄩˇ','音同「履」','山頭上有一小把火在移動 → 像出門在外的旅人，低調客氣、隨遇而安最平安！','火山旅，象徵漂泊、出差或進入陌生環境。在別人的地盤上，多觀察少逞強。','剛到外地唸書或工作，對當地人保持禮貌與好奇心，很快就能融入。'],
+  ['巽','xun','xun','ㄒㄩㄣˋ','音同「訊」','一陣風接著一陣風，輕柔不斷 → 溫柔而堅定地反覆溝通，就能滲透人心！','重風巽，象徵順勢而為與持續影響力。一次說不動沒關係，像微風一樣耐心溝通。','養成好習慣或說服家人，不吵不鬧、每天溫柔提醒，久了就成自然。'],
+  ['兌','dui','dui','ㄉㄨㄟˋ','音同「對」','兩個湖泊連在一起，水波相通 → 快樂分享會變兩倍！多跟朋友交流切磋！','重澤兌，象徵喜悅、溝通與學習交流。用讚美代替批評，人際關係超順暢。','讀書會裡大家互相分享心得，每個人都帶著滿滿收穫開心回家。'],
+  ['渙','xun','kan','ㄏㄨㄢˋ','音同「換」','春風吹過結冰的河面，冰塊融化散開 → 化解僵局與煩惱，把人心重新凝聚！','風水渙，「渙」是消散。一方面吹散誤會與壓力，另一方面要小心團隊人心渙散。','團隊氣氛僵硬時，舉辦一場輕鬆的下午茶，把心結通通吹散。'],
+  ['節','kan','dui','ㄐㄧㄝˊ','音同「傑」','湖澤上容納著剛好的水量 → 像竹子的竹節，有節制、有底線才能長得高！','水澤節，象徵節制與自律。但節制也要適度，逼自己太緊（苦節）反而撐不久。','設定合理的每月預算，該省的省、也留一點娛樂費犒賞自己。'],
+  ['中孚','xun','dui','ㄓㄨㄥ ㄈㄨˊ','音同「忠扶」','風吹過平靜的湖面，起心動念一清二楚 → 誠實守信、將心比心，連小豬小魚都信你！','風澤中孚，「孚」是誠信。外柔內實、真心待人，是最強大的無形資產。','答應別人的事說到做到，久了大家只要聽到你的名字就覺得安心。'],
+  ['小過','zhen','gen','ㄒㄧㄠˇ ㄍㄨㄛˋ','音同「曉過」','高山上響起雷聲，像小鳥剛起飛 → 可以做點小突破，但先別飛太高！','雷山小過，象徵「稍微超過一點點」。小事可以大膽嘗試，大事還是保守為宜。','把平常的穿搭或工作流程做點小創新，既新鮮又不會出大錯。'],
+  ['既濟','kan','li','ㄐㄧˋ ㄐㄧˋ','音同「記計」','水在火上，剛好把水燒開煮好飯 → 大功告成！但水燒太久會乾，別掉以輕心！','水火既濟，六爻陰陽全部在正確位置，代表完美達成目標，但也要開始防範鬆懈。','順利考上理想學校或完成大案子，慶祝完記得規劃下一步，別停在原地。'],
+  ['未濟','li','kan','ㄨㄟˋ ㄐㄧˋ','音同「味計」','火往上燒、水往下流，飯還沒煮熟 → 還沒結束，代表還有無限可能！','火水未濟，易經最後一卦不是「結束」，而是「未完待續」，象徵宇宙永無止境的進化！','每個終點都是新起點，保持好奇心，人生永遠有下一段精彩旅程！']
+];
+
+const HEX_DATA = HEX_RAW.map((h, idx) => {
+  const up = BAGUA_BY_KEY[h[1]];
+  const low = BAGUA_BY_KEY[h[2]];
+  const bits = [...up.bits, ...low.bits]; // 上到下 6 爻
+  const fullName = up.key === low.key ? `${h[0]}為${up.nature}` : `${up.nature}${low.nature}${h[0]}`;
+  return {
+    id: `hex-${idx}`,
+    index: idx,
+    angle: idx * (360 / 64),
+    layer: 5,
+    layerName: '第 5 層・周易六十四卦',
+    title: `${fullName}（${h[0]}卦）`,
+    short: h[0],
+    symbol: String.fromCodePoint(0x4DC0 + idx),
+    bits,
+    upper: up,
+    lower: low,
+    bopomofo: h[3],
+    homophone: h[4],
+    element: up.element, // 以上卦五行點亮
+    meta: `第 ${idx + 1} 卦・上${up.short}(${up.nature}) 下${low.short}(${low.nature})`,
+    visual: { type: 'hexagram', upper: up.key, lower: low.key },
+    mnemonic: h[5],
+    explain: h[6],
+    story: `由上卦「${up.short}（${up.nature}）」與下卦「${low.short}（${low.nature}）」疊加而成。看懂這兩個自然現象上下互動的畫面，這卦的意思你就永遠忘不掉！`,
+    example: h[7]
+  };
+});
+
+// 第 6 層：周天 360 度（分成 12 個 30° 可點擊區塊，對應 0°~350° 刻度）
+const DEGREE_DIRS = [
+  { deg: 0,   name: '正北 0°（子山）', el: 'water', desc: '現代指南針的 0° 正北方，對應羅盤正針的「子」位與冬至點。' },
+  { deg: 30,  name: '北偏東 30°（丑山）', el: 'earth', desc: '30° 落在東北偏北的「丑」位，進入冬春交接的蓄力區。' },
+  { deg: 60,  name: '東北偏東 60°（寅山）', el: 'wood',  desc: '60° 對應「寅」位與立春，陽氣開始從東北方升起。' },
+  { deg: 90,  name: '正東 90°（卯山）', el: 'wood',  desc: '現代指南針 90° 正東方，太陽升起之處，對應「卯」位與春分。' },
+  { deg: 120, name: '東南偏東 120°（辰山）', el: 'earth', desc: '120° 對應「辰」位，春末雨水豐沛、生機勃勃。' },
+  { deg: 150, name: '東南偏南 150°（巳山）', el: 'fire',  desc: '150° 對應「巳」位，陽光漸強、步入初夏。' },
+  { deg: 180, name: '正南 180°（午山）', el: 'fire',  desc: '現代指南針 180° 正南方，正午陽光最盛，對應「午」位與夏至。' },
+  { deg: 210, name: '西南偏南 210°（未山）', el: 'earth', desc: '210° 對應「未」位，盛夏轉秋的溫暖過渡區。' },
+  { deg: 240, name: '西南偏西 240°（申山）', el: 'metal', desc: '240° 對應「申」位與立秋，涼風初起。' },
+  { deg: 270, name: '正西 270°（酉山）', el: 'metal', desc: '現代指南針 270° 正西方，夕陽西下與秋分豐收之位，對應「酉」位。' },
+  { deg: 300, name: '西北偏西 300°（戌山）', el: 'earth', desc: '300° 對應「戌」位，深秋入冬的守護方位。' },
+  { deg: 330, name: '西北偏北 330°（亥山）', el: 'water', desc: '330° 對應「亥」位與立冬，萬物歸藏靜待下一個循環。' }
+];
+const DEGREE_DATA = DEGREE_DIRS.map((d, idx) => ({
+  id: `deg-${idx}`,
+  index: idx,
+  angle: d.deg,
+  layer: 6,
+  layerName: '第 6 層・周天 360 度方位',
+  title: `${d.deg}° 方位區（${d.name.split('（')[0]}）`,
+  short: `${d.deg}°`,
+  symbol: `${d.deg}°`,
+  bopomofo: 'ㄓㄡ ㄊㄧㄢ ㄙㄢ ㄅㄞˇ ㄌㄧㄡˋ ㄕˊ ㄉㄨˋ',
+  homophone: '現代指南針刻度',
+  element: d.el,
+  meta: `${d.name}・每山 15°`,
+  visual: { type: 'compass', deg: d.deg },
+  mnemonic: '360° ÷ 24 山 ＝ 剛好每山 15°！把手機指南針的度數對上最外圈，你就能秒懂羅盤！',
+  explain: `${d.name}，採北 0°、順時針增加的現代方位角。方位角用來描述地面方向，不等於節氣太陽黃經，也不是經緯度。`,
+  story: '古代天文的周天分度與現代角度制不同。這裡使用現代 360° 方位制：北 0°、東 90°、南 180°、西 270°，與經緯度是不同概念。',
+  example: `打開手機內建的「指南針 App」，站在家裡客廳看大門朝向幾度，對照這裡的 ${d.deg}° 就能立刻查出對應的卦位與山向。`
+}));
+
+// 彙整所有項目供搜尋與點選查詢
+const ALL_ITEMS = [
+  ...Object.values(TAIJI_DATA),
+  ...BAGUA_DATA,
+  ...MOUNTAINS_DATA,
+  ...SOLAR_DATA,
+  ...THREE_PLATES_DATA,
+  ...HEX_DATA,
+  ...DEGREE_DATA
+];
+const ITEMS_BY_ID = Object.fromEntries(ALL_ITEMS.map(item => [item.id, item]));
+
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function createSvgEl(tag, attrs = {}) {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    el.setAttribute(k, v);
+  }
+  return el;
+}
+
+// 角度轉座標（0° 在正上方 12 點鐘方向，順時針增加）
+function polarToXY(r, angleDeg) {
+  const rad = (angleDeg - 90) * Math.PI / 180;
+  return { x: r * Math.cos(rad), y: r * Math.sin(rad) };
+}
+
+// 繪製環形扇區路徑
+function describeSector(rInner, rOuter, startDeg, endDeg) {
+  const p1 = polarToXY(rOuter, startDeg);
+  const p2 = polarToXY(rOuter, endDeg);
+  const p3 = polarToXY(rInner, endDeg);
+  const p4 = polarToXY(rInner, startDeg);
+  const largeArc = (endDeg - startDeg) > 180 ? 1 : 0;
+  return [
+    `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`,
+    `A ${rOuter} ${rOuter} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`,
+    `L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)}`,
+    `A ${rInner} ${rInner} 0 ${largeArc} 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)}`,
+    'Z'
+  ].join(' ');
+}
+
+// 在指定半徑與角度繪製八卦三爻或六十四卦六爻線條
+function drawLinesSymbol(parent, bits, rCenter, angleDeg, width, height) {
+  const g = createSvgEl('g', {
+    transform: `rotate(${angleDeg}) translate(0, ${-rCenter})`,
+    'pointer-events': 'none'
+  });
+  const count = bits.length;
+  const step = height / Math.max(1, count - 1);
+  const startY = -height / 2;
+  const strokeW = count === 3 ? 2.8 : 1.5;
+  const gap = count === 3 ? 4.5 : 2.6;
+
+  bits.forEach((bit, i) => {
+    const y = startY + i * step;
+    if (bit === 1) {
+      g.appendChild(createSvgEl('line', {
+        x1: -width / 2, y1: y, x2: width / 2, y2: y,
+        stroke: '#f8fafc', 'stroke-width': strokeW, 'stroke-linecap': 'round'
+      }));
+    } else {
+      g.appendChild(createSvgEl('line', {
+        x1: -width / 2, y1: y, x2: -gap / 2, y2: y,
+        stroke: '#f8fafc', 'stroke-width': strokeW, 'stroke-linecap': 'round'
+      }));
+      g.appendChild(createSvgEl('line', {
+        x1: gap / 2, y1: y, x2: width / 2, y2: y,
+        stroke: '#f8fafc', 'stroke-width': strokeW, 'stroke-linecap': 'round'
+      }));
+    }
+  });
+  parent.appendChild(g);
+}
+
+
+function getTrigramMiniSvg(key, yOffset = 0) {
+  // 每個自然意象佔 240x70 的區塊，可單獨顯示或上下疊合成 64 卦動畫
+  const scenes = {
+    qian: `
+      <g transform="translate(0, ${yOffset})">
+        <rect x="0" y="0" width="240" height="70" fill="url(#skyGrad)" rx="8"/>
+        <circle cx="120" cy="35" r="16" fill="#fde047" class="anim-pulse"/>
+        <g stroke="#fef08a" stroke-width="2" stroke-linecap="round" class="anim-pulse">
+          <line x1="120" y1="8" x2="120" y2="15"/><line x1="120" y1="55" x2="120" y2="62"/>
+          <line x1="93" y1="35" x2="100" y2="35"/><line x1="140" y1="35" x2="147" y2="35"/>
+        </g>
+        <text x="12" y="20" fill="#fef08a" font-size="11" font-weight="700">☰ 天（乾）</text>
+      </g>`,
+    kun: `
+      <g transform="translate(0, ${yOffset})">
+        <rect x="0" y="0" width="240" height="70" fill="#292524" rx="8"/>
+        <path d="M0,45 Q60,25 120,42 T240,38 L240,70 L0,70 Z" fill="#a16207"/>
+        <path d="M0,55 Q80,38 160,52 T240,48 L240,70 L0,70 Z" fill="#ca8a04"/>
+        <text x="12" y="20" fill="#fde047" font-size="11" font-weight="700">☷ 地（坤）</text>
+      </g>`,
+    zhen: `
+      <g transform="translate(0, ${yOffset})">
+        <rect x="0" y="0" width="240" height="70" fill="#1e1b4b" rx="8"/>
+        <path d="M126,8 L106,36 L122,36 L112,64 L138,30 L121,30 Z" fill="#facc15" class="anim-bolt"/>
+        <text x="12" y="20" fill="#86efac" font-size="11" font-weight="700">☳ 雷（震）</text>
+      </g>`,
+    xun: `
+      <g transform="translate(0, ${yOffset})">
+        <rect x="0" y="0" width="240" height="70" fill="#064e3b" rx="8"/>
+        <g stroke="#6ee7b7" stroke-width="2.5" fill="none" stroke-linecap="round" class="anim-wind">
+          <path d="M40,25 Q90,15 140,25 T200,20"/>
+          <path d="M60,42 Q110,32 160,42 T215,38"/>
+          <path d="M35,56 Q85,48 135,56"/>
+        </g>
+        <text x="12" y="20" fill="#6ee7b7" font-size="11" font-weight="700">☴ 風（巽）</text>
+      </g>`,
+    kan: `
+      <g transform="translate(0, ${yOffset})">
+        <rect x="0" y="0" width="240" height="70" fill="#0c4a6e" rx="8"/>
+        <g fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" class="anim-wave">
+          <path d="M10,34 Q35,20 60,34 T110,34 T160,34 T210,34"/>
+          <path d="M20,52 Q45,38 70,52 T120,52 T170,52 T220,52" opacity="0.7"/>
+        </g>
+        <text x="12" y="20" fill="#7dd3fc" font-size="11" font-weight="700">☵ 水（坎）</text>
+      </g>`,
+    li: `
+      <g transform="translate(0, ${yOffset})">
+        <rect x="0" y="0" width="240" height="70" fill="#450a0a" rx="8"/>
+        <g class="anim-fire">
+          <path d="M120,10 C138,28 142,48 120,62 C98,48 102,28 120,10 Z" fill="#ef4444"/>
+          <path d="M120,24 C130,36 132,48 120,58 C108,48 110,36 120,24 Z" fill="#facc15"/>
+        </g>
+        <text x="12" y="20" fill="#fca5a5" font-size="11" font-weight="700">☲ 火（離）</text>
+      </g>`,
+    gen: `
+      <g transform="translate(0, ${yOffset})">
+        <rect x="0" y="0" width="240" height="70" fill="#1c1917" rx="8"/>
+        <polygon points="45,68 115,14 185,68" fill="#78716c"/>
+        <polygon points="95,68 155,24 215,68" fill="#a8a29e"/>
+        <polygon points="115,14 102,28 115,24 128,28" fill="#f5f5f4"/>
+        <text x="12" y="20" fill="#fde047" font-size="11" font-weight="700">☶ 山（艮）</text>
+      </g>`,
+    dui: `
+      <g transform="translate(0, ${yOffset})">
+        <rect x="0" y="0" width="240" height="70" fill="#164e63" rx="8"/>
+        <ellipse cx="120" cy="46" rx="72" ry="15" fill="#22d3ee" opacity="0.35" class="anim-pulse"/>
+        <ellipse cx="120" cy="46" rx="44" ry="8" fill="none" stroke="#a5f3fc" stroke-width="2" class="anim-pulse"/>
+        <text x="12" y="20" fill="#a5f3fc" font-size="11" font-weight="700">☱ 澤（兌）</text>
+      </g>`
+  };
+  return scenes[key] || scenes.qian;
+}
+
+function renderVisualScene(item) {
+  const v = item.visual;
+  const defs = `
+    <defs>
+      <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#3b82f6"/>
+      </linearGradient>
+    </defs>`;
+
+  if (v.type === 'taiji' || v.type === 'taiji-yang' || v.type === 'taiji-yin') {
+    return `
+      <svg viewBox="0 0 240 130" class="w-full h-32">
+        <circle cx="120" cy="65" r="48" fill="none" stroke="rgba(246,227,180,0.3)" stroke-width="1.5" stroke-dasharray="4 4" class="anim-spin"/>
+        <g class="anim-spin" style="transform-origin: 120px 65px;">
+          <circle cx="120" cy="65" r="40" fill="#f8fafc" stroke="#d4af37" stroke-width="2"/>
+          <path d="M120,25 A40,40 0 0,1 120,105 A20,20 0 0,1 120,65 A20,20 0 0,0 120,25 Z" fill="#111827"/>
+          <circle cx="120" cy="45" r="5.5" fill="#111827"/>
+          <circle cx="120" cy="85" r="5.5" fill="#f8fafc"/>
+        </g>
+      </svg>`;
+  }
+
+  if (v.type === 'trigram') {
+    return `<svg viewBox="0 0 240 70" class="w-full h-28">${defs}${getTrigramMiniSvg(v.key, 0)}</svg>`;
+  }
+
+  if (v.type === 'hexagram') {
+    return `
+      <svg viewBox="0 0 240 146" class="w-full h-36">
+        ${defs}
+        ${getTrigramMiniSvg(v.upper, 0)}
+        ${getTrigramMiniSvg(v.lower, 76)}
+        <rect x="86" y="64" width="68" height="18" rx="9" fill="#09090b" stroke="#d4af37" stroke-width="1"/>
+        <text x="120" y="76" text-anchor="middle" fill="#fde047" font-size="10" font-weight="700">上卦＋下卦</text>
+      </svg>`;
+  }
+
+  if (v.type === 'season') {
+    const seasonBg = { '春': '#064e3b', '夏': '#7c2d12', '秋': '#451a03', '冬': '#0c4a6e' }[v.season];
+    const icon = { '春': '🌱🌸', '夏': '☀️🍉', '秋': '🍁🌾', '冬': '❄️☃️' }[v.season];
+    return `
+      <svg viewBox="0 0 240 110" class="w-full h-28">
+        <rect width="240" height="110" rx="10" fill="${seasonBg}"/>
+        <text x="120" y="52" text-anchor="middle" font-size="34" class="anim-float">${icon}</text>
+        <text x="120" y="88" text-anchor="middle" fill="#fef3c7" font-size="15" font-weight="700" class="font-serif-tc">${v.season}季・${v.label}</text>
+      </svg>`;
+  }
+
+  if (v.type === 'threeplates') {
+    return `
+      <svg viewBox="0 0 240 115" class="w-full h-28">
+        <rect width="240" height="115" rx="10" fill="#18181b"/>
+        <g text-anchor="middle" font-size="11" fill="#e2e8f0">
+          <rect x="12" y="16" width="66" height="82" rx="8" fill="rgba(234,179,8,0.15)" stroke="#eab308"/>
+          <text x="45" y="45" font-size="22">🏠</text>
+          <text x="45" y="68" fill="#fde047" font-weight="700">地盤</text>
+          <text x="45" y="84" font-size="9.5">看房子坐向</text>
+
+          <rect x="87" y="16" width="66" height="82" rx="8" fill="rgba(34,197,94,0.18)" stroke="#22c55e" stroke-width="${v.focus==='human'?2.5:1}"/>
+          <text x="120" y="45" font-size="22">⛰️</text>
+          <text x="120" y="68" fill="#86efac" font-weight="700">人盤</text>
+          <text x="120" y="84" font-size="9.5">看山丘高樓</text>
+
+          <rect x="162" y="16" width="66" height="82" rx="8" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="${v.focus==='heaven'?2.5:1}"/>
+          <text x="195" y="45" font-size="22">🌊</text>
+          <text x="195" y="68" fill="#7dd3fc" font-weight="700">天盤</text>
+          <text x="195" y="84" font-size="9.5">看水流馬路</text>
+        </g>
+      </svg>`;
+  }
+
+  if (v.type === 'compass') {
+    return `
+      <svg viewBox="0 0 240 115" class="w-full h-28">
+        <rect width="240" height="115" rx="10" fill="#0f172a"/>
+        <circle cx="120" cy="58" r="40" fill="none" stroke="#f6e3b4" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <g transform="translate(120,58) rotate(${v.deg})">
+          <polygon points="0,-32 6,0 -6,0" fill="#ef4444"/>
+          <polygon points="0,32 6,0 -6,0" fill="#e2e8f0"/>
+          <circle cx="0" cy="0" r="4" fill="#facc15"/>
+        </g>
+        <text x="120" y="14" text-anchor="middle" fill="#fde047" font-size="10">N 0°</text>
+      </svg>`;
+  }
+
+  // 預設：五行元素動態徽章（二十四山）
+  const elInfo = ELEMENTS[v.element] || ELEMENTS.taiji;
+  return `
+    <svg viewBox="0 0 240 110" class="w-full h-28">
+      <rect width="240" height="110" rx="10" fill="#11131a"/>
+      <circle cx="120" cy="55" r="38" fill="${elInfo.bg}" stroke="${elInfo.color}" stroke-width="2" class="anim-pulse"/>
+      <text x="120" y="64" text-anchor="middle" fill="${elInfo.text}" font-size="34" font-weight="900" class="font-serif-tc">${v.label}</text>
+    </svg>`;
+}
+
+
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const layerNames=['太極','後天八卦','二十四山','節氣','人／天盤','六十四卦','方位角'];
+const paletteDefaults={accent:'#e5bb6e',bg:'#101c2a',wood:'#5dcc9b',fire:'#ee8d83',earth:'#eac36e',metal:'#c8d5e8',water:'#70bfea',tilt:20,rotation:0};
+const presets={gold:{...paletteDefaults},silver:{...paletteDefaults,accent:'#d4e3ef',bg:'#14202b'},jade:{...paletteDefaults,accent:'#83d8bf',bg:'#102a28'},rose:{...paletteDefaults,accent:'#efb2bd',bg:'#2b1d30'},sky:{...paletteDefaults,accent:'#a8d8ef',bg:'#25384d',wood:'#9bddc0',fire:'#edacbc',earth:'#efcf9c',metal:'#d9deef',water:'#89c9f0'}};
+let state={visited:[],saved:[],palette:{...paletteDefaults},last:'taiji-whole'};
+try{const saved=JSON.parse(localStorage.getItem('acc.taiji.v2')||'null');if(saved&&typeof saved==='object'){state.visited=Array.isArray(saved.visited)?saved.visited.filter(x=>typeof x==='string'):[];state.saved=Array.isArray(saved.saved)?saved.saved.filter(x=>typeof x==='string'):[];state.last=typeof saved.last==='string'?saved.last:'taiji-whole';if(saved.palette)for(const key in paletteDefaults){const v=saved.palette[key];if(typeof paletteDefaults[key]==='string'&&/^#[0-9a-f]{6}$/i.test(v))state.palette[key]=v;else if(key==='tilt'&&Number.isFinite(v))state.palette.tilt=Math.max(0,Math.min(38,v));else if(key==='rotation'&&Number.isFinite(v))state.palette.rotation=Math.max(-180,Math.min(180,v));}}}catch{}
+let storageFailed=false;
+function persist(){try{localStorage.setItem('acc.taiji.v2',JSON.stringify(state))}catch{if(!storageFailed){storageFailed=true;showToast('此瀏覽器無法保存進度，本次仍可繼續使用。')}}}
+let toastTimer;
+function showToast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3200)}
+const ELEMENT_LESSONS=[
+['wood','木','ㄇㄨˋ','🌱','生長與舒展','把木想成正在長高的樹：先向上伸展，再長出枝葉。','傳統五行中的「木」用生長來聯想，常與春、東方及震巽相聯。','一個想法像種子，先啟動（震），再像風傳出去（巽）。','工廠試做一個改善方案：先讓一條線試行，再把成功方法教給其他線。'],
+['fire','火','ㄏㄨㄛˇ','🔥','明亮與向上','火焰向上，照亮四周：記「看得見、傳得開」。','傳統五行中的「火」常與夏、南方及離相聯。','種子長出枝葉後，需要陽光；有了方法，也要讓大家看明白。','把試做結果整理成清楚的圖表，讓同事知道改善在哪裡。'],
+['earth','土','ㄊㄨˇ','⛰','承載與轉接','土地承住樹、接住雨，像一個穩定的平台。','傳統五行中的「土」常與中央、四季交接及坤艮相聯。','熱鬧之後要有地方安頓，土地把成果穩穩接住。','把有效方法寫進流程，安排負責人，讓成果不只出現一次。'],
+['metal','金','ㄐㄧㄣ','⚒','收斂與整理','金屬工具修剪枝葉：把多餘的整理掉，留下有用的。','傳統五行中的「金」常與秋、西方及乾兌相聯；不只是黃金。','土地蘊藏礦石，提煉後成為工具；把累積的經驗提煉成規則。','用檢查表找出重複錯誤，留下真正有用的指標。'],
+['water','水','ㄕㄨㄟˇ','💧','流動與蓄藏','水向低處流，遇坑先蓄滿，繞過障礙再前進。','傳統五行中的「水」常與冬、北方及坎相聯。','工具和方法成熟後，留下資料與經驗，等待下一次發芽。','回顧本次改善，記下數據與心得，成為下一輪改善的養分。']
+].map(([element,title,bopomofo,symbol,meta,mnemonic,explain,story,example],index)=>({id:'element-'+element,element,title:title+'行',short:title,bopomofo,symbol,meta,mnemonic,explain,story,example,layer:1,layerName:'五行・傳統分類與記憶聯想',visual:{type:'five-elements',element},index,homophone:'五行讀「ㄨˇ ㄒㄧㄥˊ」'}));
+ELEMENT_LESSONS.forEach(item=>{ALL_ITEMS.push(item);ITEMS_BY_ID[item.id]=item});
+// Human and heaven plates use separate complete 24-sector tracks.
+THREE_PLATES_DATA.forEach((item,i)=>{item.plate=i<24?'human':'heaven'});
+const routeDefs=[
+{id:'start',name:'從零入門',desc:'先認識陰陽，再認識三爻與六爻；最後用泰、否理解「交流」與「不交流」。',steps:['taiji-whole','taiji-yang','taiji-yin','bagua-qian','bagua-kun','hex-0','hex-1','hex-10','hex-11'],why:['一個整體','主動的一面','蓄養的一面','三條陽爻','三條陰爻','上天下天','上地下地','上下交流','上下隔開']},
+{id:'spring',name:'一聲春雷',desc:'用春雷作起點：震象徵雷，驚蟄是春季物候；再連到春分、東方與木。時間和方向在這裡是不同的知識線索。',steps:['bagua-zhen','solar-5','solar-6','mtn-6','deg-3','element-wood','bagua-xun','hex-41'],why:['雷與啟動','春季生物活動','晝夜大致等長','卯：傳統東方','90°：現代東方','木：生長聯想','風：傳播聯想','風雷益：互助']},
+{id:'project',name:'把專案做成',desc:'原創職場故事：啟動 → 溝通 → 看清 → 承接 → 回饋 → 定原則 → 解困 → 停下檢查。用八個畫面記八卦。',steps:['bagua-zhen','bagua-xun','bagua-li','bagua-kun','bagua-dui','bagua-qian','bagua-kan','bagua-gen'],why:['先啟動','再溝通','看清目標','穩穩承接','交流回饋','訂出原則','跨過困難','停下檢查']},
+{id:'elements',name:'五行循環',desc:'木 → 火 → 土 → 金 → 水 → 木：用傳統「相生」順序串記五個概念；每張卡也可跳到「相剋」關係。',steps:ELEMENT_LESSONS.map(x=>x.id),why:['生長','明亮','承載','整理','蓄養']},
+{id:'year',name:'走過一年',desc:'從立春出發，依時間走完二十四節氣。每格皆有圖、物候聯想與下一個節氣；圖上的位置是學習編排。',steps:[...SOLAR_DATA.slice(3),...SOLAR_DATA.slice(0,3)].map(x=>x.id),why:[]},
+{id:'hex',name:'六十四卦',desc:'按《周易》通行卦序逐卦閱讀。每張卡可拆開上卦、下卦，或比較錯卦（陰陽全反）與綜卦（整卦倒轉）。',steps:HEX_DATA.map(x=>x.id),why:[]}
+];
+let current=null,route=routeDefs[0],routeIndex=0,sceneIndex=0,viewScale=1,viewX=0,viewY=0,maxLayer=6,autoTimer=null,expansionTimers=[],motionPaused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function svgText(parent,text,r,angle,size=14,fill='#f4e6cd'){const p=polarToXY(r,angle);const t=createSvgEl('text',{x:p.x,y:p.y,'text-anchor':'middle','dominant-baseline':'central',fill,'font-size':size,'font-weight':'600',class:'sector-label',transform:`rotate(${angle},${p.x},${p.y})`});t.textContent=text;parent.appendChild(t)}
+function mountSector(item,inner,outer,width,angle=item.angle,drawLabel=true){const parent=$('layer-'+item.layer),g=createSvgEl('g',{class:'sector','data-id':item.id,role:'button',tabindex:'0','aria-label':item.title+'，'+item.bopomofo,'aria-pressed':'false'});const face=createSvgEl('path',{d:describeSector(inner,outer,angle-width/2,angle+width/2),fill:'url(#metal-'+item.element+')',class:'face'});g.appendChild(face);const rim=createSvgEl('path',{d:describeSector(outer-1.3,outer,angle-width/2,angle+width/2),fill:'#ffffff38','pointer-events':'none'});g.appendChild(rim);if(drawLabel){if(item.layer===1){drawLinesSymbol(g,item.bits,94,angle,27,20);svgText(g,item.short,123,angle,17)}else if(item.layer===5){drawLinesSymbol(g,item.bits,326,angle,13,29);[...item.short].forEach((c,i)=>svgText(g,c,item.short.length===1?381:392-i*17,angle,11))}else if(item.layer===3){svgText(g,item.short[0],220,angle,12);svgText(g,item.short[1],203,angle,12)}else svgText(g,item.short,(inner+outer)/2,angle,item.layer===4?9:16)}g.addEventListener('click',()=>{stopAuto();selectItem(item,g)});g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stopAuto();selectItem(item,g)}});parent.appendChild(g);return g}
+function buildDisc(){const g=$('layer-0');g.appendChild(createSvgEl('circle',{r:68,fill:'url(#rimMetal)',stroke:'var(--accent)','stroke-width':2}));const yinYang=(id,d,fill)=>{const el=createSvgEl('g',{class:'sector','data-id':id,role:'button',tabindex:0,'aria-label':TAIJI_DATA[id].title,'aria-pressed':'false'});el.appendChild(createSvgEl('path',{d,fill,class:'face'}));el.addEventListener('click',()=>{stopAuto();selectById(id)});el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stopAuto();selectById(id)}});g.appendChild(el)};yinYang('taiji-yang','M0,-65 A65,65 0 0,0 0,65 A32.5,32.5 0 0,1 0,0 A32.5,32.5 0 0,0 0,-65Z','#ece9db');yinYang('taiji-yin','M0,-65 A65,65 0 0,1 0,65 A32.5,32.5 0 0,1 0,0 A32.5,32.5 0 0,0 0,-65Z','#142033');[-32.5,32.5].forEach((y,i)=>{const eye=createSvgEl('circle',{cy:y,r:9,fill:i?'#ece9db':'#142033','data-id':'taiji-whole',class:'sector',role:'button',tabindex:0,'aria-label':'太極整體'});eye.addEventListener('click',()=>{stopAuto();selectById('taiji-whole')});eye.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stopAuto();selectById('taiji-whole')}});g.appendChild(eye)});BAGUA_DATA.forEach(x=>mountSector(x,73,139,45));MOUNTAINS_DATA.forEach(x=>mountSector(x,145,180,15));SOLAR_DATA.forEach(x=>mountSector(x,186,237,15));THREE_PLATES_DATA.forEach(x=>mountSector(x,x.plate==='human'?242:265,x.plate==='human'?263:286,15));HEX_DATA.forEach(x=>mountSector(x,292,418,360/64));DEGREE_DATA.forEach(x=>mountSector(x,424,496,30,x.angle,false));for(let a=0;a<360;a+=2){const major=a%10===0,p=polarToXY(424,a),q=polarToXY(major?444:432,a);$('layer-6').appendChild(createSvgEl('line',{x1:p.x,y1:p.y,x2:q.x,y2:q.y,stroke:major?'#f0dbac':'#ffffff66','stroke-width':major?1.3:.7,'pointer-events':'none'}));if(major)svgText($('layer-6'),a,466,a,a%90?11:15)}updateMetal()}
+function updateMetal(){const defs=$('metalDefs');defs.replaceChildren();const gradient=(id,color)=>{const g=createSvgEl('linearGradient',{id,x1:'0%',y1:'0%',x2:'100%',y2:'100%'});for(const [offset,c,opacity] of [[0,color,.86],[.13,'#ffffff',.3],[.3,color,.42],[.52,'#0c1524',1],[.75,color,.52],[.89,'#ffffff',.23],[1,color,.75]])g.appendChild(createSvgEl('stop',{offset:(offset*100)+'%','stop-color':c,'stop-opacity':opacity}));defs.appendChild(g)};gradient('rimMetal',state.palette.accent);gradient('selectedMetal',state.palette.accent);for(const key of ['wood','fire','earth','metal','water','taiji'])gradient('metal-'+key,state.palette[key]||state.palette.accent)}
+function applyPalette(){$('flatBtn').setAttribute('aria-pressed',String(state.palette.tilt===0));for(const[k,v]of Object.entries(state.palette)){if(k==='tilt')document.documentElement.style.setProperty('--tilt',v+'deg');else if(k==='rotation')document.documentElement.style.setProperty('--rotation',v+'deg');else document.documentElement.style.setProperty('--'+k,v)}$('accentColor').value=state.palette.accent;$('bgColor').value=state.palette.bg;$('tiltSlider').value=state.palette.tilt;$('tiltLabel').value=state.palette.tilt+'°';$('rotateSlider').value=state.palette.rotation;$('rotateLabel').value=state.palette.rotation+'°';for(const key of ['wood','fire','earth','metal','water']){const inp=$('color-'+key);if(inp)inp.value=state.palette[key]}updateMetal();persist()}
+function setVisibleLayers(n){maxLayer=n;$('layerSlider').value=n;$('layerCountLabel').value=(n+1)+' / 7 層';for(let i=0;i<7;i++)$('layer-'+i).classList.toggle('hidden-layer',i>n);document.querySelectorAll('[data-layer]').forEach(b=>b.classList.toggle('chosen',Number(b.dataset.layer)<=n))}
+function stopExpansion(){expansionTimers.forEach(clearTimeout);expansionTimers=[]}
+function expand(){stopExpansion();if(motionPaused){setVisibleLayers(6);return}for(let i=0;i<7;i++)$('layer-'+i).classList.add('hidden-layer');for(let i=0;i<7;i++)expansionTimers.push(setTimeout(()=>{setVisibleLayers(i);$('stageStatus').textContent='展開第 '+(i+1)+' 層・'+layerNames[i];if(i===6)$('stageStatus').textContent='拖曳移動 · 雙指縮放 · 點選浮起'},i*260))}
+function setZoom(v){viewScale=Math.max(.6,Math.min(4,v));updateView()}
+function updateView(){$('viewportGroup').setAttribute('transform',`translate(${viewX},${viewY}) scale(${viewScale})`);$('zoomLabel').value=Math.round(viewScale*100)+'%'}
+function selectById(id,options={}){const item=ITEMS_BY_ID[id];if(item)selectItem(item,document.querySelector('.sector[data-id="'+id+'"]'),options)}
+function selectItem(item,el,options={}){current=item;sceneIndex=0;state.last=item.id;if(!state.visited.includes(item.id))state.visited.push(item.id);persist();stopExpansion();if(item.layer>maxLayer)setVisibleLayers(item.layer);document.querySelectorAll('.sector.active,.sector.related').forEach(g=>{g.classList.remove('active','related');g.setAttribute('aria-pressed','false')});document.querySelectorAll('.sector[data-id="'+item.id+'"]').forEach(g=>{g.classList.add('active');g.setAttribute('aria-pressed','true')});relatedItems(item).forEach(r=>document.querySelectorAll('.sector[data-id="'+r.id+'"]').forEach(g=>g.classList.add('related')));$('selectedGlyph').textContent=item.symbol||item.short;$('selectedLabel').textContent=item.title;$('progressLabel').textContent='探索 '+state.visited.length+' / '+ALL_ITEMS.length+' 項';$('mobileHandleTitle').textContent=(item.symbol||'')+' '+item.title;$('cardContent').scrollTop=0;renderCard();if(options.open!==false)openMobileDrawer();const i=route.steps.indexOf(item.id);routeIndex=i;renderRoute();}
+function openMobileDrawer(){$('knowledgeDrawer').classList.add('open');$('mobileDrawerToggle').setAttribute('aria-expanded','true');$('mobileHandleArrow').textContent='收合 ↓'}
+function relation(id,why){return ITEMS_BY_ID[id]?{id,why}:null}
+function relatedItems(item){const rel=[];const add=(id,why)=>{if(id!==item.id&&!rel.some(x=>x.id===id)&&ITEMS_BY_ID[id])rel.push({id,why})};const nearBagua=a=>BAGUA_DATA[Math.round((a%360)/45)%8];
+if(item.id.startsWith('taiji')){add('taiji-whole','回到陰陽同在的整體');add('taiji-yang','白魚：主動、明亮的聯想');add('taiji-yin','黑魚：蓄養、安靜的聯想');add('bagua-qian','三條陽爻：陰陽如何組成卦');add('bagua-kun','三條陰爻：換一種組合')}
+else if(item.id.startsWith('element-')){const i=item.index;add(ELEMENT_LESSONS[(i+1)%5].id,'相生下一站：'+['木生火','火生土','土生金','金生水','水生木'][i]+'（傳統關係）');add(ELEMENT_LESSONS[(i+2)%5].id,'相剋：'+['木剋土','火剋金','土剋水','金剋木','水剋火'][i]+'（傳統制約關係）');BAGUA_DATA.filter(b=>b.element===item.element).forEach(b=>add(b.id,'同屬'+item.short+'的八卦象徵'));add('taiji-whole','五種分類放回同一個整體')}
+else if(item.layer===1){add('element-'+item.element,'五行分類：'+ELEMENTS[item.element].name);const seasonal={zhen:5,xun:8,li:12,kun:14,dui:18,qian:20,kan:0,gen:3};add('solar-'+seasonal[item.key],'季節聯想，並非地面方向或天文度數相等');const m=MOUNTAINS_DATA.find(m=>m.angle===item.angle);if(m)add(m.id,'後天方位中心：'+item.angle+'°');const h=HEX_DATA.find(h=>h.upper.key===item.key&&h.lower.key===item.key);add(h.id,'把相同三爻上下疊合成六爻');add('bagua-'+BAGUA_DATA[(item.angle/45+1)%8].key,'沿後天方位順時針走到下一卦')}
+else if(item.layer===2||item.layer===6){const a=item.angle;const b=nearBagua(a);add(b.id,'落在後天'+b.short+'卦的方向範圍');add('element-'+item.element,'傳統五行分類');if(item.layer===2){add('mtn-'+((item.index+1)%24),'方位順時針前進 15°');add('deg-'+(Math.round(a/30)%12),'最接近的 30° 方位區')}else add('mtn-'+(a/15),'方位中心對照：'+a+'°');add('plate-'+(Math.round(a/15)%24),'比較人盤半格配置')}
+else if(item.layer===3){add('solar-'+((item.index+1)%24),'時間向前：下一個節氣');add('solar-'+((item.index+23)%24),'回顧上一個節氣');const key={春:'zhen',夏:'li',秋:'dui',冬:'kan'}[item.season];add('bagua-'+key,'把'+item.season+'季與自然意象聯想在一起');add('element-'+item.element,'本頁採用的傳統季節分類');if(item.index===5)add('bagua-zhen','春雷的記憶聯想：震為雷')}
+else if(item.layer===4){add('mtn-'+(item.index%24),'同名地盤：比較三盤位置');add('plate-'+(item.index<24?item.index+24:item.index-24),'同名'+(item.index<24?'天盤':'人盤')+'，比較兩條完整細圈');add('deg-'+(Math.round((item.index%24)/2)%12),'現代方位角：固定盤差不是磁偏角')}
+else if(item.layer===5){add(item.upper.id,'拆上卦：'+item.upper.nature+'在上');add(item.lower.id,'拆下卦：'+item.lower.nature+'在下');const opposite=HEX_DATA.find(x=>x.bits.every((b,i)=>b===1-item.bits[i]));const reverse=HEX_DATA.find(x=>x.bits.every((b,i)=>b===item.bits[5-i]));if(opposite)add(opposite.id,'錯卦：六條爻的陰陽全部反轉');if(reverse&&reverse.id!==item.id)add(reverse.id,'綜卦：整個卦上下倒轉');add('hex-'+((item.index+1)%64),'通行卦序下一卦；圓周位置僅作索引')}
+return rel.slice(0,6)}
+const projectStories={zhen:['先讓第一顆種子破土','小林想改善一條生產線，與其一直開會，他先選一個工序試做。這就是「雷」的啟動聯想。','先做一個可觀察的小動作，再談擴大。'],xun:['讓方法像風傳出去','試做有效後，小林逐組說明做法、聽現場意見。風不靠硬推，也能進入各個角落。','把訊息說清楚，讓每個人願意跟上。'],li:['把看不懂的照亮','同事問改善到底有沒有用，小林把前後數據畫成圖。火的光，讓模糊的事情清楚起來。','先讓大家看見同一個問題。'],kun:['讓成果有地方落地','方法定了，還需要人員、物料和安排來承接。像大地一樣穩定支持，團隊才能持續前進。','成果要有人接住，才會留下。'],dui:['讓意見流得回來','小林邀請同事分享使用心得。平靜湖面映出不同的倒影，提醒他多聽幾種聲音。','交流與喜悅，讓合作願意繼續。'],qian:['用原則撐住方向','大家提出很多想法，小林訂出清楚目標和規則。像天空的剛健，方向穩定但做法可以調整。','有原則，才有一致的前進方向。'],kan:['遇到坑，先填滿再走','改善遇到瓶頸，小林先收集資料、找出缺口。水遇坑先積蓄，再找到下一個出口。','累積條件，靈活面對困難。'],gen:['在該停的地方停下','小林在擴大試行前先檢查結果，確定方法可靠。山不急著移動，也能給人明確的界線。','先停一下，下一步才走得穩。']};
+function cardStory(item){if(item.key&&projectStories[item.key])return {title:'原創記憶故事・把改善做成',text:projectStories[item.key][1],end:projectStories[item.key][2]};if(item.layer===5)return {title:'原創畫面故事・上下卦互動',text:`先想像${item.lower.nature}在下面，再把${item.upper.nature}放到上面。${item.mnemonic.replace(/→/g,'，')}`,end:'記住兩個自然意象的位置，再讀卦名。'};if(item.layer===3)return {title:'原創記憶故事・一年觀察日記',text:`小林翻到「${item.title}」這一頁，畫下眼前最容易記住的季節線索：${item.mnemonic}接著他把書籤移向「${SOLAR_DATA[(item.index+1)%24].title}」，想一想下一段時間會有什麼變化。`,end:'日期是時間，氣候是地區經驗；兩件事分開記。'};return {title:'原創記憶故事・把概念放進生活',text:item.example,end:item.mnemonic};}
+function originText(item){if(item.layer===1&&item.key)return `《周易・說卦》以${item.short}聯繫${item.nature}等自然象徵；後天排列中位於${['北','東北','東','東南','南','西南','西','西北'][item.angle/45]}。本頁把這些傳統象徵改寫成生活聯想。`;return item.story}
+const ACC_COURSES={yijing:['☰','易經八卦入門','從一條線到六十四卦，把卦象一步步學完整','../courses/course-167044692f.html'],fengshui:['🧭','風水學堂','方位、二十四山與羅盤實際怎麼用','../courses/course-3d30f756df.html'],laozi:['☯','老子與《道德經》入門','陰陽、有無與「反者道之動」的原文脈絡','../courses/course-cc4fca3cf1.html'],ziwei:['✶','紫微斗數','五行與星曜如何組成一張命盤','../courses/course-8e0ae665ed.html'],daily:['📜','古書每日一課','每天一句經典，用在今天的工作','../courses/series-classics-daily.html']};
+function courseLinks(item){const id=String(item.id||''),L=item.layer;const keys=id.startsWith('element')?['fengshui','ziwei']:L===0?['laozi','yijing']:(L===1||L===5)?['yijing','daily']:L===3?['fengshui','daily']:['fengshui','yijing'];return `<div class="relations acc-courses"><h3>延伸課程・ACC 知識學習完整課</h3>${keys.map(k=>{const c=ACC_COURSES[k];return `<a class="relation" href="${c[3]}"><span>${c[0]}</span><div><b>${esc(c[1])}</b><small>${esc(c[2])}</small></div><span class="arrow">→</span></a>`}).join('')}<a class="all-classics" href="../../index.html?view=learning&amp;category=classics">看全部「古書與傳統文化」課程 →</a></div>`}
+function renderCard(){const item=current,r=relatedItems(item),story=cardStory(item),book=state.saved.includes(item.id);$('cardContent').innerHTML=`<div class="card-top"><span class="tag">${esc(item.layerName)}</span><button id="bookmarkBtn" class="bookmark" aria-label="${book?'取消收藏':'收藏知識卡'}" aria-pressed="${book}">${book?'★':'☆'}</button></div><h2 class="card-title">${esc(item.title)}</h2><div class="pronounce">${esc(item.bopomofo)}<small>${esc(item.homophone)}</small></div><p class="meta">${esc(item.meta)}</p><div class="visual" id="itemVisual">${learningVisual(item)}<div class="visual-caption" id="visualCaption">${esc(sceneCaptions(item)[0])}</div></div><div class="story-scenes" aria-label="圖像故事三步驟">${['① 看圖像','② 想故事','③ 用生活'].map((s,i)=>`<button data-scene="${i}" aria-pressed="${i===0}">${s}</button>`).join('')}</div><div class="mnemonic"><small>記憶鉤子・一句話先記住</small>${esc(item.mnemonic)}</div><section class="story-block"><h3>看懂這個概念</h3><p>${esc(item.explain)}</p></section><section class="story-block"><h3>由來・${item.layer===3?'節氣與天文':item.layer===5?'卦象組合':'傳統知識'}</h3><p>${esc(originText(item))}</p></section><section class="story-block"><h3>${esc(story.title)}</h3><p>${esc(story.text)}</p></section><section class="story-block"><h3>生活例子・你可以這樣想</h3><p>${esc(item.example)}</p></section><div class="relations"><h3>接著學・為什麼跟它有關？</h3>${r.map(x=>{const t=ITEMS_BY_ID[x.id];return `<button class="relation" data-related="${x.id}"><span>${esc(t.symbol||t.short)}</span><div><b>${esc(t.title)}</b><small>${esc(x.why)}</small></div><span class="arrow">↗</span></button>`}).join('')}</div>${courseLinks(item)}<p class="tiny-note">金色邊框會同步標出相關格子。節氣與方位的聯想不表示兩種度數相等。</p><details class="memory"><summary>我的收藏與探索紀錄（僅此裝置）</summary><p class="tiny-note">收藏 ${state.saved.length} 項・探索 ${state.visited.length} 項</p><div class="memory-list">${state.saved.slice(-20).map(id=>`<button data-related="${esc(id)}">★ ${esc(ITEMS_BY_ID[id]?.short||ITEMS_BY_ID[id]?.title||id)}</button>`).join('')||'<span class="tiny-note">點右上 ☆ 收藏這張卡。</span>'}</div><button id="clearProgress">清除探索紀錄</button></details>`;$('bookmarkBtn').onclick=()=>{state.saved=state.saved.includes(item.id)?state.saved.filter(id=>id!==item.id):[...state.saved,item.id];persist();renderCard();showToast(state.saved.includes(item.id)?'已收藏，可在故事卡底部找回':'已取消收藏')};$('clearProgress').onclick=()=>{state.visited=[current.id];persist();$('progressLabel').textContent='探索 1 / '+ALL_ITEMS.length+' 項';renderCard();showToast('已清除探索紀錄；收藏仍保留')};$('cardContent').querySelectorAll('[data-related]').forEach(b=>b.onclick=()=>{stopAuto();selectById(b.dataset.related)});$('cardContent').querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>setScene(Number(b.dataset.scene)));}
+function sceneCaptions(item){const story=cardStory(item);return [item.layer===5?`上${item.upper.short}（${item.upper.nature}）＋下${item.lower.short}（${item.lower.nature}）`:(item.nature?item.short+'為'+item.nature+'・把符號變成自然畫面':item.title+'・先看圖像線索'),story.end,item.example]}
+function setScene(i){sceneIndex=i;$('visualCaption').textContent=sceneCaptions(current)[i];$('itemVisual').dataset.scene=i;$('itemVisual').animate?.([{opacity:.6,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:motionPaused?0:350});$('cardContent').querySelectorAll('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.scene)===i))}
+function fiveScene(item){const pts=ELEMENT_LESSONS.map((x,i)=>{const a=(i*72-90)*Math.PI/180;return{x:120+68*Math.cos(a),y:94+62*Math.sin(a),item:x}});let s=`<svg viewBox="0 0 240 190" role="img" aria-label="五行相生順序：木火土金水"><circle cx="120" cy="94" r="35" fill="none" stroke="#ffffff18"/><text x="120" y="91" fill="var(--accent)" text-anchor="middle" font-size="12">傳統相生</text><text x="120" y="109" fill="#aebbc9" text-anchor="middle" font-size="9">可點下方關聯</text>`;pts.forEach((p,i)=>{const q=pts[(i+1)%5];s+=`<path d="M${p.x},${p.y} L${q.x},${q.y}" stroke="var(--${p.item.element})" stroke-opacity=".6" fill="none"/><circle cx="${(p.x+q.x)/2}" cy="${(p.y+q.y)/2}" r="2.5" fill="var(--${p.item.element})" class="anim-pulse"/><circle cx="${p.x}" cy="${p.y}" r="18" fill="#122235" stroke="var(--${p.item.element})" stroke-width="${p.item.id===item.id?3:1}"/><text x="${p.x}" y="${p.y+6}" text-anchor="middle" fill="var(--${p.item.element})" font-size="19">${p.item.short}</text>`});return s+'</svg>'}
+function seasonScene(item){const season=item.season,color={春:'#5dcc9b',夏:'#efb07a',秋:'#eac36e',冬:'#91c5ee'}[season],wet=[1,4,5,7,8,10,11,13,14,17,19].includes(item.index),snow=[22,23].includes(item.index),bolt=item.index===5;return `<svg viewBox="0 0 300 174" role="img" aria-label="${esc(item.title)}的季節聯想插畫"><defs><linearGradient id="seasonSky" x2="0" y2="1"><stop stop-color="#14253f"/><stop offset="1" stop-color="${color}" stop-opacity=".35"/></linearGradient></defs><rect width="300" height="174" fill="url(#seasonSky)"/><circle cx="233" cy="42" r="22" fill="${season==='冬'?'#d4e8fa':'#efce85'}" class="anim-pulse"/><path d="M0 122 Q60 76 130 125 T300 113 L300 174H0Z" fill="#253e39"/><path d="M0 147 Q100 100 180 146 T300 137 L300 174H0Z" fill="${color}" fill-opacity=".35"/><g class="grow" stroke="${color}" stroke-width="3" fill="${color}"><path d="M78 148V92 M78 124Q49 120 48 99 Q78 99 78 124 M78 112Q104 110 108 87 Q78 88 78 112"/><path d="M145 155V111 M145 137Q126 134 122 119 Q145 121 145 137"/></g>${wet?`<g class="rain" stroke="#99cced" stroke-width="1.4" opacity=".7">${Array.from({length:15},(_,i)=>`<path d="M${16+i*19} ${50+(i%4)*13}l-4 10"/>`).join('')}</g>`:''}${snow?`<g fill="#eff8ff" class="anim-float">${Array.from({length:14},(_,i)=>`<circle cx="${12+i*21}" cy="${46+(i%4)*21}" r="2"/>`).join('')}</g>`:''}${bolt?'<path d="M130 33L113 61H131L119 86L153 52H136L149 33Z" fill="#ffe190" class="anim-bolt"/>':''}<text x="18" y="29" fill="#f3e9d4" font-size="17" font-family="serif">${esc(item.title)}</text><text x="18" y="47" fill="#bac8d5" font-size="10">${esc(season)}季物候・圖像聯想</text><text x="18" y="163" fill="#e7e9ea" font-size="9">中原氣候意象，不代表各地當天天氣</text></svg>`}
+function learningVisual(item){if(item.id.startsWith('element-'))return fiveScene(item);if(item.layer===3)return seasonScene(item);if(item.layer===2){const a=item.angle,p=polarToXY(48,a);return `<svg viewBox="0 0 300 180" role="img" aria-label="${esc(item.title)}位於${a}度"><circle cx="105" cy="89" r="60" fill="#15263c" stroke="var(--accent)" stroke-opacity=".4"/><path d="M105 29V149 M45 89H165" stroke="#ffffff22"/><text x="105" y="17" text-anchor="middle" fill="var(--accent)" font-size="11">北 0°</text><text x="177" y="93" fill="#b5c3d5" font-size="10">東 90°</text><path d="M105 89L${105+p.x} ${89+p.y}" stroke="var(--${item.element})" stroke-width="4"/><circle cx="${105+p.x}" cy="${89+p.y}" r="7" fill="var(--${item.element})" class="anim-pulse"/><text x="240" y="83" text-anchor="middle" fill="var(--${item.element})" font-size="33">${esc(item.short)}</text><text x="240" y="111" text-anchor="middle" fill="#ecdfc7" font-size="15">${a}°</text><text x="105" y="170" text-anchor="middle" fill="#b5c3d5" font-size="10">24 方位，每格 15°</text></svg>`}if(item.layer===4){const base=(item.index%24)*15;return `<svg viewBox="0 0 300 165" role="img" aria-label="地人天三盤半格對照"><rect width="300" height="165" fill="#112035"/>${[['地盤',0,'#efce85'],['人盤',-7.5,'#84d4b5'],['天盤',7.5,'#85c5e8']].map(([name,offset,color],i)=>`<text x="15" y="${35+i*43}" fill="${color}" font-size="12">${name}</text><path d="M75 ${29+i*43}H280" stroke="#ffffff28"/>${[-2,-1,0,1,2].map(k=>`<path d="M${173+k*35+offset*2.33} ${20+i*43}v18" stroke="${color}" stroke-width="${k===0?3:1}"/>`).join('')}<text x="280" y="${45+i*43}" fill="${color}" font-size="9" text-anchor="end">${((base+offset+360)%360).toFixed(1)}°</text>`).join('')}<path d="M173 8V151" stroke="#f7ead0" stroke-dasharray="3 4"/></svg>`}return renderVisualScene(item).replace('<svg ','<svg role="img" aria-label="'+esc(item.title)+'圖解" ')}
+function chooseRoute(id){stopAuto();route=routeDefs.find(r=>r.id===id)||routeDefs[0];routeIndex=0;selectById(route.steps[0],{open:false});renderRoute()}
+function renderRoute(){$('routeTabs').innerHTML=routeDefs.map(r=>`<button data-route="${r.id}" aria-pressed="${r===route}">${r.name}</button>`).join('');$('routeTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>chooseRoute(b.dataset.route));$('routeDescription').textContent=route.desc;$('routeSteps').innerHTML=route.steps.map((id,i)=>{const x=ITEMS_BY_ID[id];return `<button class="route-node${x.id===current?.id?' chosen':''}" data-step="${i}" aria-current="${x.id===current?.id?'step':'false'}"><small>${String(i+1).padStart(2,'0')}</small><span>${esc(x.symbol||x.short)}</span>${esc(x.short||x.title)}<small>${esc(route.why[i]||'')}</small></button>`}).join('');$('routeSteps').querySelectorAll('button').forEach(b=>b.onclick=()=>{stopAuto();goStep(Number(b.dataset.step))});$('routeCount').textContent=routeIndex<0?'自由探索':(routeIndex+1)+' / '+route.steps.length;$('prevStep').disabled=routeIndex===0;$('nextStep').disabled=routeIndex===route.steps.length-1;const active=$('routeSteps').querySelector('.chosen');if(active){const box=$('routeSteps');box.scrollLeft=Math.max(0,active.offsetLeft-box.offsetLeft-box.clientWidth/2+active.clientWidth/2)}}
+function goStep(i){routeIndex=Math.max(0,Math.min(route.steps.length-1,i));selectById(route.steps[routeIndex],{open:false})}
+function stopAuto(){clearInterval(autoTimer);autoTimer=null;$('autoBtn').textContent='▶ 自動導覽';$('autoBtn').setAttribute('aria-pressed','false')}
+function toggleAuto(){if(autoTimer){stopAuto();return}if(motionPaused){showToast('先開啟動畫，再使用自動導覽；也可手動點下一站。');return}if(routeIndex<0||routeIndex===route.steps.length-1)goStep(0);$('autoBtn').textContent='Ⅱ 暫停導覽';$('autoBtn').setAttribute('aria-pressed','true');showToast('每站 14 秒；可隨時暫停閱讀。');let beats=0;autoTimer=setInterval(()=>{beats++;if(beats%3===0){if(routeIndex>=route.steps.length-1){stopAuto();showToast('這條學習路線走完了！');return}goStep(routeIndex+1)}else setScene(beats%3)},4667)}
+function setupInteractions(){const stage=$('compassStage'),svg=$('luopanSvg'),points=new Map();let start=null,lastPinch=0,moved=false,ignoreClickUntil=0;const localPoint=(x,y)=>{const matrix=svg.getScreenCTM();return matrix?new DOMPoint(x,y).matrixTransform(matrix.inverse()):{x,y}};stage.addEventListener('wheel',e=>{if(e.target.closest('button'))return;e.preventDefault();setZoom(viewScale*(e.deltaY<0?1.12:.89))},{passive:false});svg.addEventListener('pointerdown',e=>{points.set(e.pointerId,{x:e.clientX,y:e.clientY});if(points.size===1){const p=localPoint(e.clientX,e.clientY);start={x:p.x,y:p.y,vx:viewX,vy:viewY,cx:e.clientX,cy:e.clientY};moved=false}if(points.size===2){const p=[...points.values()];lastPinch=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);moved=true}/* No initial pointer capture: preserve tap targets. */});window.addEventListener('pointermove',e=>{if(!points.has(e.pointerId))return;points.set(e.pointerId,{x:e.clientX,y:e.clientY});if(points.size>=2){const p=[...points.values()],d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);if(lastPinch>0)setZoom(viewScale*d/lastPinch);lastPinch=d;moved=true;ignoreClickUntil=Date.now()+350}else if(start){if(Math.hypot(e.clientX-start.cx,e.clientY-start.cy)>6){moved=true;const p=localPoint(e.clientX,e.clientY);viewX=start.vx+p.x-start.x;viewY=start.vy+p.y-start.y;updateView();ignoreClickUntil=Date.now()+350}}});const finish=e=>{if(!points.has(e.pointerId))return;if(moved)ignoreClickUntil=Date.now()+350;points.delete(e.pointerId);lastPinch=0;if(points.size===1){const p=[...points.values()][0],q=localPoint(p.x,p.y);start={x:q.x,y:q.y,vx:viewX,vy:viewY,cx:p.x,cy:p.y}}else start=null};window.addEventListener('pointerup',finish);window.addEventListener('pointercancel',finish);window.addEventListener('blur',()=>{points.clear();start=null});svg.addEventListener('click',e=>{if(Date.now()<ignoreClickUntil){e.preventDefault();e.stopImmediatePropagation()}},true);$('btnZoomIn').onclick=()=>setZoom(viewScale*1.25);$('btnZoomOut').onclick=()=>setZoom(viewScale*.8);$('btnResetView').onclick=()=>{viewX=0;viewY=0;setZoom(1);state.palette.rotation=0;applyPalette()};$('layerSlider').oninput=e=>{stopExpansion();setVisibleLayers(+e.target.value)};$('mobileDrawerToggle').onclick=()=>{const open=$('knowledgeDrawer').classList.toggle('open');$('mobileDrawerToggle').setAttribute('aria-expanded',String(open));$('mobileHandleArrow').textContent=open?'收合 ↓':'展開 ↑'};$('replayBtn').onclick=expand;$('flatBtn').onclick=()=>{state.palette.tilt=state.palette.tilt?0:20;applyPalette();$('flatBtn').setAttribute('aria-pressed',String(state.palette.tilt===0))};$('prevStep').onclick=()=>{stopAuto();goStep(routeIndex<0?0:routeIndex-1)};$('nextStep').onclick=()=>{stopAuto();goStep(routeIndex+1)};$('autoBtn').onclick=toggleAuto;$('motionBtn').onclick=()=>{motionPaused=!motionPaused;setMotion()};$('settingsBtn').onclick=()=>{const open=$('settingsPanel').hidden;$('settingsPanel').hidden=!open;$('settingsBtn').setAttribute('aria-expanded',String(open))};document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{state.palette={...presets[b.dataset.preset]};applyPalette()});for(const[id,key]of [['accentColor','accent'],['bgColor','bg'],['tiltSlider','tilt'],['rotateSlider','rotation']])$(id).oninput=e=>{state.palette[key]=e.target.type==='range'?Number(e.target.value):e.target.value;applyPalette()};$('resetSettings').onclick=()=>{state.palette={...paletteDefaults};applyPalette()};$('elementColors').innerHTML=['wood','fire','earth','metal','water'].map(k=>`<label>${ELEMENTS[k].name}<input type="color" id="color-${k}" value="${state.palette[k]}" aria-label="${ELEMENTS[k].name}行顏色"></label>`).join('');for(const key of ['wood','fire','earth','metal','water'])$('color-'+key).oninput=e=>{state.palette[key]=e.target.value;applyPalette()};$('searchInput').addEventListener('input',()=>{const q=$('searchInput').value.trim();$('searchResults').hidden=!q;if(!q)return;const matches=ALL_ITEMS.filter(x=>[x.title,x.short,x.bopomofo,x.meta,x.mnemonic,x.nature].some(s=>s?.includes(q))).slice(0,24);$('searchResults').innerHTML=matches.length?matches.map(x=>`<button data-search="${x.id}" role="option"><span>${esc(x.title)}</span><small>${esc(x.layerName)}</small></button>`).join(''):'<p class="tiny-note">沒有找到相符項目，試試「水」或「春」。</p>';$('searchResults').querySelectorAll('button').forEach(b=>b.onclick=()=>{stopAuto();$('searchResults').hidden=true;$('searchInput').value='';selectById(b.dataset.search)})});$('searchInput').onkeydown=e=>{if(e.key==='Escape')$('searchResults').hidden=true;if(e.key==='ArrowDown'){$('searchResults').querySelector('button')?.focus();e.preventDefault()}};document.addEventListener('click',e=>{if(!e.target.closest('.searchbox'))$('searchResults').hidden=true});document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAuto()});$('quizBtn').onclick=()=>{stopAuto();quizIndex=0;quizScore=0;quizOrder=[...quizQuestions].sort(()=>Math.random()-.5).slice(0,5);renderQuiz();$('quizDialog').showModal()}}
+function setMotion(){document.body.classList.toggle('motion-paused',motionPaused);$('motionBtn').textContent=motionPaused?'開啟動畫':'暫停動畫';$('motionBtn').setAttribute('aria-pressed',String(motionPaused));if(motionPaused){stopAuto();stopExpansion();setVisibleLayers(maxLayer)}}
+const quizQuestions=[
+{symbol:'☳',q:'這是震卦。用哪個畫面最容易記住？',opts:['雷：先啟動','山：先停下','澤：交流回饋'],answer:0,why:'震為雷；本頁用雷聲聯想啟動與行動。',id:'bagua-zhen'},
+{symbol:'☶',q:'艮卦像山，最適合用哪個動作來記？',opts:['一直加速','先停下檢查','把資訊傳出去'],answer:1,why:'艮聯想山與止；該停時停，先檢查再出發。',id:'bagua-gen'},
+{symbol:'☵',q:'坎卦的自然象徵是什麼？',opts:['風','火','水'],answer:2,why:'坎為水；水遇坑先蓄滿，再尋找出口。',id:'bagua-kan'},
+{symbol:'☲',q:'離卦聯想火，如何用在工作上？',opts:['把資料照亮，說清楚','把困難藏起來','永遠不要改變'],answer:0,why:'這是記憶比喻：用光明聯想清楚的呈現。',id:'bagua-li'},
+{symbol:'🌱',q:'傳統相生順序中，「木」接著生什麼？',opts:['水','金','火'],answer:2,why:'木生火；完整順序是木、火、土、金、水。',id:'element-wood'},
+{symbol:'🧭',q:'現代方位角，正東是多少度？',opts:['0°','90°','180°'],answer:1,why:'北 0°、東 90°、南 180°、西 270°。',id:'deg-3'},
+{symbol:'☯',q:'黑白魚裡各有一個相反顏色的點，可以怎麼記？',opts:['陰陽互含，會轉變','黑色一定不好','白色永不改變'],answer:0,why:'本頁以相反顏色的點，聯想陰陽互含與消長。',id:'taiji-whole'},
+{symbol:'春分',q:'春分的太陽黃經是 0°，代表太陽在地面正北方嗎？',opts:['代表正北','不代表，兩種角度不同','代表固定氣溫'],answer:1,why:'黃經是天球上的位置；指南針方位是地面方向，不能混用。',id:'solar-6'},
+{symbol:'䷂',q:'水雷屯，名稱中的「水雷」怎麼看？',opts:['水在上，雷在下','雷在上，水在下','兩個都在上'],answer:0,why:'先說上卦、再說下卦；屯是上坎水、下震雷。',id:'hex-2'},
+{symbol:'7.5°',q:'人、天盤固定半格差，可以當作各地磁偏角嗎？',opts:['各地都一樣','只看顏色就知道','不能，磁偏角依地點與時間改變'],answer:2,why:'傳統盤的固定設計，與實際磁偏角是不同的概念。',id:'plate-0'}
+];
+let quizOrder=[],quizIndex=0,quizScore=0;
+function renderQuiz(){if(quizIndex>=quizOrder.length){$('quizContent').innerHTML=`<div class="quiz-symbol">✦</div><p>完成 ${quizOrder.length} 題・答對 ${quizScore} 題。</p><p class="tiny-note">答錯的概念可以回故事卡，沿著關聯再走一次。</p><button id="quizDone">回到羅盤</button>`;$('quizDone').onclick=()=>$('quizDialog').close();return}const q=quizOrder[quizIndex];$('quizContent').innerHTML=`<p class="tiny-note">${quizIndex+1} / ${quizOrder.length} 題</p><div class="quiz-symbol">${q.symbol}</div><p>${q.q}</p>${q.opts.map((t,i)=>`<button data-answer="${i}">${t}</button>`).join('')}<p id="quizFeedback" class="quiz-feedback" role="status"></p>`;$('quizContent').querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{const ok=+b.dataset.answer===q.answer;if(ok)quizScore++;$('quizContent').querySelectorAll('[data-answer]').forEach(btn=>btn.disabled=true);$('quizFeedback').textContent=(ok?'答對了！':'再記一次：')+q.why;const more=document.createElement('button');more.textContent='看這張故事卡';more.onclick=()=>{$('quizDialog').close();selectById(q.id)};$('quizContent').appendChild(more);const next=document.createElement('button');next.textContent=quizIndex===quizOrder.length-1?'看結果':'下一題 →';next.onclick=()=>{quizIndex++;renderQuiz()};$('quizContent').appendChild(next)})}
+document.addEventListener('DOMContentLoaded',()=>{buildDisc();$('layerButtons').innerHTML=layerNames.map((n,i)=>`<button data-layer="${i}" title="顯示到第${i+1}層">${i+1} ${n}</button>`).join('');$('layerButtons').querySelectorAll('button').forEach(b=>b.onclick=()=>{stopAuto();stopExpansion();setVisibleLayers(+b.dataset.layer);const first=ALL_ITEMS.find(x=>x.layer===+b.dataset.layer);selectById(first.id,{open:false})});$('elementButtons').innerHTML=ELEMENT_LESSONS.map(x=>`<button data-element="${x.id}"><i style="background:var(--${x.element});color:var(--${x.element})"></i>${x.short}<small>↗</small></button>`).join('');$('elementButtons').querySelectorAll('button').forEach(b=>b.onclick=()=>{stopAuto();selectById(b.dataset.element)});setupInteractions();applyPalette();setVisibleLayers(6);setMotion();selectById(ITEMS_BY_ID[state.last]?state.last:'taiji-whole',{open:false});if(location.protocol==='file:'){$('backLink').href='#';$('backLink').onclick=e=>{e.preventDefault();showToast('這是獨立預覽版；部署後此鍵會返回 ACC FLOW 知識學習。')}}});
+</script></body></html>

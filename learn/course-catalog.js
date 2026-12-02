@@ -217,6 +217,33 @@ window.AC_CATALOG.push(...[
     "search": "fengshui.html 古書與傳統文化"
   },
   {
+    "id": "learning-taiji-3d",
+    "group": "learning",
+    "category": "classics",
+    "icon": "☯",
+    "title": {
+      "zh": "太極羅盤・3D 聯想學堂",
+      "en": "Taiji Compass · Visual Learning",
+      "km": "Taiji Compass · Visual Learning"
+    },
+    "desc": {
+      "zh": "彩色金屬浮起羅盤；188 張圖解故事卡，串連陰陽、八卦、五行、節氣與六十四卦。支援調色、縮放及記憶小挑戰。",
+      "en": "Metallic interactive compass, illustrated stories, connected lessons, colors and zoom.",
+      "km": "Metallic interactive compass, illustrated stories, connected lessons, colors and zoom."
+    },
+    "links": [
+      {
+        "label": {
+          "zh": "進入學堂",
+          "en": "Open",
+          "km": "Open"
+        },
+        "url": "apps/learning/taiji_3d.html"
+      }
+    ],
+    "search": "太極 八卦 羅盤 陰陽 五行 風水 節氣 易經 六十四卦 聯想 故事 傳統文化 taiji bagua compass 3d"
+  },
+  {
     "id": "course-952f29d102",
     "group": "learning",
     "category": "classics",
