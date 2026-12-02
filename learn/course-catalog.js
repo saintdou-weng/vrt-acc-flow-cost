@@ -1696,9 +1696,9 @@ window.AC_CATALOG.push(...[
     "category": "classics",
     "icon": "📜",
     "title": {"zh": "古書每日一課｜一句經典，用在今天（連載中）", "en": "Classics, One Line a Day", "km": "Classics, One Line a Day"},
-    "desc": {"zh": "古書與傳統文化 · 連載中，已上架 1 課 · 論語、道德經、孫子兵法、易經、三字經、菜根譚、史記故事 · 原文、白話、職場例子與小測驗。", "en": "古書與傳統文化", "km": "古書與傳統文化"},
+    "desc": {"zh": "古書與傳統文化 · 連載中，已上架 2 課 · 論語、道德經、孫子兵法、易經、三字經、菜根譚、史記故事 · 原文、白話、職場例子與小測驗。", "en": "古書與傳統文化", "km": "古書與傳統文化"},
     "links": [{"label": {"zh": "開課／續讀", "en": "Open / resume", "km": "Open / resume"}, "url": "apps/courses/series-classics-daily.html"}],
-    "search": "古書 每日一課 論語 學而 道德經 孫子兵法 易經 三字經 大學 中庸 菜根譚 莊子 史記 經典"
+    "search": "古書 每日一課 論語 學而 吾日三省吾身 曾子 道德經 孫子兵法 易經 三字經 大學 中庸 菜根譚 莊子 史記 經典"
   },
   {
     "id": "series-drinks-daily",
@@ -1709,5 +1709,15 @@ window.AC_CATALOG.push(...[
     "desc": {"zh": "茶・咖啡・酒 · 連載中，已上架 1 杯 · 珍珠奶茶、冷萃咖啡、氣泡飲、清酒… · 由來、原料、做法比例、器具、品鑑、保存與安全。", "en": "茶・咖啡・酒", "km": "茶・咖啡・酒"},
     "links": [{"label": {"zh": "開課／續讀", "en": "Open / resume", "km": "Open / resume"}, "url": "apps/courses/series-drinks-daily.html"}],
     "search": "飲品 珍珠奶茶 bubble tea 奶茶 咖啡 冷萃 氣泡飲 果汁 清酒 調飲 做法"
+  },
+  {
+    "id": "series-basics-weekly",
+    "group": "learning",
+    "category": "general",
+    "icon": "📐",
+    "title": {"zh": "基礎學科每週一科｜數理化生到會計（連載中）", "en": "Basics, One Subject a Week", "km": "Basics, One Subject a Week"},
+    "desc": {"zh": "基礎學科 · 連載中，已上架 1 科 · 數學代數、化學、物理、生物、地球科學、會計、邏輯 · 圖解、例題與小測驗。", "en": "基礎學科", "km": "基礎學科"},
+    "links": [{"label": {"zh": "開課／續讀", "en": "Open / resume", "km": "Open / resume"}, "url": "apps/courses/series-basics-weekly.html"}],
+    "search": "基礎學科 數學 代數 方程式 一元一次 化學 物理 生物 地球科學 會計 邏輯 每週一科"
   }
 ]);
