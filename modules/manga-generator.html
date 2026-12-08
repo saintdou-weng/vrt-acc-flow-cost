@@ -336,6 +336,12 @@ input:focus, textarea:focus, select:focus { border-color: var(--ink); background
 .page-topbar { align-items: center; gap: 8px; flex-wrap: wrap; }
 .pg-dl { margin-left: auto; background: #fff; color: #111; border: 0; padding: 3px 9px; font-size: 11px; cursor: pointer; font-family: 'Noto Serif TC', serif; }
 .pg-dl:disabled { opacity: .6; cursor: wait; }
+/* 截圖匯入文字 */
+.ocr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 4px; }
+#btn-ocr { background: var(--ink); color: var(--paper); border: 0; padding: 8px 14px; font-size: 13px; cursor: pointer; font-family: 'Noto Serif TC', serif; }
+#btn-ocr:disabled { opacity: .6; cursor: wait; }
+.ocr-status { flex: 1 1 200px; font-size: 11.5px; color: #666; line-height: 1.5; }
+.ocr-status.err { color: #c0392b; }
 /* 封面頁 */
 .cover-page .cover-art { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: #111; }
 .cover-art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -589,6 +595,11 @@ input:focus, textarea:focus, select:focus { border-color: var(--ink); background
 ① 分析人物出場並建立角色檔
 ② 依場景/段落切割成若干批次
 ③ 序列生成每一頁漫畫，全程自動"></textarea>
+    <div class="ocr-row">
+      <button type="button" id="btn-ocr" onclick="$('ocr-file').click()">📷 從截圖／照片匯入文字</button>
+      <input type="file" id="ocr-file" accept="image/*" multiple hidden onchange="ocrImport(this.files); this.value='';" />
+      <span id="ocr-status" class="ocr-status">可一次選多張，依選取順序接在故事後面；橫排文字效果最好，辨識完請檢查錯字。</span>
+    </div>
     <div class="text-stats">
       <div class="stat">字數：<strong id="stat-chars">0</strong></div>
       <div class="stat">預估批次：<strong id="stat-chunks">—</strong></div>
@@ -1750,6 +1761,61 @@ const LIBS = {
   pdf: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
 };
 const _libP = {};
+LIBS.ocr = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+
+// ═══════════════════════════════════════════
+//  截圖／照片 → 文字（Tesseract.js，瀏覽器本機辨識，免金鑰）
+// ═══════════════════════════════════════════
+let _ocrWorker = null;
+function ocrClean(t) {
+  const P = '[\u3400-\u9fff\uf900-\ufaff，。！？、：；「」『』（）《》〈〉…—．·～]';
+  return String(t || '')
+    .replace(/\r/g, '')
+    .replace(/[﹁﹃]/g, m => m === '﹁' ? '「' : '『').replace(/[﹂﹄]/g, m => m === '﹂' ? '」' : '』')   // 直排引號轉橫排
+    .replace(new RegExp('(' + P + ')[ \\t]*([!?,:;])[ \\t]*', 'g'), (m, a, c) => a + ({ '!': '！', '?': '？', ',': '，', ':': '：', ';': '；' })[c])   // 中文後的半形標點轉全形
+    .replace(new RegExp('(' + P + ')[ \\t]+(?=' + P + ')', 'g'), '$1')   // 中文字之間多出的空格
+    .replace(new RegExp('([\\u3400-\\u9fff，、：；「『（《〈—])\\n(?=' + P + ')', 'g'), '$1')   // 截圖自動換行接回（句末。！？」不接）
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+async function ocrImport(files) {
+  files = [...(files || [])].filter(f => /^image\//.test(f.type));
+  if (!files.length) return;
+  const btn = $('btn-ocr'), st = $('ocr-status');
+  const say = (m, err) => { st.textContent = m; st.classList.toggle('err', !!err); };
+  btn.disabled = true;
+  let added = 0;
+  try {
+    say('正在載入辨識元件（第一次約需下載 10～20 MB，之後會快很多）…');
+    await loadLib('ocr');
+    let cur = 0;
+    if (!_ocrWorker) {
+      _ocrWorker = await window.Tesseract.createWorker(['chi_tra', 'eng'], 1, {
+        logger: m => {
+          if (m.status === 'recognizing text') say(`辨識中：第 ${cur + 1}/${files.length} 張 ${Math.round((m.progress || 0) * 100)}%`);
+          else if (/loading|initializ/.test(m.status || '')) say('準備辨識引擎（繁中＋英文）…');
+        },
+      });
+    }
+    for (cur = 0; cur < files.length; cur++) {
+      say(`辨識中：第 ${cur + 1}/${files.length} 張…`);
+      const { data } = await _ocrWorker.recognize(files[cur]);
+      const txt = ocrClean(data && data.text);
+      if (!txt) continue;
+      const ta = $('big-text');
+      ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, '') + '\n\n' : '') + txt;
+      added += txt.length;
+      updateStats();
+    }
+    if (added) say(`✓ 已從 ${files.length} 張圖匯入 ${added.toLocaleString()} 字，請檢查錯字後再開始生成。`);
+    else say('圖片裡沒有辨識到文字，請換清楚一點、橫排的截圖再試。', true);
+  } catch (e) {
+    console.warn('OCR 失敗：', e);
+    say('辨識失敗：' + (e && e.message ? e.message : e) + '。可改用 ACC 的 OCR 工具辨識後貼上。', true);
+    if (_ocrWorker) { try { await _ocrWorker.terminate(); } catch (_) {} _ocrWorker = null; }
+  } finally { btn.disabled = false; }
+}
 function loadLib(key) {
   if (_libP[key]) return _libP[key];
   return _libP[key] = new Promise((ok, bad) => {
