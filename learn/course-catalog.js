@@ -1686,7 +1686,7 @@ window.AC_CATALOG.push(...[
     "category": "creative",
     "icon": "🤖",
     "title": {"zh": "AI 創作每日一課｜從提示詞到工作自動化（連載中）", "en": "AI Creation, One Lesson a Day", "km": "AI Creation, One Lesson a Day"},
-    "desc": {"zh": "AI 與創作 · 連載中，已上架 2 課 · 提示詞、AI 繪圖、影片、音樂、寫作、簡報、工作自動化 · 範例提示詞、練習與小測驗。", "en": "AI 與創作", "km": "AI 與創作"},
+    "desc": {"zh": "AI 與創作 · 連載中，已上架 3 課 · 提示詞、AI 繪圖、影片、音樂、寫作、簡報、工作自動化 · 範例提示詞、練習與小測驗。", "en": "AI 與創作", "km": "AI 與創作"},
     "links": [{"label": {"zh": "開課／續讀", "en": "Open / resume", "km": "Open / resume"}, "url": "apps/courses/series-ai-creative.html"}],
     "search": "AI 創作 每日一課 提示詞 prompt 繪圖 影片 音樂 寫作 簡報 自動化"
   },
