@@ -336,6 +336,17 @@ input:focus, textarea:focus, select:focus { border-color: var(--ink); background
 .page-topbar { align-items: center; gap: 8px; flex-wrap: wrap; }
 .pg-dl { margin-left: auto; background: #fff; color: #111; border: 0; padding: 3px 9px; font-size: 11px; cursor: pointer; font-family: 'Noto Serif TC', serif; }
 .pg-dl:disabled { opacity: .6; cursor: wait; }
+/* 封面頁 */
+.cover-page .cover-art { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: #111; }
+.cover-art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cover-art .img-wait { position: absolute; left: 8px; top: 8px; z-index: 3; font-size: 10px; background: rgba(0,0,0,.6); color: #fff; padding: 2px 6px; font-family: 'Share Tech Mono', monospace; }
+.cover-art.has-img .img-wait { display: none; }
+.cover-title { position: absolute; left: 0; right: 0; top: 0; z-index: 4; padding: 22px 18px 40px; background: linear-gradient(rgba(0,0,0,.78), transparent); color: #fff; text-align: center; }
+.cover-title h1 { margin: 0; font-family: 'Noto Serif TC', serif; font-weight: 900; font-size: clamp(26px, 7vw, 46px); line-height: 1.15; letter-spacing: 2px; text-shadow: 3px 3px 0 #c0392b, 0 0 12px rgba(0,0,0,.6); word-break: break-word; }
+.cover-title .cover-sub { margin-top: 6px; font-size: 11px; letter-spacing: 3px; color: #ddd; font-family: 'Share Tech Mono', monospace; }
+.cover-foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 40px 16px 14px; background: linear-gradient(transparent, rgba(0,0,0,.82)); color: #fff; display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; font-family: 'Noto Serif TC', serif; }
+.cover-foot .cover-author { font-size: 15px; font-weight: 700; }
+.cover-foot .cover-hero { font-size: 11px; color: #ddd; text-align: right; }
 #btn-pdf { background: #c0392b; border: 0; color: #fff; padding: 5px 12px; cursor: pointer; font-family: 'Noto Serif TC', serif; font-size: 11px; }
 #btn-pdf:disabled { opacity: .6; cursor: wait; }
 #dl-toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #111; color: #fff; padding: 8px 14px; font-size: 13px; z-index: 9999; display: none; max-width: 90vw; border-radius: 4px; }
@@ -596,6 +607,8 @@ input:focus, textarea:focus, select:focus { border-color: var(--ink); background
       <div>
         <label>作品標題</label>
         <input type="text" id="work-title" placeholder="我的漫畫作品" />
+        <label>作者（封面顯示，選填）</label>
+        <input type="text" id="work-author" placeholder="例：Paul" maxlength="30" />
         <label>對白語言</label>
         <div class="toggle-row" id="lang-toggle">
           <button class="on" data-val="zh">中文</button>
@@ -832,6 +845,7 @@ async function launchPipeline() {
 
   S.rawText = text;
   S.title = $('work-title').value.trim() || '我的漫畫';
+  S.author = ($('work-author')?.value || '').trim();
   S.extraNotes = $('extra-char-notes').value.trim();
   S.styleCustom = ($('style-custom')?.value || '').trim();
   S.offline = S.engine === 'local';
@@ -867,6 +881,7 @@ async function launchPipeline() {
     S.characters = localExtractCharacters(text, S.extraNotes);
   }
   renderCharSheet();
+  renderCover();
 
   // STEP 2: Sequential page generation
   S.running = true;
@@ -1286,6 +1301,55 @@ function renderCharSheet() {
       ${c.signature ? `<div>標誌：${c.signature}</div>` : ''}
     </div>
   `).join('');
+}
+
+// ═══════════════════════════════════════════
+//  RENDER: COVER（作品標題＋主角立繪＋作者）
+// ═══════════════════════════════════════════
+function coverHero() {
+  const cs = S.characters || [];
+  return cs.find(c => /主角/.test(c.role || '')) || cs[0] || null;
+}
+function buildCoverURL(hero) {
+  const p = stylePreset();
+  const parts = [
+    p.en,
+    /[一-龥]/.test(S.styleCustom) ? zhToPrompt(S.styleCustom) : S.styleCustom,
+    S.color === 'color' ? 'full color, vivid cover art' : 'black and white manga cover, monochrome ink, screentone',
+    'comic book cover illustration, heroic full body portrait of the main character, centered, dramatic lighting, detailed background',
+    hero ? (hero.appearanceEn || zhToPrompt(hero.appearance)) : '',
+    S.worldSetting ? zhToPrompt(S.worldSetting) : '',
+    'original character, no text, no title, no logo, no watermark',
+  ].filter(Boolean).join(', ').slice(0, 700);
+  const seed = hero ? hashSeed(S.title + '|' + hero.name) : hashSeed(S.title + '|cover');
+  return `https://image.pollinations.ai/prompt/${encodeURIComponent(parts)}?width=768&height=1024&seed=${seed}&nologo=true`;
+}
+function renderCover() {
+  const container = $('episodes-container');
+  const old = $('cover-page'); if (old) old.remove();
+  const hero = coverHero();
+  const isColor = S.color === 'color';
+  const art = buildPanelArt({ cameraAngle: '仰角', mood: '熱血', sceneDesc: '' }, 0, hashSeed(S.title) % 9973, isColor, stylePreset().svg || 'japanese').replace(/\s*preserveAspectRatio="[^"]*"/, '').replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ');
+  const img = S.art === 'ai' ? `<img class="ai-img" alt="封面主角立繪" data-src="${esc(buildCoverURL(hero))}"><span class="img-wait">AI 繪製封面中…</span>` : '';
+  const div = document.createElement('div');
+  div.className = 'manga-page cover-page';
+  div.id = 'cover-page';
+  div.innerHTML = `
+    <div class="page-topbar">
+      <span><strong>封面</strong></span>
+      <span class="mono" style="font-size:9px;">${esc(stylePreset().zh)} · ${isColor ? '彩色' : '黑白'}</span>
+      <button class="pg-dl" data-html2canvas-ignore onclick="event.stopPropagation(); downloadPagePNG(this.closest('.manga-page'), '封面')" title="把封面存成 PNG 圖片">⬇ PNG</button>
+    </div>
+    <div class="cover-art">${art}${img}
+      <div class="cover-title"><h1>${esc(S.title)}</h1><div class="cover-sub">VOL.1 · ${S.total} PAGES</div></div>
+      <div class="cover-foot">
+        <span class="cover-author">${S.author ? '作者｜' + esc(S.author) : ''}</span>
+        <span class="cover-hero">${hero ? '主角｜' + esc(hero.name) : ''}</span>
+      </div>
+    </div>`;
+  container.insertBefore(div, container.firstChild);
+  const ai = div.querySelector('img.ai-img[data-src]');
+  if (ai) { IMGQ.q.unshift(ai); pumpImgs(); }
 }
 
 // ═══════════════════════════════════════════
@@ -1714,23 +1778,24 @@ async function pageCanvas(pageEl) {
   });
 }
 function readyPages() {
-  return [...document.querySelectorAll('#episodes-container .manga-page')].filter(p => p.querySelector('.manga-grid .panel:not(.panel-skeleton)'));
+  return [...document.querySelectorAll('#episodes-container .manga-page')].filter(p => p.classList.contains('cover-page') || p.querySelector('.manga-grid .panel:not(.panel-skeleton)'));
 }
 async function downloadPagePNG(pageEl, pageNum) {
   if (!pageEl) return;
   const btn = pageEl.querySelector('.pg-dl');
   if (btn) btn.disabled = true;
-  dlToast('正在產生 P.' + pageNum + ' 圖片…');
+  const lbl = typeof pageNum === 'number' ? 'P.' + pageNum : pageNum;
+  dlToast('正在產生 ' + lbl + ' 圖片…');
   try {
     const cv = await pageCanvas(pageEl);
     const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.download = `${safeName(S.title)}_P${pageNum}.png`;
+    a.download = `${safeName(S.title)}_${typeof pageNum === 'number' ? 'P' + pageNum : pageNum}.png`;
     a.href = url;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
-    dlToast('✓ 已下載 P.' + pageNum + ' PNG', 2500);
+    dlToast('✓ 已下載 ' + lbl + ' PNG', 2500);
   } catch (e) {
     dlToast('下載失敗：' + (e.message || e), 5000);
   } finally { if (btn) btn.disabled = false; }
