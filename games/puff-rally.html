@@ -1,0 +1,120 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Puff Rally 放屁拉力車</title><link rel="stylesheet" href="game.css"></head><body><canvas id="cv"></canvas>
+<script src="engine.js"></script><script>
+/* 放屁拉力車（原創俯視迷宮拉力賽，2026-12-08，Paul 的「放屁車」）：
+   每關由關卡號產生一座沒有死路的街區迷宮（無限關，越後面越大），畫面跟著車子捲動，下方有雷達看全圖。
+   收集全部黃旗就過關；紅車會追你，按 A／點一下畫面／B ＝ 從排氣管放一團屁雲，紅車開進去會被熏昏幾秒。
+   油表會慢慢減少，放屁也耗油，撿旗子會補一點油；油用完要重來這條命。前幾關紅車很慢、油很多。
+   操作：推方向可以「預先轉彎」，到路口自動轉進去；前面是牆會自己轉彎，不會卡住。 */
+const VW=180,VH=240,T=12,PY=12,PH=186;
+const CARS=[{n:'BLUE',a:'#7fd0ff',b:'#1d5fd0'},{n:'GREEN',a:'#9cf58a',b:'#2c9a3a'},{n:'PINK',a:'#ffb6e1',b:'#d0408f'}];
+const DIRS={L:[-1,0],R:[1,0],U:[0,-1],D:[0,1]},OPP={L:'R',R:'L',U:'D',D:'U'},ANG={R:0,D:Math.PI/2,L:Math.PI,U:-Math.PI/2};
+let M,MW,MH,pl,foes,flags,smokes,parts,tt,seed,lvl,fuel,startT,cam,spawn,foeHome,dist,smokeCD,hint,trees;
+const R=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+function gen(lv){seed=lv*7919+13;const cw=Math.min(14,5+Math.floor(lv/5)),ch=Math.min(16,6+Math.floor(lv/5));MW=cw*2+1;MH=ch*2+1;
+  M=Array.from({length:MH},()=>Array(MW).fill(1));
+  /* 奇數格是路口，用 DFS 挖出迷宮 */const st=[[1,1]];M[1][1]=0;
+  while(st.length){const[x,y]=st[st.length-1];const nb=[[2,0],[-2,0],[0,2],[0,-2]].map(([dx,dy])=>[x+dx,y+dy,x+dx/2,y+dy/2]).filter(([a,b])=>a>0&&b>0&&a<MW-1&&b<MH-1&&M[b][a]);
+    if(!nb.length){st.pop();continue}const[a,b,mx,my]=nb[Math.floor(R()*nb.length)];M[b][a]=0;M[my][mx]=0;st.push([a,b])}
+  /* 去掉所有死路（變成可以繞圈的街區），再隨機多打通一些牆 */
+  for(let y=1;y<MH-1;y+=2)for(let x=1;x<MW-1;x+=2){const ex=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>!M[y+dy][x+dx]);
+    if(ex.length<2){const op=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>M[y+dy][x+dx]&&x+dx*2>0&&x+dx*2<MW-1&&y+dy*2>0&&y+dy*2<MH-1);if(op.length){const[dx,dy]=op[Math.floor(R()*op.length)];M[y+dy][x+dx]=0}}}
+  for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++)if(M[y][x]&&(x+y)%2===1&&R()<.13)M[y][x]=0;
+  trees=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(M[y][x])trees.push({x,y,k:R(),h:Math.floor(R()*4)});
+  spawn={x:cw%2?cw:cw-1,y:MH-2};
+  foeHome={x:MW-2,y:1};
+  const d0=bfs(spawn.x,spawn.y);const cand=[];for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++)if(!M[y][x]&&d0[y][x]>=5&&!(x===foeHome.x&&y===foeHome.y))cand.push({x,y});
+  const n=Math.min(10,3+Math.floor((lv-1)/3));flags=[];
+  for(let i=0;i<n&&cand.length;i++){/* 旗子彼此分開 */let best=null,bs=-1;for(let k=0;k<12;k++){const c=cand[Math.floor(R()*cand.length)];const s=Math.min(99,...flags.map(f=>Math.abs(f.x-c.x)+Math.abs(f.y-c.y)));if(s>bs){bs=s;best=c}}
+    flags.push({x:best.x,y:best.y,got:0,lucky:i===n-1});cand.splice(cand.indexOf(best),1)}
+  window._puffOK=1}
+function bfs(sx,sy){const d=Array.from({length:MH},()=>Array(MW).fill(1e9));d[sy][sx]=0;const q=[[sx,sy]];let h=0;while(h<q.length){const[x,y]=q[h++];for(const k in DIRS){const a=x+DIRS[k][0],b=y+DIRS[k][1];if(a>=0&&b>=0&&a<MW&&b<MH&&!M[b][a]&&d[b][a]>d[y][x]+1){d[b][a]=d[y][x]+1;q.push([a,b])}}}return d}
+const open=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&M[y][x]===0;
+function stepMover(o,sp,dt,choose){let rem=sp*dt,guard=0;while(rem>0&&guard++<4){
+    if(!o.mo){const nd=choose(o);if(!nd)return;o.dir=nd;o.mo=1;o.t=0}
+    const need=1-o.t;if(rem>=need){rem-=need;o.x+=DIRS[o.dir][0];o.y+=DIRS[o.dir][1];o.t=0;o.mo=0;o.px=o.x;o.py=o.y;if(o.arrive)o.arrive(o)}else{o.t+=rem;rem=0;o.px=o.x+DIRS[o.dir][0]*o.t;o.py=o.y+DIRS[o.dir][1]*o.t}}}
+function plChoose(o){const w=DIRS[o.want];if(open(o.x+w[0],o.y+w[1]))return o.want;const f=DIRS[o.dir];if(open(o.x+f[0],o.y+f[1]))return o.dir;
+  /* 前面是牆：自己轉彎（不回頭，除非只剩回頭） */const s=Object.keys(DIRS).filter(k=>k!==OPP[o.dir]&&open(o.x+DIRS[k][0],o.y+DIRS[k][1]));return s.length?s[0]:OPP[o.dir]}
+function foeChoose(o){const all=Object.keys(DIRS).filter(k=>open(o.x+DIRS[k][0],o.y+DIRS[k][1]));let opts=all.filter(k=>k!==OPP[o.dir]);if(!opts.length)opts=all;if(!opts.length)return null;
+  if(R2()<Math.max(.06,.38-lvl*.01))return opts[Math.floor(R2()*opts.length)];
+  let best=opts[0],bd=1e9;opts.forEach(k=>{const v=dist[o.y+DIRS[k][1]][o.x+DIRS[k][0]];if(v<bd){bd=v;best=k}});return best}
+const R2=()=>Math.random();
+function burst(x,y,n,c,sp){for(let i=0;i<n;i++){const a=Math.random()*7,v=(sp||20)*(.4+Math.random());parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:.5+Math.random()*.3,c})}}
+function resetPos(G){pl={x:spawn.x,y:spawn.y,px:spawn.x,py:spawn.y,dir:'U',want:'U',mo:0,t:0,ang:ANG.U};pl.arrive=()=>{dist=bfs(pl.x,pl.y)};dist=bfs(pl.x,pl.y);
+  const n=Math.min(6,1+Math.floor((lvl+1)/3));foes=[];for(let i=0;i<n;i++){const hx=i%2?1:foeHome.x,hy=i%3===2?Math.floor(MH/2)|1:1;foes.push({i,x:hx,y:hy,px:hx,py:hy,dir:'D',mo:0,t:0,wait:1.5+i*2.2,stun:0,ang:ANG.D,spin:0})}
+  smokes=[];startT=1.3;cam={x:pl.px*T-VW/2,y:pl.py*T-PH/2}}
+function puff(G){if(smokeCD>0||fuel<4||startT>0)return;smokeCD=.45;fuel-=3;const d=DIRS[pl.dir];smokes.push({x:pl.px-d[0]*.55,y:pl.py-d[1]*.55,t:3.2,r:R2()*6});
+  G.noise(.25,.09);G.beep(110,.28,'sawtooth',.05,55);burst(pl.px*T+6-d[0]*6,pl.py*T+6-d[1]*6,8,'#b9d27a',14)}
+function drawCar(g,X,Y,a,c1,c2,sc){g.save();g.translate(X,Y);g.rotate(a);if(sc)g.scale(sc,sc);
+  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(1,1.5,6,4,0,0,7);g.fill();
+  g.fillStyle='#1b1b22';[[-3.6,-4.4],[2.4,-4.4],[-3.6,3.2],[2.4,3.2]].forEach(([x,y])=>{g.beginPath();g.roundRect(x,y,2.6,1.4,.5);g.fill()});
+  const gr=g.createLinearGradient(0,-4,0,4);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.fillStyle=gr;g.beginPath();g.roundRect(-5.2,-3.6,10.4,7.2,2.4);g.fill();
+  g.fillStyle='rgba(30,40,70,.85)';g.beginPath();g.roundRect(.8,-2.6,2.4,5.2,1);g.fill();g.fillStyle='rgba(255,255,255,.45)';g.fillRect(1.2,-2.2,.6,2);
+  g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.roundRect(-3.8,-2.8,3.6,1.2,.6);g.fill();
+  g.fillStyle='#ffe98a';g.fillRect(4.6,-2.8,.8,1.2);g.fillRect(4.6,1.6,.8,1.2);g.fillStyle='#777';g.fillRect(-6,1.2,1.2,1);g.restore()}
+GE.run({id:'puffrally',title:'PUFF RALLY',w:VW,h:VH,chars:CARS.map(c=>c.n),lives:3,
+ start(G,lv){lvl=lv;gen(lv);parts=[];tt=0;fuel=100;smokeCD=0;resetPos(G)},
+ step(G,dt,k,p){tt+=dt;smokeCD-=dt;
+   const ax=G.ax,ay=G.ay;if(Math.abs(ax)>.3||Math.abs(ay)>.3)pl.want=Math.abs(ax)>Math.abs(ay)?(ax<0?'L':'R'):(ay<0?'U':'D');
+   if(p.A||p.B)puff(G);
+   parts.forEach(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.95;q.vy*=.95;q.t-=dt});parts=parts.filter(q=>q.t>0);
+   smokes.forEach(s=>s.t-=dt);smokes=smokes.filter(s=>s.t>0);
+   const tx=pl.px*T+6-VW/2,ty=pl.py*T+6-PH/2;cam.x+=(tx-cam.x)*Math.min(1,dt*6);cam.y+=(ty-cam.y)*Math.min(1,dt*6);
+   if(startT>0){startT-=dt;return}
+   /* 可以直接回頭 */if(pl.mo&&pl.want===OPP[pl.dir]){pl.x+=DIRS[pl.dir][0];pl.y+=DIRS[pl.dir][1];pl.t=1-pl.t;pl.dir=pl.want;dist=bfs(pl.x,pl.y)}
+   stepMover(pl,4.6,dt,plChoose);let da=ANG[pl.dir]-pl.ang;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;pl.ang+=da*Math.min(1,dt*14);
+   fuel-=dt*100/Math.max(45,95-lvl*.5);
+   if(Math.random()<dt*3)parts.push({x:pl.px*T+6-DIRS[pl.dir][0]*6,y:pl.py*T+6-DIRS[pl.dir][1]*6,vx:0,vy:-3,t:.4,c:'#8a8f9a'});
+   for(const f of flags){if(!f.got&&Math.hypot(f.x-pl.px,f.y-pl.py)<.6){f.got=1;const left=flags.filter(q=>!q.got).length;G.add(f.lucky?500:100*(flags.length-left));fuel=Math.min(100,fuel+(f.lucky?30:12));G.sfx.coin();burst(f.x*T+6,f.y*T+4,18,'#ffe14d',30)}}
+   const fsp=4.6*Math.min(.96,.6+lvl*.012);
+   for(const f of foes){if(f.wait>0){f.wait-=dt;continue}
+     if(f.stun>0){f.stun-=dt;f.spin+=dt*12;continue}
+     stepMover(f,fsp,dt,foeChoose);let d2=ANG[f.dir]-f.ang;while(d2>Math.PI)d2-=Math.PI*2;while(d2<-Math.PI)d2+=Math.PI*2;f.ang+=d2*Math.min(1,dt*12);
+     for(const s of smokes)if(Math.hypot(s.x-f.px,s.y-f.py)<.85){f.stun=Math.max(1.8,3.4-lvl*.012);f.spin=0;G.add(200);G.beep(700,.12,'square',.05,300);burst(f.px*T+6,f.py*T+6,10,'#fff6a0',18);break}
+     if(f.stun<=0&&Math.hypot(f.px-pl.px,f.py-pl.py)<.72){crash(G);return}}
+   if(fuel<=0){crash(G,1);return}
+   if(flags.every(f=>f.got)){G.add(Math.floor(fuel)*10);G.win()}},
+ draw(G){const g=G.g;const bg=g.createLinearGradient(0,0,0,VH);bg.addColorStop(0,'#2f7a36');bg.addColorStop(1,'#1d5a28');g.fillStyle=bg;g.fillRect(0,0,VW,VH);
+   g.save();g.beginPath();g.rect(0,PY,VW,PH);g.clip();
+   const cx=Math.round(Math.max(-24,Math.min(MW*T-VW+24,cam.x))*4)/4,cy=Math.round(Math.max(-24,Math.min(MH*T-PH+24,cam.y))*4)/4;g.translate(-cx,PY-cy);
+   /* 路面 */const rd=g.createLinearGradient(0,0,MW*T,MH*T);rd.addColorStop(0,'#4a4f5c');rd.addColorStop(1,'#3a3e4a');g.fillStyle=rd;g.fillRect(0,0,MW*T,MH*T);
+   const x0=Math.max(0,Math.floor(cx/T)-1),x1=Math.min(MW-1,Math.ceil((cx+VW)/T)+1),y0=Math.max(0,Math.floor(cy/T)-1),y1=Math.min(MH-1,Math.ceil((cy+PH)/T)+1);
+   g.strokeStyle='rgba(255,240,180,.35)';g.lineWidth=.6;g.setLineDash([2,2]);g.beginPath();
+   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(!M[y][x]){if(open(x+1,y)){g.moveTo(x*T+6,y*T+6);g.lineTo(x*T+18,y*T+6)}if(open(x,y+1)){g.moveTo(x*T+6,y*T+6);g.lineTo(x*T+6,y*T+18)}}
+   g.stroke();g.setLineDash([]);
+   /* 草地街區＋樹 */for(const tr of trees){if(tr.x<x0||tr.x>x1||tr.y<y0||tr.y>y1)continue;const X=tr.x*T,Y=tr.y*T;const gr=g.createLinearGradient(X,Y,X,Y+T);gr.addColorStop(0,'#5cc25a');gr.addColorStop(1,'#2f8a3a');g.fillStyle=gr;g.fillRect(X-.2,Y-.2,T+.4,T+.4);
+     g.fillStyle='rgba(0,0,0,.18)';if(open(tr.x,tr.y+1))g.fillRect(X,Y+T-1.2,T,1.2);if(open(tr.x+1,tr.y))g.fillRect(X+T-1.2,Y,1.2,T);g.fillStyle='rgba(255,255,255,.18)';if(open(tr.x,tr.y-1))g.fillRect(X,Y,T,1);
+     if(tr.h===0){g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(X+7,Y+8,4,2,0,0,7);g.fill();const tg=g.createRadialGradient(X+5,Y+4,.5,X+6,Y+6,5);tg.addColorStop(0,'#b5f08a');tg.addColorStop(1,'#1f6a2a');g.fillStyle=tg;g.beginPath();g.arc(X+6,Y+6,4.2,0,7);g.fill()}
+     else if(tr.h===1){const hg=g.createLinearGradient(X,Y+2,X,Y+10);hg.addColorStop(0,'#ffd7a0');hg.addColorStop(1,'#c9875a');g.fillStyle=hg;g.fillRect(X+2.5,Y+4,7,6);g.fillStyle='#d6453f';g.beginPath();g.moveTo(X+1.5,Y+4.5);g.lineTo(X+6,Y+1.2);g.lineTo(X+10.5,Y+4.5);g.fill();g.fillStyle='#5a3a2a';g.fillRect(X+5.2,Y+7,1.6,3)}
+     else if(tr.h===2){g.fillStyle='#ffe066';g.beginPath();g.arc(X+4,Y+5,1,0,7);g.arc(X+8,Y+8,1,0,7);g.fill();g.fillStyle='#ff8fb0';g.beginPath();g.arc(X+8,Y+4,1,0,7);g.fill()}}
+   /* 屁雲 */for(const s of smokes){const a=Math.min(1,s.t/.8)*.85,X=s.x*T+6,Y=s.y*T+6,gr0=1+(3.2-s.t)*.12;for(let i=0;i<4;i++){const ox=Math.cos(s.r+i*1.7)*3*gr0,oy=Math.sin(s.r+i*1.7)*2.4*gr0,r=4.4*gr0;
+       const sg=g.createRadialGradient(X+ox-1,Y+oy-1,.5,X+ox,Y+oy,r);sg.addColorStop(0,'rgba(235,245,170,'+a+')');sg.addColorStop(1,'rgba(140,170,70,0)');g.fillStyle=sg;g.beginPath();g.arc(X+ox,Y+oy,r,0,7);g.fill()}}
+   /* 旗子 */for(const f of flags){if(f.got)continue;const X=f.x*T+4,Y=f.y*T+2,w=Math.sin(tt*6+f.x)*1.2;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(X+1,Y+9.5,3,1.1,0,0,7);g.fill();g.fillStyle='#eee';g.fillRect(X,Y,1,9.5);
+     const fg=g.createLinearGradient(X,Y,X+7,Y+4);fg.addColorStop(0,f.lucky?'#ff7ad1':'#ffe14d');fg.addColorStop(1,f.lucky?'#b02a86':'#f08a1d');g.fillStyle=fg;g.beginPath();g.moveTo(X+1,Y);g.quadraticCurveTo(X+4,Y+w,X+7.5,Y+1.5+w*.6);g.quadraticCurveTo(X+4,Y+3.5+w,X+1,Y+4.5);g.fill();
+     if(f.lucky){g.fillStyle='#fff';g.fillRect(X+3,Y+1.6,1,1)}}
+   for(const f of foes){const X=f.px*T+6,Y=f.py*T+6;drawCar(g,X,Y,f.ang+(f.stun>0?f.spin:0),'#ff8a7a','#c0141e',f.wait>0?.85:1);
+     if(f.stun>0){for(let i=0;i<3;i++){const a=tt*5+i*2.1;g.fillStyle='#fff27a';g.beginPath();g.arc(X+Math.cos(a)*5,Y-6+Math.sin(a)*1.6,.9,0,7);g.fill()}}}
+   const c=CARS[G.char];const blink=startT>0&&Math.floor(tt*8)%2;if(!blink)drawCar(g,pl.px*T+6,pl.py*T+6,pl.ang,c.a,c.b,1.05);
+   g.globalCompositeOperation='lighter';parts.forEach(q=>{g.globalAlpha=Math.min(1,q.t*2);g.fillStyle=q.c;g.beginPath();g.arc(q.x,q.y,.8,0,7);g.fill()});g.globalAlpha=1;g.globalCompositeOperation='source-over';
+   g.restore();
+   /* 下方儀表：油表、旗子、生命、雷達 */const hy=PY+PH;const hg=g.createLinearGradient(0,hy,0,VH);hg.addColorStop(0,'#1a1d33');hg.addColorStop(1,'#0b0c18');g.fillStyle=hg;g.fillRect(0,hy,VW,VH-hy);g.fillStyle='#3a4070';g.fillRect(0,hy,VW,1);
+   const low=fuel<25;G.text(g,'FUEL',6,hy+5,low&&Math.floor(tt*4)%2?'#ff6060':'#cfd6ff');g.fillStyle='#2a2e48';g.beginPath();g.roundRect(6,hy+12,84,7,3);g.fill();
+   const fw=Math.max(0,fuel)/100*82;const fg=g.createLinearGradient(7,0,89,0);fg.addColorStop(0,'#ff4a3d');fg.addColorStop(.35,'#ffd23f');fg.addColorStop(1,'#4fe36a');g.fillStyle=fg;g.beginPath();g.roundRect(7,hy+13,Math.max(1,fw),5,2.5);g.fill();
+   const left=flags.filter(f=>!f.got).length;G.text(g,'FLAG '+(flags.length-left)+'/'+flags.length,6,hy+24,'#ffe14d');
+   for(let i=0;i<G.lives;i++)drawCar(g,10+i*13,hy+36,-Math.PI/2,c.a,c.b,.8);
+   const rw=72,rh=40,rx=VW-rw-5,ry=hy+4,s=Math.min(rw/MW,rh/MH),ox=rx+(rw-MW*s)/2,oy=ry+(rh-MH*s)/2;g.fillStyle='#071a10';g.beginPath();g.roundRect(rx-1,ry-1,rw+2,rh+2,3);g.fill();
+   g.fillStyle='rgba(80,200,120,.22)';for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(!M[y][x])g.fillRect(ox+x*s,oy+y*s,s,s);
+   flags.forEach(f=>{if(!f.got){g.fillStyle=f.lucky?'#ff7ad1':'#ffe14d';g.fillRect(ox+f.x*s-.4,oy+f.y*s-.4,s+.8,s+.8)}});
+   foes.forEach(f=>{g.fillStyle=f.stun>0?'#ffaaaa':'#ff3030';g.fillRect(ox+f.px*s-.3,oy+f.py*s-.3,s+.6,s+.6)});if(Math.floor(tt*4)%2){g.fillStyle='#fff';g.fillRect(ox+pl.px*s-.6,oy+pl.py*s-.6,s+1.2,s+1.2)}
+   hint=low?'LOW FUEL! GRAB FLAGS':tt<8?'GET ALL FLAGS  TAP/A = SMOKE':'';if(hint){g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,PY+PH-11,VW,10);G.text(g,hint,VW/2,PY+PH-9,low?'#ffb36b':'#fff3c0',1,'c')}
+   if(startT>0)G.text(g,'READY!',VW/2,PY+PH/2-26,'#ffd23f',2,'c')},
+ titleArt(G,f){const g=G.g;g.fillStyle='#3a3e4a';g.fillRect(0,100,VW,40);g.strokeStyle='rgba(255,240,180,.5)';g.setLineDash([4,4]);g.beginPath();g.moveTo(0,120);g.lineTo(VW,120);g.stroke();g.setLineDash([]);
+   const x=((f*45)%260)-40,c=CARS[G.char];for(let i=0;i<4;i++){const a=.6-i*.13;if(a<=0)continue;const sg=g.createRadialGradient(x-14-i*9,120,1,x-14-i*9,120,6+i*2);sg.addColorStop(0,'rgba(235,245,170,'+a+')');sg.addColorStop(1,'rgba(140,170,70,0)');g.fillStyle=sg;g.beginPath();g.arc(x-14-i*9,120,6+i*2,0,7);g.fill()}
+   drawCar(g,x,120,0,c.a,c.b,2);drawCar(g,x-70,120,0,'#ff8a7a','#c0141e',2);g.save();g.translate(x-70,108);g.fillStyle='#fff27a';for(let i=0;i<3;i++){const a=f*5+i*2.1;g.beginPath();g.arc(Math.cos(a)*7,Math.sin(a)*2,1.3,0,7);g.fill()}g.restore();
+   const X=x+50,Y=104;g.fillStyle='#eee';g.fillRect(X,Y,1.5,16);g.fillStyle='#ffe14d';g.beginPath();g.moveTo(X+1.5,Y);g.lineTo(X+12,Y+3.5);g.lineTo(X+1.5,Y+7);g.fill()}
+});
+function crash(G,noFuel){G.lives--;G.sfx.boom();burst(pl.px*T+6,pl.py*T+6,30,noFuel?'#9aa':'#ffb347',40);if(G.lives<=0){G.lose();return}fuel=100;resetPos(G)}
+/* 給自動測試用：目前狀態（不影響遊戲） */
+window._puff=()=>({pl,foes,flags,fuel,M,MW,MH,startT,lvl});
+document.getElementById('cv').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&GE_API.mode==='play')puff(GE_API)});
+</script></body></html>
