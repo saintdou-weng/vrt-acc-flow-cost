@@ -1696,9 +1696,9 @@ window.AC_CATALOG.push(...[
     "category": "classics",
     "icon": "📜",
     "title": {"zh": "古書每日一課｜一句經典，用在今天（連載中）", "en": "Classics, One Line a Day", "km": "Classics, One Line a Day"},
-    "desc": {"zh": "古書與傳統文化 · 連載中，已上架 2 課 · 論語、道德經、孫子兵法、易經、三字經、菜根譚、史記故事 · 原文、白話、職場例子與小測驗。", "en": "古書與傳統文化", "km": "古書與傳統文化"},
+    "desc": {"zh": "古書與傳統文化 · 連載中，已上架 3 課 · 論語、道德經、孫子兵法、易經、三字經、菜根譚、史記故事 · 原文、白話、職場例子與小測驗。", "en": "古書與傳統文化", "km": "古書與傳統文化"},
     "links": [{"label": {"zh": "開課／續讀", "en": "Open / resume", "km": "Open / resume"}, "url": "apps/courses/series-classics-daily.html"}],
-    "search": "古書 每日一課 論語 學而 吾日三省吾身 曾子 道德經 孫子兵法 易經 三字經 大學 中庸 菜根譚 莊子 史記 經典"
+    "search": "古書 每日一課 論語 學而 吾日三省吾身 曾子 己所不欲 勿施於人 恕 子貢 道德經 孫子兵法 易經 三字經 大學 中庸 菜根譚 莊子 史記 經典"
   },
   {
     "id": "series-drinks-daily",
