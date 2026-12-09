@@ -1686,9 +1686,9 @@ window.AC_CATALOG.push(...[
     "category": "creative",
     "icon": "🤖",
     "title": {"zh": "AI 創作每日一課｜從提示詞到工作自動化（連載中）", "en": "AI Creation, One Lesson a Day", "km": "AI Creation, One Lesson a Day"},
-    "desc": {"zh": "AI 與創作 · 連載中，已上架 3 課 · 提示詞、AI 繪圖、影片、音樂、寫作、簡報、工作自動化 · 範例提示詞、練習與小測驗。", "en": "AI 與創作", "km": "AI 與創作"},
+    "desc": {"zh": "AI 與創作 · 連載中，已上架 4 課 · 提示詞、AI 繪圖、影片、音樂、寫作、簡報、工作自動化 · 範例提示詞、練習與小測驗。", "en": "AI 與創作", "km": "AI 與創作"},
     "links": [{"label": {"zh": "開課／續讀", "en": "Open / resume", "km": "Open / resume"}, "url": "apps/courses/series-ai-creative.html"}],
-    "search": "AI 創作 每日一課 提示詞 prompt 繪圖 影片 音樂 寫作 簡報 自動化"
+    "search": "AI 創作 每日一課 提示詞 prompt 繪圖 風格 構圖 光線 三分法 景深 影片 音樂 寫作 簡報 自動化"
   },
   {
     "id": "series-classics-daily",
@@ -1716,8 +1716,8 @@ window.AC_CATALOG.push(...[
     "category": "general",
     "icon": "📐",
     "title": {"zh": "基礎學科每週一科｜數理化生到會計（連載中）", "en": "Basics, One Subject a Week", "km": "Basics, One Subject a Week"},
-    "desc": {"zh": "基礎學科 · 連載中，已上架 1 科 · 數學代數、化學、物理、生物、地球科學、會計、邏輯 · 圖解、例題與小測驗。", "en": "基礎學科", "km": "基礎學科"},
+    "desc": {"zh": "基礎學科 · 連載中，已上架 2 科 · 數學代數、化學、物理、生物、地球科學、會計、邏輯 · 圖解、例題與小測驗。", "en": "基礎學科", "km": "基礎學科"},
     "links": [{"label": {"zh": "開課／續讀", "en": "Open / resume", "km": "Open / resume"}, "url": "apps/courses/series-basics-weekly.html"}],
-    "search": "基礎學科 數學 代數 方程式 一元一次 化學 物理 生物 地球科學 會計 邏輯 每週一科"
+    "search": "基礎學科 數學 代數 方程式 一元一次 化學 原子 化學式 化學反應 配平 酸鹼 pH 化學品安全 SDS 物理 生物 地球科學 會計 邏輯 每週一科"
   }
 ]);

@@ -4,7 +4,7 @@ window.AC_SERIES={
  icon:'🤖',
  title:'AI 創作每日一課｜從提示詞到工作自動化',
  intro:'一次一課、循序漸進：提示詞 → AI 繪圖 → AI 影片 → AI 音樂 → AI 寫作 → 簡報 → 工作自動化。每課有步驟、可直接複製的範例提示詞、練習和小測驗。',
- next:'第 4 課　AI 繪圖：風格、構圖、光線',
+ next:'第 5 課　AI 繪圖：修圖與一致性',
  lessons:[
  {no:1,date:'2026-11-30',title:'提示詞入門：把話說清楚的五個要素',
   goal:'學會用「角色、任務、背景、格式、限制」五個要素寫提示詞，讓 AI 第一次就給出能用的答案。',
@@ -229,6 +229,107 @@ window.AC_SERIES={
    ['產生的圖大致不錯，只是背景太暗，最好的做法是？',['整個提示詞重寫','只修改光線那一格，例如加上「明亮自然光」','換一個工具','把所有格子都改掉'],1,'一次只改一處，才知道哪個描述有效。'],
    ['海報上需要正確的活動日期和標題，比較穩當的做法是？',['叫 AI 把字畫在圖裡','請 AI 畫不含文字的底圖，文字自己用軟體加上去','不放日期','用很長的提示詞要求它一定要寫對'],1,'AI 繪圖常把文字畫錯，重要文字建議自己後製。'],
    ['下列哪一個要求「不適合」放進圖片提示詞？',['水彩手繪風格','畫出某個知名卡通角色','早晨自然光','俯視角度'],1,'不要模仿受保護的角色或商標，改用一般風格描述。']
+  ]},
+ {no:4,date:'2026-12-10',title:'AI 繪圖：風格、構圖、光線',
+  goal:'把六格公式裡最影響「質感」的三格學深：會挑適合用途的風格、用鏡頭距離與角度安排構圖、用光線決定氣氛，寫出一眼就有專業感的圖片提示詞。',
+  html:`
+<h3>1. 為什麼同一個主體，圖的質感差很多？</h3>
+<p>上一課學了六格公式。很多人寫完「主體、動作、場景」就停了，結果圖「有畫對，但很普通」。真正讓圖好看的，是後面三格：<b>風格</b>決定像什麼、<b>構圖</b>決定看哪裡、<b>光線</b>決定什麼感覺。這三格就像攝影師的三個決定：用什麼相機與底片、站在哪裡拍、什麼時間拍。</p>
+<div class="box tip">💡 本課的詞彙都附英文。很多繪圖工具中英文都看得懂；如果中文效果不穩，可以只把風格、構圖、光線這幾個詞換成英文。</div>
+
+<h3>2. 風格：先想「用在哪裡」，再選風格</h3>
+<p>風格不是越華麗越好，而是要配合用途和讀者。下面是工作上最常用的五大類：</p>
+<div class="tw"><table class="t">
+<tr><th>風格</th><th>英文</th><th>適合用在</th><th>給人的感覺</th></tr>
+<tr><td>寫實照片</td><td>photorealistic photo</td><td>簡報情境圖、內部說明</td><td>真實、可信</td></tr>
+<tr><td>扁平插畫</td><td>flat vector illustration</td><td>流程說明、公告、圖示</td><td>清楚、乾淨、現代</td></tr>
+<tr><td>水彩手繪</td><td>watercolor painting</td><td>節慶賀卡、員工活動</td><td>溫暖、柔和</td></tr>
+<tr><td>線稿／素描</td><td>line art / pencil sketch</td><td>教學步驟、操作示意</td><td>簡單、重點明確</td></tr>
+<tr><td>3D 黏土／等角圖</td><td>3D clay style / isometric</td><td>工廠配置示意、流程總覽</td><td>可愛、立體、一目了然</td></tr>
+</table></div>
+<p><b>讓風格更穩定的三個小詞：</b></p>
+<ul>
+<li><b>色系：</b>「只用藍色和白色」「柔和的大地色系」（limited palette, earth tones）——同一份簡報的圖用同一色系，看起來就像一套。</li>
+<li><b>線條與質感：</b>「粗黑描邊」「紙張紋理」「霧面」（bold outlines, paper texture, matte）。</li>
+<li><b>細節多寡：</b>「簡潔、少細節」（minimal, simple shapes）適合做圖示；「細節豐富」（highly detailed）適合當封面。</li>
+</ul>
+<div class="box warn">⚠️ 用一般風格詞就好，不要寫「某某漫畫家的畫風」「某品牌動畫的風格」。模仿特定作品或在世藝術家，有著作權與道德上的疑慮。</div>
+
+<h3>3. 構圖：鏡頭距離 × 角度 × 留白</h3>
+<p>構圖決定觀眾第一眼看哪裡。用三個問題來想：</p>
+<svg viewBox="0 0 360 150" role="img" aria-label="三分法構圖圖解：畫面被兩條直線和兩條橫線分成九格，主體放在交叉點上，另一側留白放標題" style="width:100%;max-width:440px;display:block;margin:8px auto">
+ <rect x="10" y="10" width="340" height="130" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+ <line x1="123" y1="10" x2="123" y2="140" stroke="currentColor" stroke-dasharray="4 4" opacity=".5"/>
+ <line x1="237" y1="10" x2="237" y2="140" stroke="currentColor" stroke-dasharray="4 4" opacity=".5"/>
+ <line x1="10" y1="53" x2="350" y2="53" stroke="currentColor" stroke-dasharray="4 4" opacity=".5"/>
+ <line x1="10" y1="97" x2="350" y2="97" stroke="currentColor" stroke-dasharray="4 4" opacity=".5"/>
+ <circle cx="237" cy="97" r="20" fill="#f2994a"/>
+ <text x="237" y="102" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">主體</text>
+ <rect x="24" y="22" width="86" height="22" rx="4" fill="#4f8df7"/>
+ <text x="67" y="37" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">標題留白</text>
+ <text x="180" y="132" text-anchor="middle" font-size="11" fill="currentColor">三分法：主體放在交叉點，不放正中間</text>
+</svg>
+<div class="tw"><table class="t">
+<tr><th>問題</th><th>選項（中／英）</th><th>效果</th></tr>
+<tr><td>多近？</td><td>特寫 close-up／中景 medium shot／遠景 wide shot</td><td>特寫看細節（例如縫線）；中景看人和動作；遠景看整個環境（整條產線）</td></tr>
+<tr><td>從哪看？</td><td>平視 eye level／俯視 top-down／仰視 low angle／等角 isometric</td><td>平視自然親切；俯視適合桌面、配置圖；仰視讓主體顯得有氣勢</td></tr>
+<tr><td>主體放哪？</td><td>三分法 rule of thirds／置中 centered／留白 negative space</td><td>三分法活潑自然；置中莊重、適合圖示；留白方便放標題文字</td></tr>
+</table></div>
+<p><b>兩個進階詞：</b></p>
+<ul>
+<li><b>景深：</b>「背景模糊、主體清楚」（shallow depth of field, blurred background）——讓視線集中在主體，像專業相機拍的人像。</li>
+<li><b>引導線：</b>「產線由近往遠延伸」（leading lines）——用走道、輸送帶、桌子的線條把視線帶向主體。</li>
+</ul>
+
+<h3>4. 光線：決定氣氛的開關</h3>
+<p>同一個場景，換一種光就是另一種心情。常用的光線描述：</p>
+<div class="tw"><table class="t">
+<tr><th>光線</th><th>英文</th><th>氣氛</th><th>適合</th></tr>
+<tr><td>明亮自然光</td><td>bright natural daylight</td><td>乾淨、健康、有活力</td><td>工廠介紹、徵才</td></tr>
+<tr><td>清晨／傍晚的暖光</td><td>golden hour, warm light</td><td>溫暖、感性</td><td>節慶、感謝、故事</td></tr>
+<tr><td>柔光（陰天、柔光箱）</td><td>soft diffused light</td><td>柔和、沒有強烈陰影</td><td>產品照、人像</td></tr>
+<tr><td>側光</td><td>side lighting</td><td>立體、有質感</td><td>布料紋理、機器細節</td></tr>
+<tr><td>逆光／輪廓光</td><td>backlight, rim light</td><td>有戲劇感、剪影</td><td>封面、標語海報</td></tr>
+<tr><td>冷色日光燈</td><td>cool fluorescent lighting</td><td>專業、理性（也可能顯得冷清）</td><td>品管、實驗室情境</td></tr>
+</table></div>
+<div class="box tip">💡 光線和氛圍要「說得通」：寫「溫暖熱鬧的尾牙」卻配「冷色日光燈」，AI 會很矛盾，圖就容易怪。</div>
+
+<h3>5. 同一個主體，三種組合</h3>
+<p>主體都是「一位作業員在檢查布料」，只換風格、構圖、光線，就能做出用途完全不同的圖：</p>
+<div class="prompt"><span class="lbl">組合 A｜徵才簡報（真實、有活力）</span><button class="copy" type="button">複製</button><span class="txt">一位穿淺藍工作服的作業員在驗布台前檢查布料，
+明亮整齊的紡織廠，
+寫實照片風格，明亮自然光，
+中景、平視，主體放在畫面右側三分之一，左側留白，
+背景略微模糊，橫式 16:9，畫面中不要有文字。</span></div>
+<div class="prompt"><span class="lbl">組合 B｜品管教學圖（清楚、重點明確）</span><button class="copy" type="button">複製</button><span class="txt">雙手拿著一塊布料，正在檢查一個小破洞，
+特寫，由上往下俯視，
+扁平插畫風格，粗黑描邊，只用藍、白、橘三種顏色，
+白色背景，簡潔少細節，方形 1:1，不要文字。</span></div>
+<div class="prompt"><span class="lbl">組合 C｜年終海報底圖（溫暖、感性）</span><button class="copy" type="button">複製</button><span class="txt">一位作業員捧著一疊摺好的布料，帶著微笑，
+傍晚溫暖的光從窗戶斜照進來，輪廓光，
+水彩手繪風格，柔和的暖色系，
+仰視角度，主體在下方，上方三分之一留白放標題，
+直式 9:16，不要文字、不要商標。</span></div>
+
+<h3>6. 檢查清單：送出前看一眼</h3>
+<ol class="steps">
+<li><b>風格對用途嗎？</b>教學用清楚、宣傳用有感、正式文件用寫實。</li>
+<li><b>知道觀眾先看哪裡嗎？</b>寫了鏡頭距離、角度、主體位置。</li>
+<li><b>要放字的地方留白了嗎？</b>寫明「上方／左側留白」。</li>
+<li><b>光線和氛圍一致嗎？</b>暖光配溫馨、明亮配活力。</li>
+<li><b>同一套圖用同一組詞嗎？</b>把風格＋色系＋光線那幾句存成「公司圖庫範本」，每次只換主體。</li>
+</ol>
+
+<div class="practice"><h4>✍️ 練習</h4>
+<p><b>練習 1：</b>選一個你工作中的主體（例如倉庫、會議室、一台機器），用本課的表格各挑一個風格、構圖、光線，寫出兩個用途不同的提示詞（一個教學用、一個宣傳用），比較產生的圖。</p>
+<p><b>練習 2：</b>做一組「公司圖庫範本」：固定一句風格＋色系＋光線，例如「扁平插畫、藍白橘三色、明亮光線、白色背景」，再換三個不同主體各產生一張，看看三張圖放在一起是不是像同一套。</p></div>
+`,
+  quiz:[
+   ['要做「正確使用剪刀」的教學示意圖，下列哪種風格最合適？',['逆光剪影的戲劇風','線稿或扁平插畫、簡潔少細節','細節豐富的油畫','夜晚霓虹燈風格'],1,'教學圖重點是清楚，線稿、扁平插畫最容易看懂。'],
+   ['海報上方要放標題，提示詞裡最該加哪一句？',['背景模糊','上方三分之一留白','細節豐富','俯視角度'],1,'寫明留白位置，AI 才不會把主體畫滿整個畫面。'],
+   ['想讓布料的紋理看起來立體、有質感，光線可以選？',['側光','完全不寫光線','正面強烈閃光','純黑背景無光'],0,'側光會在紋理上留下細小陰影，讓質感更明顯。'],
+   ['「背景模糊、主體清楚」在攝影上叫做？',['三分法','引導線','淺景深','等角圖'],2,'淺景深（shallow depth of field）讓視線集中在主體。'],
+   ['希望一整份簡報的插圖看起來像同一套，最有效的做法是？',['每張都換不同風格','固定同一組風格、色系、光線的描述，只換主體','都寫「漂亮一點」','寫某位知名畫家的名字'],1,'固定的風格範本能讓多張圖保持一致。']
   ]}
  ]
 };
