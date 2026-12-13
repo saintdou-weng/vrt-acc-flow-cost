@@ -222,7 +222,22 @@ async function start(){
     if(!j.ok){if(j.error==='PASS'){store('acc_lib_k','');return gate('密碼不對')}throw j.error}
     store('acc_lib_k',K);
     if(!j.catalog){$('app').innerHTML='<div class="empty">書庫目錄還在整理中，完成後就會出現。</div>';return}
-    CAT=j.catalog;CAT.books=CAT.books.filter(viewable);CAT.books.forEach(b=>{b.raw=b.title;b.title=tidy(TFIX[b.id]||toTrad(b.title));if(b.sr)b.sr=toTrad(b.sr);if(b.type==='img'&&b.sr&&b.sr!=='新增資料夾'&&/^第?\s*[0-9０-９一二三四五六七八九十百]+\s*[卷集話话冊册回]?$/.test(b.title))b.title=b.sr+' '+b.title});CAT.all=CAT.books;CAT.books=CAT.all.filter(b=>!HIDDEN.has(b.id));SERIES=null;render();
+    CAT=j.catalog;
+    /* 2026-12-13 Paul：Tin Tin 六冊直接加入真正的「書庫 → 漫畫」。
+       原檔在 Google Drive /comic/Tin Tin；catalog 後端尚未重掃，所以前端先補入，避免搜尋不到。 */
+    const cg=CAT.groups.find(g=>g.id==='comic');
+    if(cg&&!cg.cats.some(c=>c.id==='comic-tintin'))cg.cats.push({id:'comic-tintin',name:'Tin Tin／丁丁歷險記'});
+    const tintin=[
+      {id:'1AQkDK0QA1S4hi8YcpdZcEiHZITxSxYN2',title:'Tin Tin 01｜黑島｜The Black Island',cat:'comic-tintin',type:'pdf',size:48863642,q:'?',sr:'Tin Tin／丁丁歷險記'},
+      {id:'1o1gMog1XwFjT0-6FM1DYer2BYu5-y-n-',title:'Tin Tin 02｜神秘的流星｜The Shooting Star',cat:'comic-tintin',type:'pdf',size:15057345,q:'?',sr:'Tin Tin／丁丁歷險記'},
+      {id:'1HKEhZcMWm6NvmbrKQsgVcxGip0QxD-ev',title:'Tin Tin 03｜破耳朵｜The Broken Ear',cat:'comic-tintin',type:'pdf',size:52491468,q:'?',sr:'Tin Tin／丁丁歷險記'},
+      {id:'1dv2vwWjHtO895wg9R075J7bNnFGdDd0J',title:'Tin Tin 04｜丁丁在剛果｜Tintin in the Congo',cat:'comic-tintin',type:'pdf',size:38356935,q:'?',sr:'Tin Tin／丁丁歷險記'},
+      {id:'1Brs4iuzf7V2LAPAmKDRRppQ1VaRVfm-3',title:'Tin Tin 05｜奧托卡王的權杖｜King Ottokar’s Sceptre',cat:'comic-tintin',type:'pdf',size:62953648,q:'?',sr:'Tin Tin／丁丁歷險記'},
+      {id:'1AHSgaM-RgL4e14GBN1ffi_XxMY0NoiLl',title:'Tin Tin 06｜太陽神的囚徒｜Prisoners of the Sun',cat:'comic-tintin',type:'pdf',size:19195662,q:'?',sr:'Tin Tin／丁丁歷險記'}
+    ];
+    const known=new Set(CAT.books.map(b=>b.id));tintin.forEach(b=>{if(!known.has(b.id))CAT.books.push(b)});
+    CAT.updated='2026-12-13 16:54';
+    CAT.books=CAT.books.filter(viewable);CAT.books.forEach(b=>{b.raw=b.title;b.title=tidy(TFIX[b.id]||toTrad(b.title));if(b.sr)b.sr=toTrad(b.sr);if(b.type==='img'&&b.sr&&b.sr!=='新增資料夾'&&/^第?\s*[0-9０-９一二三四五六七八九十百]+\s*[卷集話话冊册回]?$/.test(b.title))b.title=b.sr+' '+b.title});CAT.all=CAT.books;CAT.books=CAT.all.filter(b=>!HIDDEN.has(b.id));SERIES=null;render();
     api('lib=prog').then(p=>{if(p.ok){for(const id in p.prog){const a=PROG[id],b=p.prog[id];if(!a||b.ts>a.ts)PROG[id]=b}store('acc_lib_prog',PROG);let ch=false;for(const id in PROG){const h=+PROG[id].n===-1;if(h&&!HIDDEN.has(id)){HIDDEN.add(id);ch=true}else if(!h&&HIDDEN.has(id)&&PROG[id].ts>(HID_TS[id]||'')){HIDDEN.delete(id);ch=true}}if(ch){store('acc_lib_hidden',[...HIDDEN]);CAT.books=CAT.all.filter(b=>!HIDDEN.has(b.id));BYreset();SERIES=null}if(!$('reader').classList.contains('on'))render()}}).catch(()=>{});
   }catch(e){$('app').innerHTML='<div class="empty">讀取失敗：'+esc(e)+'</div>'}}
 /* ===== 2026-11-27 Paul：書庫加「📷 照片」分頁放個人照片 =====
