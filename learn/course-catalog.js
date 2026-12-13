@@ -1,5 +1,29 @@
-window.AC_LEARNING_CATEGORIES={"garment": "成衣專業", "business": "經營管理", "science": "科技工程", "creative": "AI 與創作", "personal": "個人喜好", "classics": "古書與傳統文化", "general": "基礎學科", "drinks": "茶・咖啡・酒"};
+window.AC_LEARNING_CATEGORIES={"garment": "成衣專業", "business": "經營管理", "science": "科技工程", "creative": "AI 與創作", "manga": "漫畫", "personal": "個人喜好", "classics": "古書與傳統文化", "general": "基礎學科", "drinks": "茶・咖啡・酒"};
 window.AC_CATALOG.push(...[
+  {
+    "id": "tintin-comic-library",
+    "group": "learning",
+    "category": "manga",
+    "icon": "📚",
+    "title": {
+      "zh": "Tin Tin／丁丁歷險記",
+      "en": "Tin Tin / The Adventures of Tintin",
+      "km": "Tin Tin / The Adventures of Tintin"
+    },
+    "desc": {
+      "zh": "漫畫 · Tin Tin 系列私人書架；目前收錄 6 本，原檔保存在 Google Drive。",
+      "en": "Comics · Private Tin Tin shelf with 6 volumes stored in Google Drive.",
+      "km": "Comics · Private Tin Tin shelf with 6 volumes stored in Google Drive."
+    },
+    "links": [
+      {
+        "label": {"zh": "開啟書架", "en": "Open shelf", "km": "Open shelf"},
+        "url": "apps/learning/tintin-library.html"
+      }
+    ],
+    "search": "Tin Tin Tintin 丁丁歷險記 漫畫 黑島 流星 破耳朵 剛果 奧托卡 太陽神囚徒"
+  },
+
   {
     "id": "course-a8f22ec277",
     "group": "learning",
