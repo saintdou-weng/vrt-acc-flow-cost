@@ -67,6 +67,7 @@ main{max-width:1100px;margin:auto;padding:10px 12px 70px}
 #reader.fitpage #page>img,#reader.fitpage #page>canvas{margin:auto}
 #page{transform-origin:left center;max-width:100%;padding:8px 0}
 #page canvas,#page img{display:block;max-width:100%;margin:auto;box-shadow:0 2px 14px rgba(0,0,0,.25)}
+#page .halfCrop{box-shadow:0 2px 14px rgba(0,0,0,.25)}#page .halfCrop img{max-width:none!important;margin:0!important;box-shadow:none!important}
 #page.txt{max-width:720px;padding:22px 22px 80px;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;text-align:justify;white-space:pre-wrap;word-break:break-word;-webkit-font-smoothing:antialiased}
 /* 翻書：舊頁像紙一樣從一邊掀起、緩緩翻到另一邊 */
 .leaf{position:absolute;z-index:2;transform-style:preserve-3d;pointer-events:none;transition:transform .8s cubic-bezier(.45,.05,.25,1)}
@@ -472,16 +473,25 @@ async function renderOne(el,n,W,H){                                 // 在 W×H 
   const sideIndex=SET.flip==='l2r'?(HALF===0?1:0):(HALF===0?0:1); // 左翻先左半；右翻（日漫）先右半
   if(IMGS){
     const src=await imgSrc(n-1),im=new Image();
-    await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=src});
+    im.decoding='async';
+    await new Promise((ok,no)=>{
+      const done=()=>ok(),bad=()=>no(new Error('image decode failed'));
+      im.onload=done;im.onerror=bad;im.src=src;
+      if(im.complete&&im.naturalWidth)done();
+    });
     const split=wantSplit&&im.naturalWidth>im.naturalHeight*1.18;
     SPLITMAP[n]=split;
     if(split){
-      const sw=im.naturalWidth/2,sh=im.naturalHeight,sc=Math.min(W/sw,H/sh),q=Math.min(3,window.devicePixelRatio||1.5);
-      const c=document.createElement('canvas');c.width=Math.max(1,Math.round(sw*sc*q));c.height=Math.max(1,Math.round(sh*sc*q));
-      c.style.width=Math.round(sw*sc)+'px';c.style.height=Math.round(sh*sc)+'px';
-      const cx=c.getContext('2d',{alpha:false});cx.fillStyle='#fff';cx.fillRect(0,0,c.width,c.height);
-      cx.drawImage(im,sideIndex*sw,0,sw,sh,0,0,c.width,c.height);
-      el.innerHTML='';el.appendChild(c);return
+      /* 圖片型漫畫不用 canvas 重畫。高 DPR 手機一張切半 canvas 可超過 20–30MB，
+         連翻幾頁容易被瀏覽器回收成白頁；改為原圖 CSS 裁切，零額外大畫布。 */
+      const sw=im.naturalWidth/2,sh=im.naturalHeight,sc=Math.min(W/sw,H/sh),
+        halfW=Math.max(1,Math.floor(sw*sc)),dispH=Math.max(1,Math.floor(sh*sc)),
+        fullW=Math.max(2,Math.floor(im.naturalWidth*sc)),
+        crop=document.createElement('div');
+      crop.className='halfCrop';
+      crop.style.cssText='position:relative;overflow:hidden;width:'+halfW+'px;height:'+dispH+'px;margin:auto;background:#fff';
+      im.style.cssText='position:absolute;left:'+(sideIndex===0?'0':(-halfW)+'px')+';top:0;width:'+fullW+'px;height:'+dispH+'px;max-width:none;max-height:none;margin:0;box-shadow:none';
+      crop.appendChild(im);el.innerHTML='';el.appendChild(crop);return
     }
     const z=SET.fs/20,st=SET.ly==='w'&&!H?'width:'+Math.round(z*100)+'%':(z>1?'width:'+Math.round(W*z)+'px;height:auto':'max-width:'+W+'px;max-height:'+H+'px;width:auto;height:auto');
     el.innerHTML='<img src="'+src+'" style="'+st+'">';return
@@ -549,7 +559,13 @@ async function draw(dir){
     const anim=dir&&pg.firstChild&&!pg.classList.contains('vs');
     const old=anim?snap(pg):null,st=$('stage'),r=anim?{l:pg.offsetLeft,t:pg.offsetTop-st.scrollTop,w:pg.offsetWidth,h:Math.min(pg.offsetHeight,st.clientHeight+40)}:null;
     if(old){old.style.height=r.h+'px';old.style.overflow='hidden';old.scrollTop=st.scrollTop}
-    const tmp=document.createElement('div');await renderInto(tmp,PG);CURRENT_SPLIT=!!SPLITMAP[PG];if(!CURRENT_SPLIT)HALF=0;$('rPage').textContent=pageLabel();
+    const tmp=document.createElement('div');
+    try{await renderInto(tmp,PG)}
+    catch(err){
+      tmp.innerHTML='<div class="msg">這一頁載入失敗，請重試或改用「依寬度」。<br><small>'+esc(err&&err.message||err)+'</small></div>';
+      SPLITMAP[PG]=false;
+    }
+    CURRENT_SPLIT=!!SPLITMAP[PG];if(!CURRENT_SPLIT)HALF=0;$('rPage').textContent=pageLabel();
     pg.className=tmp.className;pg.removeAttribute('style');if(tmp.classList.contains('txt')){pg.style.fontSize=SET.fs+'px';pg.style.lineHeight='1.9'}
     pg.innerHTML='';while(tmp.firstChild)pg.appendChild(tmp.firstChild);
     /* 若特殊 PDF 裁半仍未產生可見內容，立即退回整頁，避免白畫面卡住 */
