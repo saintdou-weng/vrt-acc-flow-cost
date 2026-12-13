@@ -63,6 +63,8 @@ main{max-width:1100px;margin:auto;padding:10px 12px 70px}
 #stage{position:absolute;inset:0;overflow:auto;perspective:1800px;display:flex;justify-content:center;align-items:flex-start;padding:48px 0 64px}
 #reader.hide #stage{padding:0}
 #stage.fitv{align-items:center}
+#reader.fitpage #page{padding:0;display:flex;align-items:center;justify-content:center;min-width:0}
+#reader.fitpage #page>img,#reader.fitpage #page>canvas{margin:auto}
 #page{transform-origin:left center;max-width:100%;padding:8px 0}
 #page canvas,#page img{display:block;max-width:100%;margin:auto;box-shadow:0 2px 14px rgba(0,0,0,.25)}
 #page.txt{max-width:720px;padding:22px 22px 80px;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;text-align:justify;white-space:pre-wrap;word-break:break-word;-webkit-font-smoothing:antialiased}
@@ -160,7 +162,7 @@ main{max-width:1100px;margin:auto;padding:10px 12px 70px}
     <button id="rOptBtn">⚙️ 設定</button><button id="rSum">📝 精華</button>
     <div id="rOpts">
       <div class="optrow"><span>翻頁</span><button data-fl="r2l">⬅️ 左翻</button><button data-fl="l2r">➡️ 右翻（日漫）</button><button data-fl="v">⬇️ 上下捲</button></div>
-      <div class="optrow"><span>版面</span><button data-ly="w">單頁</button><button data-ly="fit">整頁</button><button data-ly="dual">雙頁</button></div>
+      <div class="optrow"><span>版面</span><button data-ly="fit">單頁滿屏</button><button data-ly="w">依寬度</button><button data-ly="dual">雙頁</button></div>
       <div class="optrow"><span>底色</span><button data-th="day">☀️ 白</button><button data-th="paper">📜 護眼</button><button data-th="eink">📖 電子紙</button><button data-th="night">🌙 夜間</button></div>
       <div class="optrow"><button id="rMode">文字模式</button><button id="rSharp">✨ 清晰</button><button id="rMinus">A−</button><button id="rPlus">A＋</button><button id="rDark">🖋 加深</button></div>
     </div>
@@ -180,7 +182,12 @@ function load(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 let K=load('acc_lib_k',''),CAT=null,TAB='shelf',G='all',C='',Q='';
 let PROG=load('acc_lib_prog',{});            // 每本的進度 {id:{p,n,ts,done}}，同步到雲端（手機、電腦共用）
-let SET=Object.assign({th:'paper',sharp:true,fs:20,mode:'page',flip:'r2l',ly:'w',dark:0},load('acc_lib_set',{}));
+let SET=Object.assign({th:'paper',sharp:true,fs:20,mode:'page',flip:'r2l',ly:'fit',dark:0},load('acc_lib_set',{}));
+/* 2026-12-13 手機閱讀修正：第一次套用新版時，預設改為「單頁滿屏」。
+   舊版「單頁」其實是依寬度放大，手機會看不完整。 */
+if(innerWidth<=720&&!load('acc_lib_mobile_fit_v2',false)){
+  SET.ly='fit';SET.flip='r2l';SET.fs=20;store('acc_lib_set',SET);store('acc_lib_mobile_fit_v2',true);
+}
 let HIDDEN=new Set(load('acc_lib_hidden',[])),FAIL=new Set(load('acc_lib_fail',[]));
 let SER='';                                  // 正在看的系列
 /* ===== 本機快取（看過的書不重複下載）：上限 600MB，滿了先清最久沒讀的 ===== */
@@ -369,7 +376,7 @@ $('q').oninput=e=>{Q=e.target.value.trim();if(Q&&TAB!=='lib'&&TAB!=='photo'&&TAB
 let B=null,PDF=null,IMGS=null,CACHE={},PG=1,N=1,TXT={},busy=false;
 function applySet(){const r=$('reader');r.dataset.th=SET.th;r.classList.toggle('sharp',SET.sharp);
   document.querySelectorAll('#reader button[data-th]').forEach(b=>b.classList.toggle('on',b.dataset.th===SET.th));
-  $('rSharp').classList.toggle('on',SET.sharp);r.classList.toggle('dk1',SET.dark===1);r.classList.toggle('dk2',SET.dark===2);r.classList.toggle('zoom',SET.fs>20&&SET.mode!=='text');$('rDark').classList.toggle('on',!!SET.dark);$('rDark').textContent=['🖋 加深','🖋 加深 1','🖋 加深 2'][SET.dark||0];document.querySelectorAll('[data-fl]').forEach(b=>b.classList.toggle('on',b.dataset.fl===SET.flip));document.querySelectorAll('[data-ly]').forEach(b=>b.classList.toggle('on',b.dataset.ly===SET.ly));r.classList.toggle('vmode',SET.flip==='v');$('rMode').classList.toggle('on',SET.mode==='text');store('acc_lib_set',SET)}
+  $('rSharp').classList.toggle('on',SET.sharp);r.classList.toggle('dk1',SET.dark===1);r.classList.toggle('dk2',SET.dark===2);r.classList.toggle('zoom',SET.fs>20&&SET.mode!=='text');$('rDark').classList.toggle('on',!!SET.dark);$('rDark').textContent=['🖋 加深','🖋 加深 1','🖋 加深 2'][SET.dark||0];document.querySelectorAll('[data-fl]').forEach(b=>b.classList.toggle('on',b.dataset.fl===SET.flip));document.querySelectorAll('[data-ly]').forEach(b=>b.classList.toggle('on',b.dataset.ly===SET.ly));r.classList.toggle('vmode',SET.flip==='v');r.classList.toggle('fitpage',SET.ly==='fit'&&SET.flip!=='v');$('stage').classList.toggle('fitv',SET.ly==='fit'&&SET.flip!=='v');$('rMode').classList.toggle('on',SET.mode==='text');store('acc_lib_set',SET)}
 /* ===== 照片相簿（像手機相簿）=====
    點相簿 → 縮圖牆（上下滑、捲到才載入、存本機下次秒開）；點照片 → 放大，左右滑換張、往下滑關閉、點兩下放大。
    「性質」自動分（看檔名）：相機照片／截圖／WhatsApp／其他圖片。「分類」是你自己貼的標籤（家庭、工廠、旅遊…可自己加），
@@ -469,7 +476,11 @@ async function renderOne(el,n,W,H){                                 // 在 W×H 
   await page.render({canvasContext:c.getContext('2d',{alpha:false}),viewport:vp}).promise;el.innerHTML='';el.appendChild(c)}
 async function renderInto(el,n,scroll){                            // 把第 n 頁（雙頁時 n、n+1）畫進 el
   if(SET.mode==='text'&&PDF){const t=await pageText(n);el.classList.add('txt');el.style.fontSize=SET.fs+'px';el.textContent=t||'（這一頁沒有可抽出的文字，請切回「頁面模式」）';return}
-  const st=$('stage'),hid=$('reader').classList.contains('hide'),W=Math.min(st.clientWidth,1400)-8,H=window.innerHeight-(hid?20:124);
+  const st=$('stage'),cs=getComputedStyle(st),
+    px=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0),
+    py=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0),
+    W=Math.max(120,Math.min(st.clientWidth-px,1400)-8),
+    H=Math.max(120,st.clientHeight-py-8);
   if(scroll||SET.ly==='w')return renderOne(el,n,Math.min(W,1000),0);
   if(SET.ly==='fit')return renderOne(el,n,W,H);
   const a=document.createElement('div'),b=document.createElement('div'),box=document.createElement('div');box.className='dual';
@@ -583,7 +594,12 @@ document.addEventListener('keydown',e=>{if(!$('reader').classList.contains('on')
 let tx=0,ty=0;
 [$('stage')].forEach(el=>{
   el.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
-  el.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(SET.flip!=='v'&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){lastSwipe=Date.now();go(side(dx<0?1:-1))}})});
+  el.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+    if(SET.flip==='v')return;
+    if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.25){lastSwipe=Date.now();go(side(dx<0?1:-1));return}
+    /* 單頁滿屏也支援上下手勢：手指向上滑＝下一頁，向下滑＝上一頁 */
+    if(SET.ly==='fit'&&Math.abs(dy)>65&&Math.abs(dy)>Math.abs(dx)*1.15){lastSwipe=Date.now();go(dy<0?1:-1)}
+  }})});
 let rzT=null;window.addEventListener('resize',()=>{if(!$('reader').classList.contains('on')||SET.flip==='v')return;clearTimeout(rzT);rzT=setTimeout(()=>draw(0),300)});
 start();
 </script>
