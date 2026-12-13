@@ -1721,3 +1721,32 @@ window.AC_CATALOG.push(...[
     "search": "基礎學科 數學 代數 方程式 一元一次 化學 原子 化學式 化學反應 配平 酸鹼 pH 化學品安全 SDS 物理 生物 地球科學 會計 邏輯 每週一科"
   }
 ]);
+
+// Bilingual garment quality training, 2026-12-13
+window.AC_CATALOG.unshift({
+  "id": "garment-qc-academy",
+  "group": "learning",
+  "category": "garment",
+  "icon": "🔎",
+  "title": {
+    "zh": "成衣品管入門與實務｜中英文",
+    "en": "Garment QA/QC Academy | Chinese & English",
+    "km": "Garment QA/QC Academy | Chinese & English"
+  },
+  "desc": {
+    "zh": "24章：七大手法、尺寸圖解、各站檢查、AQL秒懂、異常改善、互動計算、報表與測驗。",
+    "en": "24 lessons: seven QC tools, measurements, inspection stages, AQL, corrective action, calculators, reports and quizzes.",
+    "km": "Chinese / English · Garment quality training"
+  },
+  "links": [
+    {
+      "label": {
+        "zh": "開課／續讀",
+        "en": "Open / resume",
+        "km": "Open / resume"
+      },
+      "url": "apps/courses/garment-qc-academy.html"
+    }
+  ],
+  "search": "成衣 品管 品質 QC QA AQL DHU FPY 七大手法 尺寸 公差 驗布 裁剪 巡檢 尾查 final inspection quality"
+});
