@@ -599,7 +599,8 @@ let tx=0,ty=0;
     if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.25){lastSwipe=Date.now();go(side(dx<0?1:-1));return}
     /* 單頁滿屏也支援上下手勢：手指向上滑＝下一頁，向下滑＝上一頁 */
     if(SET.ly==='fit'&&Math.abs(dy)>65&&Math.abs(dy)>Math.abs(dx)*1.15){lastSwipe=Date.now();go(dy<0?1:-1)}
-  }})});
+  });
+});
 let rzT=null;window.addEventListener('resize',()=>{if(!$('reader').classList.contains('on')||SET.flip==='v')return;clearTimeout(rzT);rzT=setTimeout(()=>draw(0),300)});
 start();
 </script>
