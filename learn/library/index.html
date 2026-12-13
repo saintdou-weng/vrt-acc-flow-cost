@@ -162,7 +162,7 @@ main{max-width:1100px;margin:auto;padding:10px 12px 70px}
     <input type="range" id="rSlider" min="1" max="1" value="1" style="flex:1 1 auto">
     <button id="rOptBtn">⚙️ 設定</button><button id="rSum">📝 精華</button>
     <div id="rOpts">
-      <div class="optrow"><span>翻頁</span><button data-fl="r2l">⬅️ 左翻</button><button data-fl="l2r">➡️ 右翻（日漫）</button><button data-fl="v">⬇️ 上下捲</button></div>
+      <div class="optrow"><span>翻頁</span><button data-fl="r2l">⬅️ 左翻</button><button data-fl="l2r">➡️ 右翻（日漫）</button><button data-fl="v">⬇️ 上下滑</button></div>
       <div class="optrow"><span>版面</span><button data-ly="fit">單頁滿屏（雙頁自動切半）</button><button data-ly="w">依寬度</button><button data-ly="dual">雙頁</button></div>
       <div class="optrow"><span>底色</span><button data-th="day">☀️ 白</button><button data-th="paper">📜 護眼</button><button data-th="eink">📖 電子紙</button><button data-th="night">🌙 夜間</button></div>
       <div class="optrow"><button id="rMode">文字模式</button><button id="rSharp">✨ 清晰</button><button id="rMinus">A−</button><button id="rPlus">A＋</button><button id="rDark">🖋 加深</button></div>
@@ -200,6 +200,20 @@ async function cput(k,v,size){const m=load('acc_lib_cm',{});m[k]={s:size,ts:Date
   let tot=Object.values(m).reduce((a,x)=>a+x.s,0);const old=Object.keys(m).sort((a,b)=>m[a].ts-m[b].ts);
   while(tot>CACHE_MAX&&old.length){const o=old.shift();if(o===k)continue;tot-=m[o].s;delete m[o];await idb('readwrite',st=>st.delete(o))}
   store('acc_lib_cm',m);await idb('readwrite',st=>st.put(v,k))}
+/* 圖片漫畫的「頁面清單」很小，獨立留在 localStorage，不跟 600MB 圖片快取一起被淘汰。
+   最多保留最近 30 卷；再次開書不用重新掃整個 Drive 資料夾。 */
+const IMG_META_KEY='acc_lib_imgmeta_v2';
+function imgMetaGet(id){
+  const m=load(IMG_META_KEY,{}),x=m[id];
+  if(!x||!Array.isArray(x.list)||!x.list.length)return null;
+  x.ts=Date.now();store(IMG_META_KEY,m);return x.list
+}
+function imgMetaPut(id,L){
+  if(!Array.isArray(L)||!L.length)return;
+  const m=load(IMG_META_KEY,{});m[id]={ts:Date.now(),list:L};
+  const ids=Object.keys(m).sort((a,b)=>m[b].ts-m[a].ts);
+  ids.slice(30).forEach(k=>delete m[k]);store(IMG_META_KEY,m)
+}
 const api=qs=>fetch(GAS+'?k='+encodeURIComponent(K)+'&'+qs).then(r=>r.json());
 
 /* ===== 2026-11-27 書名整理＋只上架完整可看的 =====
@@ -375,10 +389,10 @@ $('q').oninput=e=>{Q=e.target.value.trim();if(Q&&TAB!=='lib'&&TAB!=='photo'&&TAB
 
 /* ===== 閱讀器 ===== */
 let B=null,PDF=null,IMGS=null,CACHE={},PG=1,N=1,TXT={},busy=false;
-let HALF=0,CURRENT_SPLIT=false,SPLITMAP={}; // 單頁滿屏：橫向雙頁掃描自動切左右半頁
+let HALF=0,CURRENT_SPLIT=false,SPLITMAP={},LAST_HFLIP=load('acc_lib_hflip','r2l'); // 單頁滿屏：橫向雙頁掃描自動切左右半頁
 function applySet(){const r=$('reader');r.dataset.th=SET.th;r.classList.toggle('sharp',SET.sharp);
   document.querySelectorAll('#reader button[data-th]').forEach(b=>b.classList.toggle('on',b.dataset.th===SET.th));
-  $('rSharp').classList.toggle('on',SET.sharp);r.classList.toggle('dk1',SET.dark===1);r.classList.toggle('dk2',SET.dark===2);r.classList.toggle('zoom',SET.fs>20&&SET.mode!=='text');$('rDark').classList.toggle('on',!!SET.dark);$('rDark').textContent=['🖋 加深','🖋 加深 1','🖋 加深 2'][SET.dark||0];document.querySelectorAll('[data-fl]').forEach(b=>b.classList.toggle('on',b.dataset.fl===SET.flip));document.querySelectorAll('[data-ly]').forEach(b=>b.classList.toggle('on',b.dataset.ly===SET.ly));r.classList.toggle('vmode',SET.flip==='v');r.classList.toggle('fitpage',SET.ly==='fit'&&SET.flip!=='v');$('stage').classList.toggle('fitv',SET.ly==='fit'&&SET.flip!=='v');$('rMode').classList.toggle('on',SET.mode==='text');store('acc_lib_set',SET)}
+  $('rSharp').classList.toggle('on',SET.sharp);r.classList.toggle('dk1',SET.dark===1);r.classList.toggle('dk2',SET.dark===2);r.classList.toggle('zoom',SET.fs>20&&SET.mode!=='text');$('rDark').classList.toggle('on',!!SET.dark);$('rDark').textContent=['🖋 加深','🖋 加深 1','🖋 加深 2'][SET.dark||0];document.querySelectorAll('[data-fl]').forEach(b=>b.classList.toggle('on',b.dataset.fl===SET.flip));document.querySelectorAll('[data-ly]').forEach(b=>b.classList.toggle('on',b.dataset.ly===SET.ly));r.classList.toggle('vmode',SET.flip==='v');r.classList.toggle('fitpage',SET.ly==='fit');$('stage').classList.toggle('fitv',SET.ly==='fit');$('rMode').classList.toggle('on',SET.mode==='text');store('acc_lib_set',SET)}
 /* ===== 照片相簿（像手機相簿）=====
    點相簿 → 縮圖牆（上下滑、捲到才載入、存本機下次秒開）；點照片 → 放大，左右滑換張、往下滑關閉、點兩下放大。
    「性質」自動分（看檔名）：相機照片／截圖／WhatsApp／其他圖片。「分類」是你自己貼的標籤（家庭、工廠、旅遊…可自己加），
@@ -452,7 +466,16 @@ async function openBook(id){
   PG=(PROG[id]&&PROG[id].p)||1;$('page').className='';$('page').innerHTML='<div class="msg">開書中…</div>';
   try{
     if(FAIL.has(id)){FAIL.delete(id);store('acc_lib_fail',[...FAIL])}
-    if(B.type==='img'){let L=await cget('imgs:'+id);if(!L){const j=await api('lib=imgs&id='+id);if(!j.ok)throw j.error;L=j.images;cput('imgs:'+id,L,JSON.stringify(L).length)}IMGS=L;N=IMGS.length}
+    if(B.type==='img'){
+      let L=imgMetaGet(id);
+      if(!L)L=await cget('imgs:'+id);
+      if(!L){
+        $('page').innerHTML='<div class="msg">讀取本卷頁碼…<br><small>只需第一次，之後會直接開目前頁。</small></div>';
+        const j=await api('lib=imgs&id='+id);if(!j.ok)throw j.error;L=j.images;
+        imgMetaPut(id,L);cput('imgs:'+id,L,JSON.stringify(L).length)
+      }else imgMetaPut(id,L);
+      IMGS=L;N=IMGS.length
+    }
     else if(B.type==='pdf'&&B.size<=INLINE_MAX&&window.pdfjsLib){
       let u8=await cget('pdf2:'+id);
       if(u8)u8=new Uint8Array(u8);
@@ -467,10 +490,11 @@ async function openBook(id){
     PG=Math.min(Math.max(1,PG),N);$('rSlider').max=N;await draw(0);clearTimeout(window._hb);window._hb=setTimeout(()=>{if(!$('rOpts').classList.contains('on'))toggleBars(true)},2500);
   }catch(e){FAIL.add(id);store('acc_lib_fail',[...FAIL]);$('page').innerHTML='<div class="msg">這本開不起來：'+esc(e)+'<br><small>雲端也打不開的話，通常是檔案本身壞了或沒傳完整。</small><br><br><button onclick="document.getElementById(\'rDel\').click()" style="font:inherit;padding:8px 16px;border-radius:10px;border:0;background:#b91c1c;color:#fff">🗑 從書庫移除</button>　<a href="'+$('rDrive').href+'" target="_blank">改用 Google 雲端開啟</a></div>'}
 }
+function verticalPaged(){return SET.flip==='v'&&SET.ly==='fit'}
 function dualOn(){return SET.ly==='dual'&&SET.flip!=='v'&&!(SET.mode==='text'&&PDF)}
 async function renderOne(el,n,W,H){                                 // 在 W×H 的空間畫第 n 頁
-  const wantSplit=SET.ly==='fit'&&SET.flip!=='v'&&SET.mode!=='text';
-  const sideIndex=SET.flip==='l2r'?(HALF===0?1:0):(HALF===0?0:1); // 左翻先左半；右翻（日漫）先右半
+  const wantSplit=SET.ly==='fit'&&SET.mode!=='text';
+  const hflip=SET.flip==='v'?LAST_HFLIP:SET.flip,sideIndex=hflip==='l2r'?(HALF===0?1:0):(HALF===0?0:1); // 上下翻沿用上次左右閱讀方向
   if(IMGS){
     const src=await imgSrc(n-1),im=new Image();
     im.decoding='async';
@@ -546,13 +570,13 @@ function pageTurn(old,r,dir){                                        // 舊頁�
   setTimeout(()=>lf.remove(),900)}
 function pageLabel(){
   if(SET.ly==='fit'&&CURRENT_SPLIT){
-    const actual=SET.flip==='l2r'?(HALF===0?'右半':'左半'):(HALF===0?'左半':'右半');
+    const hf=SET.flip==='v'?LAST_HFLIP:SET.flip,actual=hf==='l2r'?(HALF===0?'右半':'左半'):(HALF===0?'左半':'右半');
     return PG+' '+actual+' / '+N;
   }
   return (dualOn()&&PG<N?PG+'-'+(PG+1):PG)+' / '+N;
 }
 async function draw(dir){
-  if(SET.flip==='v')return drawScroll();
+  if(SET.flip==='v'&&!verticalPaged())return drawScroll();
   if(busy)return;busy=true;
   const pg=$('page');$('rPage').textContent=pageLabel();$('rSlider').value=PG;
   try{
@@ -616,7 +640,7 @@ function saveProg(){if(!B)return;PROG[B.id]={p:PG,n:N,ts:new Date().toISOString(
   clearTimeout(saveT);saveT=setTimeout(()=>{lastSent[id]=p+'/'+n;api('lib=progset&id='+id+'&p='+p+'&n='+n).catch(()=>{delete lastSent[id]})},1500)}
 function go(d){
   if(!N||busy)return;
-  if(SET.flip==='v'){const n=PG+d;if(n<1||n>N)return;PG=n;return scrollToPage(n)}
+  if(SET.flip==='v'&&!verticalPaged()){const n=PG+d;if(n<1||n>N)return;PG=n;return scrollToPage(n)}
   if(SET.ly==='fit'&&CURRENT_SPLIT){
     if(d>0&&HALF===0){HALF=1;return draw(d)}
     if(d<0&&HALF===1){HALF=0;return draw(d)}
@@ -635,8 +659,11 @@ $('stage').addEventListener('click',e=>{if(e.target.closest('a,button,iframe'))r
   if(SET.flip==='v'||(x>.3&&x<.7)){toggleBars();return}
   go(side(x>=.7?1:-1))});
 function toggleBars(force){const r=$('reader');const hide=force!==undefined?force:!r.classList.contains('hide');r.classList.toggle('hide',hide);if(hide)$('rOpts').classList.remove('on');if(SET.ly!=='w'&&SET.flip!=='v'&&B)setTimeout(()=>draw(0),260)}
-$('rSlider').oninput=e=>{$('rPage').textContent=e.target.value+' / '+N};$('rSlider').onchange=e=>{PG=+e.target.value;HALF=0;CURRENT_SPLIT=false;if(SET.flip==='v')scrollToPage(PG);else draw(1)};
-document.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{SET.flip=b.dataset.fl;HALF=0;CURRENT_SPLIT=false;applySet();$('stage').onscroll=null;if(VIO)VIO.disconnect();draw(0)});
+$('rSlider').oninput=e=>{$('rPage').textContent=e.target.value+' / '+N};$('rSlider').onchange=e=>{PG=+e.target.value;HALF=0;CURRENT_SPLIT=false;if(SET.flip==='v'&&!verticalPaged())scrollToPage(PG);else draw(1)};
+document.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{
+  SET.flip=b.dataset.fl;if(SET.flip!=='v'){LAST_HFLIP=SET.flip;store('acc_lib_hflip',LAST_HFLIP)}
+  HALF=0;CURRENT_SPLIT=false;applySet();$('stage').onscroll=null;if(VIO)VIO.disconnect();draw(0)
+});
 document.querySelectorAll('[data-ly]').forEach(b=>b.onclick=()=>{SET.ly=b.dataset.ly;HALF=0;CURRENT_SPLIT=false;applySet();if(dualOn()&&PG%2===0&&PG>1)PG--;draw(0)});
 document.querySelectorAll('#reader button[data-th]').forEach(b=>b.onclick=()=>{SET.th=b.dataset.th;applySet()});
 $('rOpts').addEventListener('click',e=>e.stopPropagation());
@@ -650,7 +677,7 @@ $('rDark').onclick=()=>{SET.dark=((SET.dark||0)+1)%3;applySet()};
 function openJump(){if(!N)return;$('rJumpN').max=N;$('rJumpN').value=PG;$('rJumpN').placeholder='1 – '+N;$('rJump').classList.add('on');setTimeout(()=>{$('rJumpN').focus();$('rJumpN').select()},50)}
 $('rJumpBtn').onclick=e=>{e.stopPropagation();openJump()};$('rPage').onclick=e=>{e.stopPropagation();openJump()};
 $('rJump').addEventListener('click',e=>e.stopPropagation());$('rJumpX').onclick=()=>$('rJump').classList.remove('on');
-$('rJumpGo').onclick=()=>{const n=Math.round(+$('rJumpN').value);$('rJump').classList.remove('on');if(!n||!N)return;PG=Math.min(Math.max(1,n),N);HALF=0;CURRENT_SPLIT=false;if(SET.flip==='v')scrollToPage(PG);else draw(1)};
+$('rJumpGo').onclick=()=>{const n=Math.round(+$('rJumpN').value);$('rJump').classList.remove('on');if(!n||!N)return;PG=Math.min(Math.max(1,n),N);HALF=0;CURRENT_SPLIT=false;if(SET.flip==='v'&&!verticalPaged())scrollToPage(PG);else draw(1)};
 $('rJumpN').addEventListener('keydown',e=>{if(e.key==='Enter')$('rJumpGo').click()});
 $('rDel').onclick=e=>{e.stopPropagation();if(!B)return;if(!confirm('把「'+B.title+'」從書庫移除？\n（雲端檔案不會刪掉，之後可以在「閱讀紀錄」最下面還原）'))return;const id=B.id;$('rClose').click();hideBook(id,true);render()};
 /* 📝 書的精華 */
@@ -673,13 +700,16 @@ let tx=0,ty=0;
 [$('stage')].forEach(el=>{
   el.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
   el.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
-    if(SET.flip==='v')return;
+    if(verticalPaged()){
+      if(Math.abs(dy)>55&&Math.abs(dy)>Math.abs(dx)*1.05){lastSwipe=Date.now();go(dy<0?1:-1)}
+      return
+    }
+    if(SET.flip==='v')return; // 依寬度＋上下捲仍是自然連續捲動
     if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.25){lastSwipe=Date.now();go(side(dx<0?1:-1));return}
-    /* 單頁滿屏也支援上下手勢：手指向上滑＝下一頁，向下滑＝上一頁 */
     if(SET.ly==='fit'&&Math.abs(dy)>65&&Math.abs(dy)>Math.abs(dx)*1.15){lastSwipe=Date.now();go(dy<0?1:-1)}
   });
 });
-let rzT=null;window.addEventListener('resize',()=>{if(!$('reader').classList.contains('on')||SET.flip==='v')return;clearTimeout(rzT);rzT=setTimeout(()=>draw(0),300)});
+let rzT=null;window.addEventListener('resize',()=>{if(!$('reader').classList.contains('on')||(SET.flip==='v'&&!verticalPaged()))return;clearTimeout(rzT);rzT=setTimeout(()=>draw(0),300)});
 start();
 </script>
 </body></html>
