@@ -489,11 +489,20 @@ async function renderOne(el,n,W,H){                                 // 在 W×H 
   const page=await PDF.getPage(n),v1=page.getViewport({scale:1});
   const split=wantSplit&&v1.width>v1.height*1.18;SPLITMAP[n]=split;
   if(split){
-    const srcW=v1.width/2,sc=Math.min(W/srcW,H/v1.height),q=Math.min(3,(window.devicePixelRatio||1)*(SET.sharp?2:1.25));
-    const vp=page.getViewport({scale:sc*q}),cw=Math.max(1,Math.round(vp.width/2)),ch=Math.max(1,Math.round(vp.height));
-    const c=document.createElement('canvas');c.width=cw;c.height=ch;c.style.width=(cw/q)+'px';c.style.height=(ch/q)+'px';
-    const cx=c.getContext('2d',{alpha:false});cx.fillStyle='#fff';cx.fillRect(0,0,cw,ch);
-    await page.render({canvasContext:cx,viewport:vp,transform:[1,0,0,1,-sideIndex*cw,0]}).promise;
+    /* 2026-12-13 修正：先完整渲染整張雙頁，再裁半頁。
+       直接在 PDF.js render() 用 transform 位移，部分 PDF 會整張被裁出畫布而變成白頁。 */
+    const srcW=v1.width/2,sc=Math.min(W/srcW,H/v1.height),
+      q=Math.min(2.5,(window.devicePixelRatio||1)*(SET.sharp?1.6:1.15)),
+      vp=page.getViewport({scale:sc*q}),
+      full=document.createElement('canvas');
+    full.width=Math.max(2,Math.round(vp.width));full.height=Math.max(1,Math.round(vp.height));
+    const fx=full.getContext('2d',{alpha:false});fx.fillStyle='#fff';fx.fillRect(0,0,full.width,full.height);
+    await page.render({canvasContext:fx,viewport:vp}).promise;
+    const halfW=Math.floor(full.width/2),sx=sideIndex===0?0:full.width-halfW,
+      c=document.createElement('canvas');
+    c.width=halfW;c.height=full.height;c.style.width=(halfW/q)+'px';c.style.height=(full.height/q)+'px';
+    const cx=c.getContext('2d',{alpha:false});cx.fillStyle='#fff';cx.fillRect(0,0,c.width,c.height);
+    cx.drawImage(full,sx,0,halfW,full.height,0,0,c.width,c.height);
     el.innerHTML='';el.appendChild(c);return
   }
   let sc=W/v1.width;if(H)sc=Math.min(sc,H/v1.height);if((SET.ly==='w'&&!H)||(H&&SET.fs>20))sc*=SET.fs/20;
@@ -543,6 +552,13 @@ async function draw(dir){
     const tmp=document.createElement('div');await renderInto(tmp,PG);CURRENT_SPLIT=!!SPLITMAP[PG];if(!CURRENT_SPLIT)HALF=0;$('rPage').textContent=pageLabel();
     pg.className=tmp.className;pg.removeAttribute('style');if(tmp.classList.contains('txt')){pg.style.fontSize=SET.fs+'px';pg.style.lineHeight='1.9'}
     pg.innerHTML='';while(tmp.firstChild)pg.appendChild(tmp.firstChild);
+    /* 若特殊 PDF 裁半仍未產生可見內容，立即退回整頁，避免白畫面卡住 */
+    if(SET.ly==='fit'&&!pg.querySelector('canvas,img')&&SET.mode!=='text'){
+      SPLITMAP[PG]=false;CURRENT_SPLIT=false;HALF=0;
+      const retry=document.createElement('div'),oldLy=SET.ly;SET.ly='w';
+      try{await renderInto(retry,PG);pg.innerHTML='';while(retry.firstChild)pg.appendChild(retry.firstChild)}
+      finally{SET.ly=oldLy}
+    }
     if(IMGS)[PG,PG+1,PG+2].forEach(i=>IMGS[i]&&imgSrc(i));
     st.scrollTop=0;
     if(old){r.t=pg.offsetTop;pageTurn(old,r,dir)}
