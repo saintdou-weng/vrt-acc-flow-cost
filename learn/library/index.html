@@ -599,7 +599,8 @@ async function draw(dir){
       try{await renderInto(retry,PG);pg.innerHTML='';while(retry.firstChild)pg.appendChild(retry.firstChild)}
       finally{SET.ly=oldLy}
     }
-    if(IMGS)[PG,PG+1,PG+2].forEach(i=>IMGS[i]&&imgSrc(i));
+    /* 手機只預抓前後各 1 頁；目前頁已經載入，不再一次抓後面多頁。 */
+    if(IMGS)[PG-2,PG].forEach(i=>i>=0&&IMGS[i]&&imgSrc(i));
     st.scrollTop=0;
     if(old){r.t=pg.offsetTop;pageTurn(old,r,dir)}
     saveProg();showNext();
