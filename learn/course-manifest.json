@@ -425,5 +425,11 @@
     "category": "drinks",
     "nativeAdapter": "go",
     "sourceSha256": "a01db41b8e5d9afa427789e24f7c75c988e77d05870c7bb51f99a5707a2356cc"
+  },
+  {
+    "source": "VRT_成衣品管教材_中英版.html",
+    "output": "apps/courses/garment-qc-academy.html",
+    "category": "garment",
+    "nativeAdapter": null
   }
 ]
