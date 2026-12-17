@@ -136,20 +136,20 @@
         var fgOk = !!r.fgAvailable, exOk = !!r.expenseAvailable;
         return '<tr class="accb-tr' + (r.bucket === tb ? ' selected-row' : '') + '" data-accb-bucket="' + E(r.bucket) + '">' +
           '<td class="mono">' + E(lab(r.bucket)) + '</td>' +
+          '<td class="num mono accb-erp">' + (r.erpOH == null ? none() : fmtM(r.erpOH) + (grain === 'year' && r.erpOHMonths < 12 ? ' <small>(' + r.erpOHMonths + T('個月', 'mo') + ')</small>' : '')) + '</td>' +
+          '<td class="num mono accb-erp">' + (r.erpFgQty == null ? none() : fmtN(r.erpFgQty)) + '</td>' +
           '<td class="num mono">' + (fgOk ? fmtN(r.fgQty) : miss()) + '</td>' +
           '<td class="num mono">' + (fgOk ? fmtM(r.fgValue || 0) : miss()) + '</td>' +
           '<td class="num mono">' + (r.wipAvailable && r.wipAmount != null ? fmtM(r.wipAmount) : none()) + '</td>' +
           '<td class="num mono">' + (exOk && r.totalCost ? fmtM(r.totalCost) : miss()) + '</td>' +
           '<td class="num mono">' + (exOk && r.pv ? fmtM(r.pv) : none()) + '</td>' +
-          '<td class="num mono">' + (!r.costRatio ? none() : (r.costRatio * 100).toFixed(1) + '%') + '</td>' +
-          '<td class="num mono accb-erp">' + (r.erpFgQty == null ? none() : fmtN(r.erpFgQty)) + '</td>' +
-          '<td class="num mono accb-erp">' + (r.erpOH == null ? none() : fmtM(r.erpOH) + (grain === 'year' && r.erpOHMonths < 12 ? ' <small>(' + r.erpOHMonths + T('個月', 'mo') + ')</small>' : '')) + '</td></tr>';
+          '<td class="num mono">' + (!r.costRatio ? none() : (r.costRatio * 100).toFixed(1) + '%') + '</td></tr>';
       }).join('');
       var th = function (s, num) { return '<th' + (num ? ' class="num"' : '') + '>' + s + '</th>'; };
       var tr_ = typeof tr === 'function' ? tr : function (k) { return k; };
       return bar + '<div class="table-wrap time-table"><table class="data-table"><thead><tr>' +
-        th(tr_('bucket')) + th(tr_('fgQty'), 1) + th(tr_('fgValue'), 1) + th(tr_('wipAmount'), 1) + th(tr_('factoryCost'), 1) + th(tr_('reportedPV'), 1) + th(tr_('costRatio'), 1) +
-        th(T('ERP 入庫數量', 'ERP FG qty'), 1) + th(T('ERP 製造費用（20 科目）', 'ERP overhead (20 accts)'), 1) +
+        th(tr_('bucket')) + th(T('ERP 製造費用（20 科目）', 'ERP overhead (20 accts)'), 1) + th(T('ERP 入庫數量', 'ERP FG qty'), 1) +
+        th(tr_('fgQty'), 1) + th(tr_('fgValue'), 1) + th(tr_('wipAmount'), 1) + th(tr_('factoryCost'), 1) + th(tr_('reportedPV'), 1) + th(tr_('costRatio'), 1) +
         '</tr></thead><tbody>' + (body || '<tr><td colspan="9" style="text-align:center;color:#8a98a6">' + T('篩選後沒有資料，請按「全部」', 'Nothing matches; tap All') + '</td></tr>') + '</tbody></table></div>';
     };
 
