@@ -1,0 +1,187 @@
+/* ACC Flow · 時間分析接 VRT ERP 資料＋月份多選篩選（2026-12-17，Paul 指定 Claude 做）
+   1) 製造費用：直接讀 VRT ERP（PSJERP）已自動抓好的 ERP 製造費用（費用資料維護 20 科目，2015/07 起），
+      同月多批次只取最新批次一份（與 psj-erp-oh-v1.js 同規則）。20 科目不含車縫直接人工。
+   2) 成品入庫數量：讀 VRT ERP 的成品入庫（不含 SAMPLE），補 ACC 沒匯入的月份。ERP 沒有單價，所以產值不補。
+   3) ACC 自己沒匯入的月份顯示「未匯入」，不再顯示 0 / $0.00。
+   4) 時間分類明細加「年／月多選篩選」（全選、清除），點表格某一列就切到那個期間。
+   只讀：從同網域的 IndexedDB 'psjerp' 讀，不寫入 ERP，也不寫進 ACC 狀態或雲端，不會產生重複資料。 */
+(function (g) {
+  'use strict';
+  if (g.ACCErpBridge) return;
+  var ERP = { ready: false, ok: false, oh: {}, fg: {}, months: [], at: '' };
+  var FKEY = 'vrt_flow_time_filter_v1';
+
+  function build(D) {
+    var oh = {}, ohB = {}, fg = {};
+    (D.factorycost || []).forEach(function (r) {
+      if (!r || r.deleted_at || !/^\d{4}-\d{2}$/.test(String(r.month || ''))) return;
+      var b = String(r.import_batch_id || r.batch || '');
+      if (!(r.month in oh) || b >= ohB[r.month]) { oh[r.month] = Number(r.total) || 0; ohB[r.month] = b; }
+    });
+    (D.fg || []).forEach(function (r) {
+      if (!r || r.deleted_at) return;
+      if (/sample/i.test(String(r.po_no || ''))) return;
+      var m = String(r.fg_date || '').slice(0, 7);
+      if (!/^\d{4}-\d{2}$/.test(m)) return;
+      fg[m] = (fg[m] || 0) + (Number(r.erp_qty) || 0);
+    });
+    var set = {}; Object.keys(oh).concat(Object.keys(fg)).forEach(function (m) { set[m] = 1; });
+    ERP.oh = oh; ERP.fg = fg; ERP.months = Object.keys(set).sort(); ERP.ok = ERP.months.length > 0;
+  }
+
+  function loadErp() {
+    return new Promise(function (res) {
+      var rq;
+      try { rq = indexedDB.open('psjerp'); } catch (e) { return res(); }
+      rq.onupgradeneeded = function () { try { rq.transaction.abort(); } catch (e) {} }; /* 不存在就不要建立 */
+      rq.onerror = function () { res(); };
+      rq.onblocked = function () { res(); };
+      rq.onsuccess = function () {
+        var db = rq.result;
+        try {
+          var q = db.transaction('kv').objectStore('kv').get('db_real_v5');
+          q.onsuccess = function () { try { if (q.result) build(q.result); } catch (e) {} db.close(); res(); };
+          q.onerror = function () { db.close(); res(); };
+        } catch (e) { try { db.close(); } catch (_) {} res(); }
+      };
+    }).then(function () { ERP.ready = true; ERP.at = new Date().toISOString(); });
+  }
+
+  function zh() { return typeof LANG === 'undefined' || (LANG !== 'en' && LANG !== 'km'); }
+  function T(a, b) { return zh() ? a : b; }
+  function fmtN(v) { return Math.round(v).toLocaleString('en-US'); }
+  function fmtM(v) { return '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function E(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function miss() { return '<span style="color:#9aa8b6;font-size:12px">' + T('未匯入', 'Not imported') + '</span>'; }
+  function none() { return '<span style="color:#9aa8b6">—</span>'; }
+
+  function getF() { try { return JSON.parse(localStorage.getItem(FKEY)) || { y: [], m: [] }; } catch (e) { return { y: [], m: [] }; } }
+  function setF(f) { try { localStorage.setItem(FKEY, JSON.stringify(f)); } catch (e) {} }
+
+  function boot() {
+    var need = ['availableTimeBuckets', 'aggregateTimeBucket', 'timeDetailTable', 'bindTimePage', 'render', 'allPeriods'];
+    if (need.some(function (n) { return typeof g[n] !== 'function'; })) return setTimeout(boot, 300);
+
+    var oBuckets = g.availableTimeBuckets, oAgg = g.aggregateTimeBucket, oTable = g.timeDetailTable, oBind = g.bindTimePage, oRender = g.renderTime;
+
+    /* 上方 KPI 下面加一條：所選期間的 ERP 製造費用與入庫數量 */
+    if (typeof oRender === 'function') g.renderTime = function () {
+      var out = oRender.apply(this, arguments);
+      try {
+        var grain = typeof TIME_GRAIN !== 'undefined' ? TIME_GRAIN : 'month';
+        var k = document.querySelector('#appMain .kpi-grid');
+        if (k && (grain === 'month' || grain === 'year') && typeof TIME_BUCKET !== 'undefined' && TIME_BUCKET) {
+          var r = g.aggregateTimeBucket(TIME_BUCKET, grain), lab = TIME_BUCKET;
+          try { lab = timeBucketLabel(TIME_BUCKET, grain); } catch (e) {}
+          var d = document.createElement('div');
+          d.className = 'accb-kpi';
+          d.innerHTML = '<b>' + E(lab) + ' · VRT ERP</b><span>' + T('製造費用（20 科目）', 'Overhead (20 accts)') + '：<b class="mono">' + (r.erpOH == null ? T('ERP 無資料', 'no ERP data') : fmtM(r.erpOH)) + '</b></span><span>' +
+            T('成品入庫數量', 'FG qty') + '：<b class="mono">' + (r.erpFgQty == null ? T('ERP 無資料', 'no ERP data') : fmtN(r.erpFgQty)) + '</b></span>' +
+            (ERP.ok ? '' : '<span>' + T('這台裝置還沒有 VRT ERP 資料，先開一次 VRT ERP', 'Open VRT ERP once on this device') + '</span>');
+          k.parentNode.insertBefore(d, k.nextSibling);
+        }
+      } catch (e) {}
+      return out;
+    };
+
+    g.availableTimeBuckets = function (grain) {
+      grain = grain || (typeof TIME_GRAIN !== 'undefined' ? TIME_GRAIN : 'month');
+      var b = oBuckets.apply(this, arguments);
+      if (!ERP.ok || (grain !== 'month' && grain !== 'year')) return b;
+      var s = {}; b.forEach(function (x) { s[x] = 1; });
+      ERP.months.forEach(function (m) { s[grain === 'year' ? m.slice(0, 4) : m] = 1; });
+      return Object.keys(s).sort();
+    };
+
+    g.aggregateTimeBucket = function (bucket, grain) {
+      grain = grain || (typeof TIME_GRAIN !== 'undefined' ? TIME_GRAIN : 'month');
+      var r = oAgg.apply(this, arguments);
+      if (!ERP.ok || (grain !== 'month' && grain !== 'year')) return r;
+      var ms = grain === 'month' ? [bucket] : ERP.months.filter(function (m) { return m.slice(0, 4) === bucket; });
+      var oh = 0, ohN = 0, fq = 0, fN = 0;
+      ms.forEach(function (m) { if (m in ERP.oh) { oh += ERP.oh[m]; ohN++; } if (m in ERP.fg) { fq += ERP.fg[m]; fN++; } });
+      r.erpOH = ohN ? Math.round(oh * 100) / 100 : null; r.erpOHMonths = ohN;
+      r.erpFgQty = fN ? fq : null;
+      return r;
+    };
+
+    g.timeDetailTable = function (rows) {
+      var grain = typeof TIME_GRAIN !== 'undefined' ? TIME_GRAIN : 'month';
+      if (grain !== 'month' && grain !== 'year') return oTable.apply(this, arguments);
+      var f = getF(), years = {}, all = rows.slice();
+      all.forEach(function (r) { years[String(r.bucket).slice(0, 4)] = 1; });
+      var ys = Object.keys(years).sort().reverse();
+      var shown = all.filter(function (r) {
+        var y = String(r.bucket).slice(0, 4), m = grain === 'month' ? String(r.bucket).slice(5, 7) : '';
+        if (f.y.length && f.y.indexOf(y) < 0) return false;
+        if (grain === 'month' && f.m.length && f.m.indexOf(m) < 0) return false;
+        return true;
+      });
+      var chip = function (kind, v, label, on) {
+        return '<button type="button" class="accb-chip' + (on ? ' on' : '') + '" data-accb="' + kind + '" data-v="' + E(v) + '">' + E(label) + '</button>';
+      };
+      var bar = '<div class="accb-filter"><div class="accb-row"><b>' + T('年份', 'Year') + '</b>' +
+        chip('yall', '', T('全部', 'All'), !f.y.length) + ys.map(function (y) { return chip('y', y, y, f.y.indexOf(y) >= 0); }).join('') + '</div>';
+      if (grain === 'month') {
+        var mm = []; for (var i = 1; i <= 12; i++) mm.push(String(i).padStart(2, '0'));
+        bar += '<div class="accb-row"><b>' + T('月份', 'Month') + '</b>' + chip('mall', '', T('全部', 'All'), !f.m.length) +
+          mm.map(function (m) { return chip('m', m, zh() ? Number(m) + '月' : m, f.m.indexOf(m) >= 0); }).join('') + '</div>';
+      }
+      bar += '<div class="accb-row accb-note">' + T('可多選；再按一次取消。點表格某一列可切換上方的分析期間。', 'Multi-select; tap again to clear. Tap a row to analyse that period.') + ' ' +
+        (ERP.ok ? T('ERP 欄＝VRT ERP 自動匯入：製造費用為「費用資料維護」20 科目合計（不含車縫直接人工）；入庫數量不含樣品。', 'ERP columns come from VRT ERP: overhead = 20 expense accounts (excludes direct sewing labour); FG qty excludes samples.')
+          : T('這台裝置還讀不到 VRT ERP 資料：先開一次 VRT ERP 讓它下載資料，再回來這頁。', 'VRT ERP data is not on this device yet: open VRT ERP once, then come back.')) + '</div></div>';
+      var tb = typeof TIME_BUCKET !== 'undefined' ? TIME_BUCKET : '';
+      var lab = function (b) { try { return timeBucketLabel(b, grain); } catch (e) { return b; } };
+      var body = shown.slice().reverse().map(function (r) {
+        var fgOk = !!r.fgAvailable, exOk = !!r.expenseAvailable;
+        return '<tr class="accb-tr' + (r.bucket === tb ? ' selected-row' : '') + '" data-accb-bucket="' + E(r.bucket) + '">' +
+          '<td class="mono">' + E(lab(r.bucket)) + '</td>' +
+          '<td class="num mono">' + (fgOk ? fmtN(r.fgQty) : miss()) + '</td>' +
+          '<td class="num mono">' + (fgOk ? fmtM(r.fgValue || 0) : miss()) + '</td>' +
+          '<td class="num mono">' + (r.wipAvailable && r.wipAmount != null ? fmtM(r.wipAmount) : none()) + '</td>' +
+          '<td class="num mono">' + (exOk && r.totalCost ? fmtM(r.totalCost) : miss()) + '</td>' +
+          '<td class="num mono">' + (exOk && r.pv ? fmtM(r.pv) : none()) + '</td>' +
+          '<td class="num mono">' + (!r.costRatio ? none() : (r.costRatio * 100).toFixed(1) + '%') + '</td>' +
+          '<td class="num mono accb-erp">' + (r.erpFgQty == null ? none() : fmtN(r.erpFgQty)) + '</td>' +
+          '<td class="num mono accb-erp">' + (r.erpOH == null ? none() : fmtM(r.erpOH) + (grain === 'year' && r.erpOHMonths < 12 ? ' <small>(' + r.erpOHMonths + T('個月', 'mo') + ')</small>' : '')) + '</td></tr>';
+      }).join('');
+      var th = function (s, num) { return '<th' + (num ? ' class="num"' : '') + '>' + s + '</th>'; };
+      var tr_ = typeof tr === 'function' ? tr : function (k) { return k; };
+      return bar + '<div class="table-wrap time-table"><table class="data-table"><thead><tr>' +
+        th(tr_('bucket')) + th(tr_('fgQty'), 1) + th(tr_('fgValue'), 1) + th(tr_('wipAmount'), 1) + th(tr_('factoryCost'), 1) + th(tr_('reportedPV'), 1) + th(tr_('costRatio'), 1) +
+        th(T('ERP 入庫數量', 'ERP FG qty'), 1) + th(T('ERP 製造費用（20 科目）', 'ERP overhead (20 accts)'), 1) +
+        '</tr></thead><tbody>' + (body || '<tr><td colspan="9" style="text-align:center;color:#8a98a6">' + T('篩選後沒有資料，請按「全部」', 'Nothing matches; tap All') + '</td></tr>') + '</tbody></table></div>';
+    };
+
+    g.bindTimePage = function () {
+      var out = oBind.apply(this, arguments);
+      var rer = function () { try { render(); } catch (e) {} };
+      document.querySelectorAll('[data-accb]').forEach(function (b) {
+        b.onclick = function () {
+          var f = getF(), k = b.getAttribute('data-accb'), v = b.getAttribute('data-v');
+          if (k === 'yall') f.y = []; else if (k === 'mall') f.m = [];
+          else { var a = k === 'y' ? f.y : f.m, i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else a.push(v); }
+          setF(f); rer();
+        };
+      });
+      document.querySelectorAll('tr[data-accb-bucket]').forEach(function (r) {
+        r.onclick = function () { try { TIME_BUCKET = r.getAttribute('data-accb-bucket'); } catch (e) {} rer(); try { scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} };
+      });
+      return out;
+    };
+
+    var css = document.createElement('style');
+    css.textContent = '.accb-filter{margin:0 0 10px;display:flex;flex-direction:column;gap:6px}.accb-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.accb-row b{font-size:12px;color:#65788c;min-width:34px}' +
+      '.accb-chip{border:1px solid #cdd9e4;background:#fff;color:#18344e;border-radius:999px;padding:6px 12px;font-size:13px;min-height:34px;line-height:1}.accb-chip.on{background:#1F4E79;border-color:#1F4E79;color:#fff}' +
+      '.accb-note{font-size:11.5px;color:#65788c;line-height:1.5}.accb-tr{cursor:pointer}.accb-erp{background:rgba(210,168,50,.07)}' +
+      '.accb-kpi{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:-4px 0 14px;padding:10px 14px;border-radius:12px;background:#fff8e6;border:1px solid #efd99a;font-size:13px;color:#4a3b12}';
+    document.head.appendChild(css);
+
+    loadErp().then(function () {
+      try { if (typeof PAGE !== 'undefined' && PAGE === 'time') render(); } catch (e) {}
+    });
+  }
+
+  g.ACCErpBridge = { state: ERP, reload: loadErp };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})(window);
