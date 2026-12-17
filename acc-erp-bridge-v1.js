@@ -10,6 +10,7 @@
   if (g.ACCErpBridge) return;
   var ERP = { ready: false, ok: false, oh: {}, fg: {}, months: [], at: '' };
   var FKEY = 'vrt_flow_time_filter_v1';
+  var SPLIT = '2026';
 
   function build(D) {
     var oh = {}, ohB = {}, fg = {};
@@ -102,6 +103,19 @@
       ms.forEach(function (m) { if (m in ERP.oh) { oh += ERP.oh[m]; ohN++; } if (m in ERP.fg) { fq += ERP.fg[m]; fN++; } });
       r.erpOH = ohN ? Math.round(oh * 100) / 100 : null; r.erpOHMonths = ohN;
       r.erpFgQty = fN ? fq : null;
+      /* Paul 12/17：2026 年以前沒有會計檔，入庫數量與製造費用改用 ERP 代替（逐月：該月 ACC 有就用 ACC，沒有才用 ERP）；2026 年起兩邊並列 */
+      if (String(bucket).slice(0, 4) < SPLIT) {
+        var mset = {}; ms.forEach(function (m) { mset[m] = 1; });
+        if (grain === 'year') g.allPeriods().forEach(function (p) { if (p.slice(0, 4) === bucket) mset[p] = 1; });
+        var cost = 0, cErp = 0, q = 0, qErp = 0;
+        Object.keys(mset).forEach(function (m) {
+          var a = grain === 'month' ? r : oAgg(m, 'month');
+          if (a.expenseAvailable && a.totalCost) cost += a.totalCost; else if (m in ERP.oh) { cost += ERP.oh[m]; cErp++; }
+          if (a.fgAvailable) q += a.fgQty || 0; else if (m in ERP.fg) { q += ERP.fg[m]; qErp++; }
+        });
+        if (cErp) { r.totalCost = Math.round(cost * 100) / 100; r.costFromErp = cErp; r.costRatio = 0; }
+        if (qErp) { r.fgQty = q; r.fgFromErp = qErp; }
+      }
       return r;
     };
 
@@ -128,20 +142,22 @@
           mm.map(function (m) { return chip('m', m, zh() ? Number(m) + '月' : m, f.m.indexOf(m) >= 0); }).join('') + '</div>';
       }
       bar += '<div class="accb-row accb-note">' + T('可多選；再按一次取消。點表格某一列可切換上方的分析期間。', 'Multi-select; tap again to clear. Tap a row to analyse that period.') + ' ' +
-        (ERP.ok ? T('ERP 欄＝VRT ERP 自動匯入：製造費用為「費用資料維護」20 科目合計（不含車縫直接人工）；入庫數量不含樣品。', 'ERP columns come from VRT ERP: overhead = 20 expense accounts (excludes direct sewing labour); FG qty excludes samples.')
+        (ERP.ok ? T('ERP 欄＝VRT ERP 自動匯入：製造費用為「費用資料維護」20 科目合計（不含車縫直接人工）；入庫數量不含樣品。', 'ERP columns come from VRT ERP: overhead = 20 expense accounts (excludes direct sewing labour); FG qty excludes samples.') + ' ' +
+          T('2026 年以前沒有會計檔，入庫數量、製造成本改用 ERP 數字（標「ERP」）；2026 年起會計與 ERP 兩邊並列，可對照差異。', 'Before 2026 there are no ACC files, so FG qty and cost use ERP (marked "ERP"); from 2026 both are shown side by side.')
           : T('這台裝置還讀不到 VRT ERP 資料：先開一次 VRT ERP 讓它下載資料，再回來這頁。', 'VRT ERP data is not on this device yet: open VRT ERP once, then come back.')) + '</div></div>';
       var tb = typeof TIME_BUCKET !== 'undefined' ? TIME_BUCKET : '';
       var lab = function (b) { try { return timeBucketLabel(b, grain); } catch (e) { return b; } };
+      var erpTag = function () { return ' <small style="color:#2a7ab8" title="' + T('沒有會計檔，用 ERP 代替', 'No ACC file; ERP used') + '">ERP</small>'; };
       var body = shown.slice().reverse().map(function (r) {
         var fgOk = !!r.fgAvailable, exOk = !!r.expenseAvailable;
         return '<tr class="accb-tr' + (r.bucket === tb ? ' selected-row' : '') + '" data-accb-bucket="' + E(r.bucket) + '">' +
           '<td class="mono">' + E(lab(r.bucket)) + '</td>' +
           '<td class="num mono accb-erp">' + (r.erpOH == null ? none() : fmtM(r.erpOH) + (grain === 'year' && r.erpOHMonths < 12 ? ' <small>(' + r.erpOHMonths + T('個月', 'mo') + ')</small>' : '')) + '</td>' +
           '<td class="num mono accb-erp">' + (r.erpFgQty == null ? none() : fmtN(r.erpFgQty)) + '</td>' +
-          '<td class="num mono">' + (fgOk ? fmtN(r.fgQty) : miss()) + '</td>' +
+          '<td class="num mono">' + (fgOk || r.fgFromErp ? fmtN(r.fgQty) + (r.fgFromErp ? erpTag() : '') : miss()) + '</td>' +
           '<td class="num mono">' + (fgOk ? fmtM(r.fgValue || 0) : miss()) + '</td>' +
           '<td class="num mono">' + (r.wipAvailable && r.wipAmount != null ? fmtM(r.wipAmount) : none()) + '</td>' +
-          '<td class="num mono">' + (exOk && r.totalCost ? fmtM(r.totalCost) : miss()) + '</td>' +
+          '<td class="num mono">' + ((exOk && r.totalCost) || r.costFromErp ? fmtM(r.totalCost) + (r.costFromErp ? erpTag() : '') : miss()) + '</td>' +
           '<td class="num mono">' + (exOk && r.pv ? fmtM(r.pv) : none()) + '</td>' +
           '<td class="num mono">' + (!r.costRatio ? none() : (r.costRatio * 100).toFixed(1) + '%') + '</td></tr>';
       }).join('');
