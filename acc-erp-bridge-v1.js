@@ -1,7 +1,9 @@
 /* ACC Flow · 時間分析接 VRT ERP 資料＋月份多選篩選（2026-12-17，Paul 指定 Claude 做）
    1) 製造費用：直接讀 VRT ERP（PSJERP）已自動抓好的 ERP 製造費用（費用資料維護 20 科目，2015/07 起），
       同月多批次只取最新批次一份（與 psj-erp-oh-v1.js 同規則）。20 科目不含車縫直接人工。
-   2) 成品入庫數量：讀 VRT ERP 的成品入庫（不含 SAMPLE），補 ACC 沒匯入的月份。ERP 沒有單價，所以產值不補。
+   2) 成品入庫數量：讀 VRT ERP 的成品入庫（不含 SAMPLE），補 ACC 沒匯入的月份。
+      產值（估）＝入庫數量 × ERP 發票單價（同製單號加權平均，沒有就用同款號）；12/17 驗證 2026/03 估 860,197 對 ACC 846,362。
+      WIP（估）＝產值（估）× 2026 年 ACC 實際「WIP／產值」中位數。都標「ERP 估」。
    3) ACC 自己沒匯入的月份顯示「未匯入」，不再顯示 0 / $0.00。
    4) 時間分類明細加「年／月多選篩選」（全選、清除），點表格某一列就切到那個期間。
    只讀：從同網域的 IndexedDB 'psjerp' 讀，不寫入 ERP，也不寫進 ACC 狀態或雲端，不會產生重複資料。 */
@@ -26,6 +28,21 @@
       if (!/^\d{4}-\d{2}$/.test(m)) return;
       fg[m] = (fg[m] || 0) + (Number(r.erp_qty) || 0);
     });
+    var P = {}, S = {}, fv = {};
+    (D.invoices || []).forEach(function (x) {
+      if (!x || x.deleted_at) return;
+      var q = Number(x.qty) || 0, a = (Number(x.amount) || 0) * (x.currency && x.currency !== 'USD' ? (Number(x.rate) || 0) : 1);
+      if (q <= 0 || a <= 0) return;
+      if (x.my_no) { var p = P[x.my_no] || (P[x.my_no] = { q: 0, a: 0 }); p.q += q; p.a += a; }
+      if (x.style) { var s = S[x.style] || (S[x.style] = { q: 0, a: 0 }); s.q += q; s.a += a; }
+    });
+    (D.fg || []).forEach(function (r) {
+      if (!r || r.deleted_at || /sample/i.test(String(r.po_no || ''))) return;
+      var m = String(r.fg_date || '').slice(0, 7); if (!/^\d{4}-\d{2}$/.test(m)) return;
+      var u = P[r.my_no] || S[r.style]; if (!u) return;
+      fv[m] = (fv[m] || 0) + (Number(r.erp_qty) || 0) * u.a / u.q;
+    });
+    ERP.fv = fv;
     var set = {}; Object.keys(oh).concat(Object.keys(fg)).forEach(function (m) { set[m] = 1; });
     ERP.oh = oh; ERP.fg = fg; ERP.months = Object.keys(set).sort(); ERP.ok = ERP.months.length > 0;
   }
@@ -94,6 +111,22 @@
       return Object.keys(s).sort();
     };
 
+    var WR = null;
+    function wipRatio() {
+      if (WR) return WR;
+      var rs = [];
+      try {
+        g.allPeriods().forEach(function (m) {
+          if (String(m).slice(0, 4) < SPLIT) return;
+          var a = oAgg(m, 'month');
+          if (a.wipAvailable && a.wipAmount > 0 && a.fgAvailable && a.fgValue > 0) rs.push(a.wipAmount / a.fgValue);
+        });
+      } catch (e) {}
+      rs.sort(function (x, y) { return x - y; });
+      WR = rs.length ? rs[Math.floor(rs.length / 2)] : 0;
+      return WR;
+    }
+
     g.aggregateTimeBucket = function (bucket, grain) {
       grain = grain || (typeof TIME_GRAIN !== 'undefined' ? TIME_GRAIN : 'month');
       var r = oAgg.apply(this, arguments);
@@ -107,14 +140,29 @@
       if (String(bucket).slice(0, 4) < SPLIT) {
         var mset = {}; ms.forEach(function (m) { mset[m] = 1; });
         if (grain === 'year') g.allPeriods().forEach(function (p) { if (p.slice(0, 4) === bucket) mset[p] = 1; });
-        var cost = 0, cErp = 0, q = 0, qErp = 0;
-        Object.keys(mset).forEach(function (m) {
+        var cost = 0, cErp = 0, q = 0, qErp = 0, val = 0, vErp = 0, lastM = '', lastA = null;
+        Object.keys(mset).sort().forEach(function (m) {
           var a = grain === 'month' ? r : oAgg(m, 'month');
           if (a.expenseAvailable && a.totalCost) cost += a.totalCost; else if (m in ERP.oh) { cost += ERP.oh[m]; cErp++; }
-          if (a.fgAvailable) q += a.fgQty || 0; else if (m in ERP.fg) { q += ERP.fg[m]; qErp++; }
+          if (a.fgAvailable) { q += a.fgQty || 0; val += a.fgValue || 0; }
+          else {
+            if (m in ERP.fg) { q += ERP.fg[m]; qErp++; }
+            if (m in ERP.fv) { val += ERP.fv[m]; vErp++; }
+          }
+          if ((m in ERP.fv) || a.wipAvailable) { lastM = m; lastA = a; }
         });
-        if (cErp) { r.totalCost = Math.round(cost * 100) / 100; r.costFromErp = cErp; r.costRatio = 0; }
+        if (cErp) { r.totalCost = Math.round(cost * 100) / 100; r.costFromErp = cErp; }
         if (qErp) { r.fgQty = q; r.fgFromErp = qErp; }
+        if (vErp) { r.fgValue = Math.round(val * 100) / 100; r.fvFromErp = vErp; }
+        /* WIP 是期末快照：取期內最後一個月；ACC 沒有就用估算 */
+        if (!(r.wipAvailable && r.wipAmount != null) && lastM && !(lastA && lastA.wipAvailable && lastA.wipAmount != null) && (lastM in ERP.fv)) {
+          var k = wipRatio();
+          if (k) { r.wipAmount = Math.round(ERP.fv[lastM] * k * 100) / 100; r.wipFromErp = 1; }
+        }
+        if (cErp || vErp) {
+          var base = r.pv || r.fgValue;
+          r.costRatio = base ? r.totalCost / base : 0; r.ratioFromErp = 1;
+        }
       }
       return r;
     };
@@ -143,11 +191,11 @@
       }
       bar += '<div class="accb-row accb-note">' + T('可多選；再按一次取消。點表格某一列可切換上方的分析期間。', 'Multi-select; tap again to clear. Tap a row to analyse that period.') + ' ' +
         (ERP.ok ? T('ERP 欄＝VRT ERP 自動匯入：製造費用為「費用資料維護」20 科目合計（不含車縫直接人工）；入庫數量不含樣品。', 'ERP columns come from VRT ERP: overhead = 20 expense accounts (excludes direct sewing labour); FG qty excludes samples.') + ' ' +
-          T('2026 年以前沒有會計檔，入庫數量、製造成本改用 ERP 數字（標「ERP」）；2026 年起會計與 ERP 兩邊並列，可對照差異。', 'Before 2026 there are no ACC files, so FG qty and cost use ERP (marked "ERP"); from 2026 both are shown side by side.')
+          T('2026 年以前沒有會計檔：入庫數量、製造總成本（＝ERP 製造費用 20 科目）用 ERP 數字，標「ERP」；成品產值＝入庫數量 × ERP 發票單價、WIP＝產值 × 2026 年實際 WIP 比例，是模擬值，標「ERP 估」。2026 年起會計與 ERP 兩邊並列，可對照差異。', 'Before 2026 there are no ACC files: FG qty and total cost (= ERP overhead, 20 accts) use ERP, marked "ERP"; FG value = qty × ERP invoice price and WIP = value × 2026 WIP ratio are estimates, marked "ERP est.". From 2026 both are shown side by side.')
           : T('這台裝置還讀不到 VRT ERP 資料：先開一次 VRT ERP 讓它下載資料，再回來這頁。', 'VRT ERP data is not on this device yet: open VRT ERP once, then come back.')) + '</div></div>';
       var tb = typeof TIME_BUCKET !== 'undefined' ? TIME_BUCKET : '';
       var lab = function (b) { try { return timeBucketLabel(b, grain); } catch (e) { return b; } };
-      var erpTag = function () { return ' <small style="color:#2a7ab8" title="' + T('沒有會計檔，用 ERP 代替', 'No ACC file; ERP used') + '">ERP</small>'; };
+      var erpTag = function (est) { return ' <small style="color:#2a7ab8" title="' + (est ? T('ERP 模擬估算值', 'Estimated from ERP') : T('沒有會計檔，用 ERP 代替', 'No ACC file; ERP used')) + '">' + (est ? T('ERP 估', 'ERP est.') : 'ERP') + '</small>'; };
       var body = shown.slice().reverse().map(function (r) {
         var fgOk = !!r.fgAvailable, exOk = !!r.expenseAvailable;
         return '<tr class="accb-tr' + (r.bucket === tb ? ' selected-row' : '') + '" data-accb-bucket="' + E(r.bucket) + '">' +
@@ -155,16 +203,16 @@
           '<td class="num mono accb-erp">' + (r.erpOH == null ? none() : fmtM(r.erpOH) + (grain === 'year' && r.erpOHMonths < 12 ? ' <small>(' + r.erpOHMonths + T('個月', 'mo') + ')</small>' : '')) + '</td>' +
           '<td class="num mono accb-erp">' + (r.erpFgQty == null ? none() : fmtN(r.erpFgQty)) + '</td>' +
           '<td class="num mono">' + (fgOk || r.fgFromErp ? fmtN(r.fgQty) + (r.fgFromErp ? erpTag() : '') : miss()) + '</td>' +
-          '<td class="num mono">' + (fgOk ? fmtM(r.fgValue || 0) : miss()) + '</td>' +
-          '<td class="num mono">' + (r.wipAvailable && r.wipAmount != null ? fmtM(r.wipAmount) : none()) + '</td>' +
+          '<td class="num mono">' + (fgOk || r.fvFromErp ? fmtM(r.fgValue || 0) + (r.fvFromErp ? erpTag(1) : '') : miss()) + '</td>' +
+          '<td class="num mono">' + ((r.wipAvailable || r.wipFromErp) && r.wipAmount != null ? fmtM(r.wipAmount) + (r.wipFromErp ? erpTag(1) : '') : none()) + '</td>' +
           '<td class="num mono">' + ((exOk && r.totalCost) || r.costFromErp ? fmtM(r.totalCost) + (r.costFromErp ? erpTag() : '') : miss()) + '</td>' +
           '<td class="num mono">' + (exOk && r.pv ? fmtM(r.pv) : none()) + '</td>' +
-          '<td class="num mono">' + (!r.costRatio ? none() : (r.costRatio * 100).toFixed(1) + '%') + '</td></tr>';
+          '<td class="num mono">' + (!r.costRatio ? none() : (r.costRatio * 100).toFixed(1) + '%' + (r.ratioFromErp ? erpTag() : '')) + '</td></tr>';
       }).join('');
       var th = function (s, num) { return '<th' + (num ? ' class="num"' : '') + '>' + s + '</th>'; };
       var tr_ = typeof tr === 'function' ? tr : function (k) { return k; };
       return bar + '<div class="table-wrap time-table"><table class="data-table"><thead><tr>' +
-        th(tr_('bucket')) + th(T('ERP 製造費用（20 科目）', 'ERP overhead (20 accts)'), 1) + th(T('ERP 入庫數量', 'ERP FG qty'), 1) +
+        th(tr_('bucket')) + th(T('製造費用（ERP，20 科目）', 'Overhead (ERP, 20 accts)'), 1) + th(T('入庫數量（ERP）', 'FG qty (ERP)'), 1) +
         th(tr_('fgQty'), 1) + th(tr_('fgValue'), 1) + th(tr_('wipAmount'), 1) + th(tr_('factoryCost'), 1) + th(tr_('reportedPV'), 1) + th(tr_('costRatio'), 1) +
         '</tr></thead><tbody>' + (body || '<tr><td colspan="9" style="text-align:center;color:#8a98a6">' + T('篩選後沒有資料，請按「全部」', 'Nothing matches; tap All') + '</td></tr>') + '</tbody></table></div>';
     };
