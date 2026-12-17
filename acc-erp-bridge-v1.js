@@ -177,9 +177,16 @@
       '.accb-kpi{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:-4px 0 14px;padding:10px 14px;border-radius:12px;background:#fff8e6;border:1px solid #efd99a;font-size:13px;color:#4a3b12}';
     document.head.appendChild(css);
 
-    loadErp().then(function () {
-      try { if (typeof PAGE !== 'undefined' && PAGE === 'time') render(); } catch (e) {}
-    });
+    /* 剛開頁時 VRT ERP 可能還在讀同一個資料庫，第一次會讀不到：讀不到就間隔 1.5～24 秒重試 5 次，讀到後重畫 */
+    var tries = 0;
+    var attempt = function () {
+      loadErp().then(function () {
+        if (ERP.ok) { try { if (typeof PAGE !== 'undefined' && PAGE === 'time') render(); } catch (e) {} return; }
+        if (tries < 5) setTimeout(attempt, 1500 * Math.pow(2, tries++));
+      });
+    };
+    attempt();
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && !ERP.ok) { tries = 0; attempt(); } });
   }
 
   g.ACCErpBridge = { state: ERP, reload: loadErp };
