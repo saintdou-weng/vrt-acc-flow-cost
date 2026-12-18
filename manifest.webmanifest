@@ -1,0 +1,24 @@
+{
+  "id": "./learn/",
+  "name": "ACC Flow 學習與個人中心",
+  "short_name": "ACC Flow",
+  "description": "ACC Flow：知識學習、書庫、個人工具",
+  "lang": "zh-Hant",
+  "start_url": "./learn/index.html?view=learning&source=app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#102a43",
+  "theme_color": "#102a43",
+  "icons": [
+    {"src": "pwa/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "pwa/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "pwa/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "pwa/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "知識書庫", "url": "./learn/reference_library.html", "icons": [{"src": "pwa/icon-192.png", "sizes": "192x192"}]},
+    {"name": "個人管理", "url": "./learn/index.html?view=personal", "icons": [{"src": "pwa/icon-192.png", "sizes": "192x192"}]},
+    {"name": "ACC Flow 首頁", "url": "./index.html", "icons": [{"src": "pwa/icon-192.png", "sizes": "192x192"}]}
+  ]
+}
