@@ -1,0 +1,84 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>星座與生肖輪｜ACC Flow</title>
+<style>
+:root{color-scheme:dark;--bg:#111c2b;--ink:#fff0d4;--mute:#c1c9d7;--gold:#f5cf8d;--line:#45546a;--panel:#1b2a3d;--ring:#304668}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#293e59 0%,var(--bg) 54%);color:var(--ink);font:16px/1.65 system-ui,sans-serif}main{width:min(72rem,100%);margin:auto;padding:clamp(12px,4vw,42px)}a{color:var(--gold)}h1,h2,p{margin:0 0 .65rem}small,.muted{color:var(--mute)}.intro{max-width:75ch}.switch,.controls{display:flex;flex-wrap:wrap;gap:.55rem;margin:1rem 0}button{font:inherit;min-height:44px;cursor:pointer;border:1px solid var(--line);border-radius:.65rem;padding:.4em .8em;background:var(--panel);color:var(--ink)}button[aria-pressed=true]{background:var(--gold);color:#171c26;border-color:var(--gold);font-weight:700}:focus-visible{outline:3px solid #78e1ff;outline-offset:3px}.layout{display:grid;grid-template-columns:minmax(308px,1fr) minmax(260px,1fr);gap:clamp(.8rem,3vw,2rem);align-items:start}.panel{background:#17263af2;border:1px solid var(--line);border-radius:1.1rem;padding:clamp(.85rem,2.5vw,1.4rem)}.ring{width:min(430px,100%);aspect-ratio:1;position:relative;margin:.1rem auto .8rem}.ring:before,.ring:after{content:"";position:absolute;border-radius:50%;pointer-events:none}.ring:before{inset:9%;background:repeating-conic-gradient(from -15deg,#435777 0 1deg,#223650 1deg 30deg);border:1px solid #5b6d85}.ring:after{inset:27%;background:radial-gradient(circle,#2b415e,#142334);border:1px solid var(--line)}.node{z-index:2;position:absolute;transform:translate(-50%,-50%);display:grid;place-content:center;padding:0;width:clamp(42px,12%,57px);min-height:0;aspect-ratio:1;border-radius:50%;line-height:1.07;letter-spacing:-.05em;background:#263b59}.node b{font-size:1.12rem}.node small{font-size:.63rem;color:inherit}.center{position:absolute;z-index:1;inset:28%;display:grid;place-content:center;text-align:center;pointer-events:none}.center strong{font-size:clamp(1.4rem,6vw,2.5rem);line-height:1.18}.center small{font-size:.73rem}.info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;gap:.5rem}.metric{padding:.55rem .6rem;background:#263b54;border-radius:.55rem}.metric dt{color:var(--mute);font-size:.79rem}.metric dd{margin:0;font-weight:650}.lesson{margin-top:.9rem}.lesson legend{font-weight:700}.note{border-inline-start:3px solid var(--gold);padding:.5rem .75rem;color:var(--mute);background:#24364b}.quiz{margin-top:1rem}.quiz label{display:inline-flex;gap:.3rem;align-items:center;min-height:44px;margin-right:1rem}.quiz select{font:inherit;background:#25354a;border:1px solid #879bb3;color:var(--ink);border-radius:.5rem;padding:.25rem}[hidden]{display:none!important}@media(max-width:690px){.layout{grid-template-columns:minmax(0,1fr)}}
+</style></head><body><main><a href="../../index.html?view=personal">← ACC Flow 個人學習</a><h1>星座與生肖輪</h1><p class="intro muted">點圓盤上的圖示，觀察位置、符號與文化意義。性格與「運」是民俗或自我反思，不是科學測量、個人命運或保證。</p>
+<div class="switch" aria-label="學習主題"><button type="button" id="western">十二星座</button><button type="button" id="chinese">十二生肖</button></div>
+<div class="layout"><section class="panel" aria-label="十二位圓盤"><div class="ring" id="ring"></div><div class="controls"><button type="button" id="prev">← 前一個</button><button type="button" id="next">下一個 →</button></div><p class="muted" id="wheelHelp"></p></section>
+<section class="panel" aria-labelledby="detailTitle"><h2 id="detailTitle"></h2><p id="meaning"></p><dl class="info" id="metrics"></dl><p class="lesson" id="personality"></p><div class="lesson" aria-label="年齡階段反思"><strong>年齡階段與「運」的自我反思</strong><div class="controls" id="phases"></div><p id="reflection" class="note" aria-live="polite"></p></div>
+<div class="quiz" id="hours" hidden><strong>把時鐘換成地支</strong><br><label for="hour">時<select id="hour"></select></label><label for="minute">分<select id="minute"></select></label><button type="button" id="toHour">在輪上找時辰</button><p class="muted">只換算本地鐘點，不排四柱，也不上傳出生資料。</p></div></section></div>
+<section class="panel lesson"><details><summary>曆法界線、記憶法與來源</summary><div id="guide"></div><ul><li><a href="https://www.hko.gov.hk/tc/gts/time/stemsandbranches.htm">香港天文台：天干地支、紀月與十二時辰</a></li><li><a href="https://www.hko.gov.hk/en/gts/time/12animals.htm">香港天文台：生肖與十二地支</a></li><li><a href="https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/2024e.pdf">香港天文台：2024 公曆農曆對照</a></li><li><a href="https://www.si.edu/spotlight/year-of-the-dragon">史密森尼學會：龍年與龍的文化意象</a></li><li><a href="https://www.nasa.gov/space-science-and-astrobiology-at-ames/interesting-fact-of-the-month-current/interesting-fact-of-the-month-2020/">NASA：占星黃道十二宮的歷史與角度</a>；<a href="https://spaceplace.nasa.gov/constellations/en/">NASA：星座與占星的不同</a></li></ul></details></section>
+<noscript>請啟用 JavaScript 操作圓盤。生肖順序：鼠、牛、虎、兔、龍、蛇、馬、羊、猴、雞、狗、豬。</noscript>
+</main><script>
+'use strict';
+const west=[
+['牡羊座','牡羊','♈','Aries','公羊','春分起點：開創與行動','直接、有衝勁','先完成一個小目標','為新的計畫訂一個停損點','把勇氣與經驗分享給晚輩'],
+['金牛座','金牛','♉','Taurus','公牛','耕作、耐心與穩定','務實、重視舒適','練習累積，而不是急著見效','檢查日常習慣是否支持長期目標','用熟悉的節奏嘗試一件新事'],
+['雙子座','雙子','♊','Gemini','雙胞胎','雙面視角、好奇與溝通','靈活、愛交流','練習把新知用自己的話說一次','讓溝通減少誤解，而不只增加資訊','和不同世代交換故事'],
+['巨蟹座','巨蟹','♋','Cancer','螃蟹','保護、家園與歸屬','細膩、重感情','辨認自己的感受與界線','照顧家人時也安排自己的休息','建立願意相互照應的生活圈'],
+['獅子座','獅子','♌','Leo','獅子','舞台、光芒與創意','熱情、喜歡表達','找一個能展示作品的小舞台','讓團隊成員也有表現機會','用鼓勵傳承，而不是替人決定'],
+['處女座','處女','♍','Virgo','持穗少女','整理、辨識與改進','細心、重細節','用清單整理最容易漏掉的事','選一項真的值得精修的流程','允許小瑕疵，保留做事的樂趣'],
+['天秤座','天秤','♎','Libra','天秤','公平、權衡與關係','善協調、會比較','做選擇前寫出兩個取捨','表達需求，不讓和諧掩蓋問題','維持自在且互惠的人際關係'],
+['天蠍座','天蠍','♏','Scorpio','蠍子','深度、界線與轉變','專注、重信任','把精力留給能長期投入的興趣','面對變動，先定義想保護的原則','整理生命經驗中可傳承的部分'],
+['射手座','射手','♐','Sagittarius','弓箭手','遠行、學習與探索','開放、嚮往自由','為探索安排安全的試做範圍','替長途計畫預留調整空間','繼續學一項真正好奇的技能'],
+['摩羯座','摩羯','♑','Capricorn','海羊','紀律、責任與長程目標','耐心、重承諾','先養成一個可持續的習慣','分階段檢查目標與負擔是否平衡','把做事方法交給需要的人'],
+['水瓶座','水瓶','♒','Aquarius','持水者','創新、群體與獨立觀點','好發想、愛獨立思考','把一個點子做成小實驗','用新的方法解決共同困擾','和志同道合的人保持聯繫'],
+['雙魚座','雙魚','♓','Pisces','雙魚','想像、感受與同理','有想像力、容易共情','用寫作或畫圖整理感受','幫助他人時記得照顧自己的界線','用藝術、散步或對話保留創造力']];
+const east=[
+['鼠','子','🐭','敏捷與機變','觀察細、反應快','把好奇變成持續練習','先掌握資訊再決定','分享省力的做事方法'],
+['牛','丑','🐮','耕作與耐力','踏實、重承諾','用固定時間建立基本功','有節奏地分配體力與責任','接受分工，讓生活更從容'],
+['虎','寅','🐯','威勢與勇氣','果斷、敢試','選一件值得挑戰的事','勇氣和風險評估一起用','把經驗變成鼓勵而非要求'],
+['兔','卯','🐰','溫和與機敏','細膩、友善','學會用清楚的語氣拒絕','在安心和嘗試之間找平衡','保留自在的朋友與節奏'],
+['龍','辰','🐲','祥瑞、雨水與生命力','有志氣、喜歡推動大事','把理想拆成一個可完成的小作品','把膽識配上規劃與交棒','用見識和提攜支持下一代'],
+['蛇','巳','🐍','觀察與蛻變','冷靜、有洞察','練習多看一眼再下結論','保留重新調整的空間','將沉澱的見識整理分享'],
+['馬','午','🐴','奔馳與開拓','活躍、喜歡自主','嘗試好奇的事，也練習收尾','保留空間但不忘承諾','選自己喜歡的步調活動'],
+['羊','未','🐑','溫厚與互助','重合作、善體察','讓喜好和才能一起長大','照顧關係也照顧自己的需求','維持互相支持的朋友圈'],
+['猴','申','🐵','機巧與學習','靈活、擅長變通','用小實驗動手驗證點子','選能真正改善事情的新方法','保持玩心並把技巧教出去'],
+['雞','酉','🐔','報時與警醒','守時、重條理','練習用簡單方法安排時間','先改善重要而非只是顯眼的細節','保留規律但不必事事完美'],
+['狗','戌','🐶','守護與信義','可靠、看重公平','從一個小承諾練習負責','相信伙伴，也讓關係有界線','照顧相互信任的朋友圈'],
+['豬','亥','🐷','富足與質樸','隨和、重生活品質','尋找不用攀比的快樂','讓享受、儲備和健康取得平衡','珍惜可分享的日常小事']];
+const stems=[...'甲乙丙丁戊己庚辛壬癸'],months=['正月','二月','三月','四月','五月','六月','七月','八月','九月','十月','冬月','臘月'],elements=['火','土','風','水'];
+const phases=['少年','中年','老年'];
+const $=id=>document.getElementById(id);
+const mod=(n,d)=>((n%d)+d)%d;
+function hourIndex(h,m=0){return Math.floor(mod(h*60+m+60,1440)/120)}
+function shi(i){return String(mod(23+2*i,24)).padStart(2,'0')+':00–'+String(mod(25+2*i,24)).padStart(2,'0')+':00'}
+function cycleYear(y){return stems[mod(y-1984,10)]+east[mod(y-1984,12)][1]}
+function e(kind,content){const b=document.createElement(kind);if(content)b.textContent=content;return b}
+let mode=location.hash==='#chinese'?'chinese':'western',idx=mode==='chinese'?4:0,age=0,nodes=[];
+const guideW='此輪以春分點 0° 為牡羊宮，順行每宮 30°。它畫的是占星分區，不是今日天空中等寬的天文星座，也不是出生交界日精算法。口訣：羊牛雙蟹、獅處秤蠍、射羯瓶魚。';
+const guideC='子鼠為第一位，年支每 12 年重複一次，與 10 天干合成 60 年。農曆正月以寅順數至臘月丑；八字紀月常按節氣（如立春起寅月），不可把標示的農曆月份直接當成月柱。民俗生肖通常以農曆新年換年，有些命理流派以立春換年，不可只看公曆年份。例：香港天文台曆表 2024/2/10 是甲辰年農曆正月初一；2/4 是立春。';
+for(let i=0;i<24;i++){const o=e('option',String(i).padStart(2,'0'));o.value=i;$('hour').append(o)}
+for(let i=0;i<60;i++){const o=e('option',String(i).padStart(2,'0'));o.value=i;$('minute').append(o)}
+function renderRing(){
+ const ring=$('ring'),c=e('div');c.className='center';c.setAttribute('aria-hidden','true');c.append(e('strong'),e('small'));ring.replaceChildren(c);
+ nodes=(mode==='western'?west:east).map((d,i)=>{
+  const b=e('button');b.type='button';b.className='node';b.style.left=(50+39*Math.sin(i*Math.PI/6))+'%';b.style.top=(50-39*Math.cos(i*Math.PI/6))+'%';
+  b.append(e('b',d[2]),e('small',d[1]));b.setAttribute('aria-label',(i+1)+' '+d[0]);b.onclick=()=>pick(i);ring.append(b);return b;
+ });
+ ring.onkeydown=ev=>{const i=nodes.indexOf(ev.target);const d=({ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1})[ev.key];if(i>=0&&d){ev.preventDefault();pick(i+d);nodes[idx].focus()}};
+}
+function metric(label,value){const d=e('div');d.className='metric';d.append(e('dt',label),e('dd',value));return d}
+function show(){
+ const w=mode==='western',d=(w?west:east)[idx];
+ for(const n of ['western','chinese'])$(n).setAttribute('aria-pressed',n===mode);
+ for(const [i,b] of nodes.entries())b.setAttribute('aria-pressed',i===idx);
+ const c=$('ring').querySelector('.center');c.children[0].textContent=d[2];c.children[1].textContent=d[0];
+ $('detailTitle').textContent=(idx+1)+'｜'+d[0]+(w?' '+d[3]:'（'+d[1]+'）');
+ $('meaning').textContent=(w?d[4]+' · '+d[5]:d[3]);
+ $('personality').textContent='常見民俗性格聯想：'+(w?d[6]:d[4])+'。這不是人格測驗。';
+ $('metrics').replaceChildren(...(w?[metric('輪上位置',idx*30+'°–'+(idx+1)*30+'°'),metric('占星元素',elements[idx%4])]:[metric('地支／時辰',d[1]+'時 '+shi(idx)),metric('農曆紀月對照',months[mod(idx-2,12)]),metric('例年（看實際換年界線）',[1996+idx,2008+idx,2020+idx].map(y=>y+' '+cycleYear(y)).join('、')),metric('輪上位置','第 '+(idx+1)+' 位')]));
+ $('wheelHelp').textContent=w?'從上方牡羊宮開始，每 30° 一格，順時針。按方向鍵也可逐項選擇。':'從上方子鼠開始，順時針唸一圈。要找龍，按第 5 位辰。';
+ $('guide').textContent=w?guideW:guideC;
+ $('hours').hidden=w;
+ $('reflection').textContent=phases[age]+'：'+d[(w?7:5)+age]+'。這是可選的反思題，不是該年齡的預言。';
+ for(const [i,b] of Array.from($('phases').children).entries())b.setAttribute('aria-pressed',i===age);
+}
+function pick(n){idx=mod(n,12);show()}
+function setMode(n,write=true){if(n!==mode){mode=n;idx=mode==='chinese'?4:0;renderRing()}if(write)history.replaceState(null,'','#'+mode);show()}
+for(const n of ['western','chinese'])$(n).onclick=()=>setMode(n);
+$('prev').onclick=()=>pick(idx-1);$('next').onclick=()=>pick(idx+1);
+$('phases').append(...phases.map((p,i)=>{const b=e('button',p);b.type='button';b.onclick=()=>{age=i;show()};return b}));
+$('toHour').onclick=()=>pick(hourIndex(Number($('hour').value),Number($('minute').value)));
+addEventListener('hashchange',()=>setMode(location.hash==='#chinese'?'chinese':'western',false));
+renderRing();show();
+</script></body></html>
