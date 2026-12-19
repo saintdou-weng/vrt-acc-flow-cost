@@ -857,12 +857,14 @@ window.addEventListener('pageshow',event=>{if(event.persisted&&SETTINGS.gasUrl&&
   let inFrame=false;try{inFrame=window.top!==window.self}catch(_){inFrame=true}
   const EMBED=q.get('embed')==='psjerp'||inFrame;
   const LEGACY=q.get('legacy')==='1';
-  // Reorder only embedded finance navigation; standalone homes are unchanged.
+  // Finance navigation is independent from the standalone card order.
   if(q.get('embed')==='psjerp'){
     const nav=document.getElementById('mainNav');
     if(nav){
       document.documentElement.setAttribute('data-vrt-local-menu-order','');
       nav.setAttribute('data-vrt-menu-order','acc-flow-finance-embedded');
+      const dock=document.createElement('div');
+      dock.dataset.vrtCompactDock='';dock.dataset.vrtMenuDock='acc-flow-finance-embedded';nav.before(dock);
       nav.querySelectorAll(':scope > button.nav-btn[data-page]').forEach(button=>{
         if(/^(overview|wip|fg|expense|time|cross|anomaly|history)$/.test(button.dataset.page)){
           button.setAttribute('data-vrt-menu-key',button.dataset.page);
@@ -897,7 +899,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted&&SETTINGS.gasUrl&&
     const zh=LANG!=='en'&&LANG!=='km';
     document.getElementById('appMain').innerHTML=`<div class="acc-moved-card"><h2>${zh?'學習・個人・工具':'Learning · Personal · Tools'}</h2>
       <div style="font-size:13px;opacity:.75">${zh?'這裡現在是學習與個人平台。上方按鈕可直接開各工具。':'This is now the learning and personal platform. Use the buttons above to open each tool.'}</div>
-      <div class="hub-tiles">
+      <div class="hub-tiles" data-vrt-home-nav="acc-flow">
         <a href="os/index.html?view=biz"><span>🏢</span>${zh?'企業營運中心':'Business OS'}<small>${zh?'酒店、咖啡店、鞋廠、五金、超商':'Café, shoe, hardware, retail'}</small></a>
         <a href="os/index.html?view=law"><span>⚖️</span>${zh?'全球法規中心':'Global Law'}<small>${zh?'跨國法規、薪資、年假、合約':'Law, payroll, leave, contracts'}</small></a>
         <a href="os/index.html?view=edu"><span>🎓</span>${zh?'知識學習中心':'Knowledge OS'}<small>${zh?'課程、閱讀、語言':'Courses, reading, languages'}</small></a>
@@ -917,5 +919,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted&&SETTINGS.gasUrl&&
 <script src="os/acc-menu.js" defer></script>
 <script src="https://saintdou-weng.github.io/PSJERP/music.js?v=2.29" defer></script><!-- 2026-11-25 Paul：ACC Flow 也套用 ♪ 音樂＋🎨 調色盤／背景／3D 等設定（每個平台各自記住） -->
 <script src="https://saintdou-weng.github.io/ac-admin/shared/legible.js?v=1.2.0" async></script>
+<script src="shared/vrt-home-card-order-v1.js?v=20261219.4" defer></script>
+<script src="shared/vrt-compact-order-v1.js?v=20261219.4" defer></script>
 </body>
 </html>
