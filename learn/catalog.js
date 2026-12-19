@@ -26,6 +26,84 @@ window.AC_CATALOG = [
  "search": "無蝦米 嘸蝦米 部首 速打 注音 拼音 拆碼 Google"
 },
  {
+  "id": "personal-palm-study",
+  "group": "personal",
+  "icon": "🖐️",
+  "title": {
+   "zh": "3D 掌訣與手相",
+   "en": "3D Palm Study",
+   "km": "បាតដៃ 3D"
+  },
+  "desc": {
+   "zh": "可旋轉手掌，點指節查地支、月份、時辰，學天干八卦和掌紋民俗。",
+   "en": "Rotate a 3D hand and explore branch mnemonics, trigrams, and palmistry folklore.",
+   "km": "3D Palm Study"
+  },
+  "links": [
+   {
+    "label": {
+     "zh": "開始學習",
+     "en": "Open lesson",
+     "km": "បើក"
+    },
+    "url": "apps/personal/palm-study.html?v=20261220.1"
+   }
+  ],
+  "search": "手相 掌紋 掌訣 地支 天干 八卦 算卦 掐指"
+ },
+ {
+  "id": "personal-western-zodiac",
+  "group": "personal",
+  "icon": "♈",
+  "title": {
+   "zh": "十二星座",
+   "en": "Western Zodiac",
+   "km": "រាសីទាំង ១២"
+  },
+  "desc": {
+   "zh": "點選星座輪盤，看順序、符號、日期和民俗性格、運勢解讀。",
+   "en": "Explore sign order, icons, dates and traditional interpretations.",
+   "km": "Western Zodiac"
+  },
+  "links": [
+   {
+    "label": {
+     "zh": "開始學習",
+     "en": "Open lesson",
+     "km": "បើក"
+    },
+    "url": "apps/personal/zodiac-study.html?v=20261220.1#western"
+   }
+  ],
+  "search": "占星 星座 輪盤 運勢 生日 性格"
+ },
+ {
+  "id": "personal-chinese-zodiac",
+  "group": "personal",
+  "icon": "🐉",
+  "title": {
+   "zh": "十二生肖與時辰",
+   "en": "Chinese Zodiac",
+   "km": "ឆ្នាំទាំង ១២"
+  },
+  "desc": {
+   "zh": "點選生肖和時辰，查地支、出生年月對照及少中晚年民俗說法。",
+   "en": "Explore the animals, earthly branches, hours and folk readings for life stages.",
+   "km": "Chinese Zodiac"
+  },
+  "links": [
+   {
+    "label": {
+     "zh": "開始學習",
+     "en": "Open lesson",
+     "km": "បើក"
+    },
+    "url": "apps/personal/zodiac-study.html?v=20261220.1#chinese"
+   }
+  ],
+  "search": "生肖 龍 時辰 出生 年份 農曆 少年 中年 老年 運"
+ },
+ {
   "id": "learning0",
   "group": "learning",
   "icon": "🧵",
