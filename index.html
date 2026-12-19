@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="description" content="VRT WIP, finished goods and factory expense analytics">
-  <title>VRT Flow & Cost Analytics</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#102a43"><link rel="icon" type="image/png" href="pwa/favicon-64.png"><link rel="apple-touch-icon" href="pwa/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ACC Flow"><script src="pwa/pwa.js" defer></script>
+  <title>PSJ Flow &amp; Cost Analytics</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#102a43"><link rel="icon" type="image/png" href="pwa/favicon-64.png"><link rel="apple-touch-icon" href="pwa/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ACC Flow"><script src="pwa/pwa.js" defer></script>
   <style>:root{
   --navy:#102a43;--navy2:#183f67;--blue:#0f6db2;--sky:#e9f5ff;
   --gold:#d2a832;--green:#16866b;--red:#c64242;--orange:#d8771e;
@@ -80,7 +80,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
 <body>
   <header class="app-header">
     <div class="header-row">
-      <div class="logo">VRT</div>
+      <div class="logo">PSJ</div>
       <div class="brand">
         <div class="brand-title" data-i="brandTitle">在製品・成品・工廠費用分析</div>
         <div class="brand-sub">Vantage River Textiles · <span data-i="brandSub">智慧匯入與跨表稽核</span><span class="version">v1.8.2</span></div>
@@ -101,6 +101,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
         <button id="gitBtn" title="Git">⌘ Git</button>
         <button id="settingsBtn" title="Settings">⚙</button>
       </div>
+      <span data-acc-palette-dock></span>
       <div class="lang-switch" aria-label="Language">
         <button data-lang="zh" class="on">中</button><button data-lang="en">EN</button><button data-lang="km">ខ្មែរ</button>
       </div>
@@ -893,7 +894,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted&&SETTINGS.gasUrl&&
   const _render=render;
   render=function(){
     window.__accReady=true;
-    if(!EMBED&&!LEGACY){try{const z=LANG!=='en'&&LANG!=='km';document.querySelector('.brand-title').textContent=z?'ACC Flow｜學習・個人・工具':'ACC Flow · Learning · Personal · Tools';document.querySelector('[data-i="brandSub"]').textContent=z?'學習中心與個人平台':'Learning & personal hub';document.title='ACC Flow｜學習・個人・工具'}catch(_){}}
+    if(!EMBED&&!LEGACY){try{const z=LANG!=='en'&&LANG!=='km';document.querySelector('.brand-title').textContent=z?'ACC Flow｜學習・個人・工具':'ACC Flow · Learning · Personal · Tools';document.querySelector('[data-i="brandSub"]').textContent=z?'學習中心與個人平台':'Learning & personal hub';document.title='PSJ · ACC Flow｜學習・個人・工具'}catch(_){}}
     if(EMBED||LEGACY||PAGE==='tool')return _render.apply(this,arguments);
     try{updateNavCounts()}catch(_){}
     const w=document.getElementById('smartImportWrap');if(w){w.classList.add('hidden','acc-moved')}
@@ -911,13 +912,13 @@ window.addEventListener('pageshow',event=>{if(event.persisted&&SETTINGS.gasUrl&&
         <a href="learn/index.html?view=tools"><span>🧰</span>${zh?'工具':'Tools'}<small>${zh?'薪資、合約、旅遊、AI…':'Payroll, contracts, travel, AI…'}</small></a>
         <a href="modules/language-learning.html"><span>🌏</span>${zh?'語言學習':'Languages'}<small>${zh?'柬、泰、越、日、西…':'Khmer, Thai, Vietnamese…'}</small></a>
       </div>
-      <div class="erp-note">${zh?'💰 會計（WIP／成品入庫／製造費用）已改在 VRT ERP › 財務：':'💰 Accounting (WIP / FG / factory expense) now lives in VRT ERP › Finance: '}<a href="${target()}">${zh?'前往 VRT ERP 財務 →':'Open VRT ERP Finance →'}</a></div></div>`;
+      <div class="erp-note">${zh?'💰 會計（WIP／成品入庫／製造費用）已改在 PSJERP › 財務：':'💰 Accounting (WIP / FG / factory expense) now lives in PSJERP › Finance: '}<a href="${target()}">${zh?'前往 PSJERP 財務 →':'Open PSJERP Finance →'}</a></div></div>`;
     if(q.get('page')||q.get('module')){setTimeout(()=>{location.href=target()},1200)}
   };
 })();
 </script>
 <script src="acc-erp-bridge-v1.js?v=20261217f" defer></script><!-- 2026-12-17 Paul：時間分析接 VRT ERP 製造費用／入庫數量＋年月多選篩選 -->
-<script src="os/acc-menu.js" defer></script>
+<script src="os/acc-menu.js?v=20261220.4" defer></script>
 <script src="https://saintdou-weng.github.io/PSJERP/music.js?v=2.29" defer></script><!-- 2026-11-25 Paul：ACC Flow 也套用 ♪ 音樂＋🎨 調色盤／背景／3D 等設定（每個平台各自記住） -->
 <script src="https://saintdou-weng.github.io/ac-admin/shared/legible.js?v=1.2.0" async></script>
 <script src="shared/vrt-home-card-order-v1.js?v=20261219.7" defer></script>
