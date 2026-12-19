@@ -1,5 +1,31 @@
 window.AC_CATALOG = [
  {
+ "id": "personal-boshiamy",
+ "group": "personal",
+ "icon": "⌨️",
+ "title": {
+  "zh": "無蝦米學習",
+  "en": "Boshiamy Practice",
+  "km": "Boshiamy Practice"
+ },
+ "desc": {
+  "zh": "部首、注音拼音、拆字、二三字速打與個人碼表。",
+  "en": "Radicals, pronunciation, decomposition and typing drills.",
+  "km": "Chinese typing practice"
+ },
+ "links": [
+  {
+   "label": {
+    "zh": "開啟",
+    "en": "Open",
+    "km": "បើក"
+   },
+   "url": "apps/personal/boshiamy.html"
+  }
+ ],
+ "search": "無蝦米 嘸蝦米 部首 速打 注音 拼音 拆碼 Google"
+},
+ {
   "id": "learning0",
   "group": "learning",
   "icon": "🧵",
