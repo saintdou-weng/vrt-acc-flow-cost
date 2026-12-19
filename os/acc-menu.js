@@ -96,12 +96,16 @@
   const match=(href)=>{try{const u=new URL(href),p=new URL(location.href),params=q=>[...q.searchParams].filter(([k])=>k!=='v'&&k!=='source'&&k!=='vrtos').sort();return u.origin===p.origin&&u.pathname===p.pathname&&JSON.stringify(params(u))===JSON.stringify(params(p))&&(u.hash?u.hash===p.hash:true)}catch(_){return false}};
   const groupKeys=GROUPS.map(g=>g.id), panelUI={editing:false};
   function addPalette(){
-    const d=D.querySelector('[data-acc-palette-dock]'), native=D.getElementById('vpBtn');
+    const native=D.getElementById('vpBtn');let d=D.querySelector('[data-acc-palette-dock]');
+    if(!d&&native&&/\/vrt-acc-flow-cost\/modules\//.test(location.pathname)){
+      const heading=D.querySelector('body > header:not(#accMenu header), body > main > header, body > .app > header');
+      if(heading){d=e('span');d.setAttribute('data-acc-palette-dock','');heading.append(d);}
+    }
     if(!d||!native||d.querySelector('.am-top-palette'))return false;
     const b=button('🎨',ev=>{ev.stopPropagation();if(window.vrtPalette&&typeof window.vrtPalette.open==='function')window.vrtPalette.open(b);else native.click()},label('調色盤','Color palette'));b.title=label('調色盤','Color palette');b.className='am-top-palette';d.append(b);native.style.setProperty('display','none','important');return true;
   }
   function paletteReady(){
-    if(!D.querySelector('[data-acc-palette-dock]')||addPalette())return;
+    if((!D.querySelector('[data-acc-palette-dock]')&&!/\/vrt-acc-flow-cost\/modules\//.test(location.pathname))||addPalette())return;
     const obs=new MutationObserver(()=>{if(addPalette())obs.disconnect()});
     obs.observe(D.body,{childList:true,subtree:true});setTimeout(()=>obs.disconnect(),30000);
   }
