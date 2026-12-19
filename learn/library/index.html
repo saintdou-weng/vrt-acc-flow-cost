@@ -267,6 +267,8 @@ async function start(){
     const known=new Set(CAT.books.map(b=>b.id));tintin.forEach(b=>{if(!known.has(b.id))CAT.books.push(b)});
     CAT.updated='2026-12-13 16:54';
     CAT.books=CAT.books.filter(viewable);CAT.books.forEach(b=>{b.raw=b.title;b.title=tidy(TFIX[b.id]||toTrad(b.title));if(b.sr)b.sr=toTrad(b.sr);if(b.type==='img'&&b.sr&&b.sr!=='新增資料夾'&&/^第?\s*[0-9０-９一二三四五六七八九十百]+\s*[卷集話话冊册回]?$/.test(b.title))b.title=b.sr+' '+b.title});CAT.all=CAT.books;CAT.books=CAT.all.filter(b=>!HIDDEN.has(b.id));SERIES=null;render();
+    /* 2026-12-19：外部連結 ?open=書ID 直接打開那本（Tin Tin 書架用） */
+    {const op=new URLSearchParams(location.search).get('open');if(op&&book(op))openBook(op)}
     /* 2026-12-16 Paul（做法 B）：精華直接從雲端（Drive 精華資料夾，經書庫 GAS 的 lib=sums）讀，不再每週由 Claude 同步 summaries.js；讀不到就照舊用 summaries.js。 */
     api('lib=sums').then(r=>{if(!r||!r.ok||!r.sums)return;const OLD=window.LIB_SUMS||{},T=x=>typeof x==='string'?toTrad(x):Array.isArray(x)?x.map(T):(x&&typeof x==='object')?Object.fromEntries(Object.entries(x).map(([k,v])=>[k,T(v)])):x;
      const add=Object.keys(r.sums).filter(id=>!OLD[id]).sort((a,b)=>String(r.sums[b].at||'').localeCompare(String(r.sums[a].at||'')));if(!add.length)return;
