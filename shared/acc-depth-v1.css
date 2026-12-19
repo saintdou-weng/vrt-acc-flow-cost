@@ -1,0 +1,45 @@
+/* ACC Flow native palette depth support. Controls keep the native palette's own
+   preferences, colors, material and background; only these ACC launcher surfaces
+   are marked visually. No rules apply to the embedded financial interface. */
+@layer accPaletteDepth {
+html:is([data-psj-learn-layout],.acc-hub) body :is(.ac-wrap,.acc-moved-card) :is(.ac-card,.ac-kpi,.hub-tiles[data-vrt-home-nav="acc-flow"]>a):not([data-vt=off]):not([data-fx=off]),
+html:is([data-psj-learn-layout],.acc-hub) body :is(.ac-wrap,.acc-hub #appMain) > .acc-moved-card:not([data-vt=off]){--acc-depth-seam:rgb(28 45 78 / .44);}
+html:is([data-psj-learn-layout],.acc-hub):not(.vp-flatb) body :is(.ac-header,.ac-wrap,#mainNav,.acc-moved-card,#accPalaceSettings) :is(button,.button,a.btn,a.hub-link,a.hub-back):not(#vpBtn):not([role=switch]):not([data-vt=off]):not([data-fx=off]):not(.vrt-drag-handle){
+ box-shadow:0 3px 0 rgb(29 44 73 / .44),0 6px 9px rgb(19 30 53 / .23),inset 0 1px 0 rgb(255 255 255 / .80),inset 0 -1px 0 rgb(25 37 61 / .22)!important;
+}
+html:is([data-psj-learn-layout],.acc-hub).vp-flatb body :is(.ac-header,.ac-wrap,#mainNav,.acc-moved-card,#accPalaceSettings) :is(button,.button,a.btn,a.hub-link,a.hub-back):not(#vpBtn):not([role=switch]):not([data-vt=off]):not([data-fx=off]):not(.vrt-drag-handle){
+ box-shadow:none!important;text-shadow:none!important;
+}
+html:is([data-psj-learn-layout],.acc-hub):not(.vp-flatc) body :is(.ac-wrap,.acc-moved-card) :is(.ac-card,.ac-kpi,.hub-tiles[data-vrt-home-nav="acc-flow"]>a):not([data-vt=off]):not([data-fx=off]),
+html:is([data-psj-learn-layout],.acc-hub):not(.vp-flatc) body :is(.ac-wrap,.acc-hub #appMain) > .acc-moved-card:not([data-vt=off]){
+ box-shadow:0 5px 0 var(--acc-depth-seam),0 11px 17px rgb(17 28 54 / .25),inset 0 1px 0 rgb(255 255 255 / .73),inset 0 -2px 0 rgb(25 43 72 / .17)!important;
+}
+html:is([data-psj-learn-layout],.acc-hub).vp-flatc body :is(.ac-wrap,.acc-moved-card) :is(.ac-card,.ac-kpi,.hub-tiles[data-vrt-home-nav="acc-flow"]>a):not([data-vt=off]):not([data-fx=off]),
+html:is([data-psj-learn-layout],.acc-hub).vp-flatc body :is(.ac-wrap,.acc-hub #appMain) > .acc-moved-card:not([data-vt=off]){
+ box-shadow:none!important;
+}
+html.vt-on:is([data-psj-learn-layout],.acc-hub) body :is(.ac-header,.ac-wrap,#mainNav,.acc-moved-card,#accPalaceSettings) :is(button,.button,a.btn,a.hub-link,a.hub-back):not(#vpBtn):not([role=switch]):not([data-vt=off]):not([data-fx=off]):not(.vrt-drag-handle){
+ background-color:var(--vt-b,currentColor)!important;
+ color:var(--vt-bt)!important;border-color:var(--vt-bd)!important;
+ background-image:var(--vt-tex,none),var(--vt-hl,none),var(--vt-gr,none)!important;
+ background-size:var(--vt-ts,auto),auto,auto!important;
+}
+html.vt-on.vp-flatb:is([data-psj-learn-layout],.acc-hub) body :is(.ac-header,.ac-wrap,#mainNav,.acc-moved-card,#accPalaceSettings) :is(button,.button,a.btn,a.hub-link,a.hub-back):not(#vpBtn):not([role=switch]):not([data-vt=off]):not([data-fx=off]):not(.vrt-drag-handle){
+ background-image:var(--vt-tex,none),var(--vt-gr,none)!important;background-size:var(--vt-ts,auto),auto!important;
+}
+html.vt-on:is([data-psj-learn-layout],.acc-hub) body :is(.ac-wrap,.acc-moved-card) :is(.ac-card,.ac-kpi,.hub-tiles[data-vrt-home-nav="acc-flow"]>a):not([data-vt=off]):not([data-fx=off]),
+html.vt-on:is([data-psj-learn-layout],.acc-hub) body :is(.ac-wrap,.acc-hub #appMain) > .acc-moved-card:not([data-vt=off]){
+ background-color:var(--vt-k)!important;
+ color:var(--vt-bt)!important;border-color:var(--vt-bd)!important;
+ background-image:var(--vt-tex,none),var(--vt-hl,none),var(--vt-grk,none)!important;
+ background-size:var(--vt-ts,auto),auto,auto!important;
+}
+html.vt-on.vp-flatc:is([data-psj-learn-layout],.acc-hub) body :is(.ac-wrap,.acc-moved-card) :is(.ac-card,.ac-kpi,.hub-tiles[data-vrt-home-nav="acc-flow"]>a):not([data-vt=off]):not([data-fx=off]),
+html.vt-on.vp-flatc:is([data-psj-learn-layout],.acc-hub) body :is(.ac-wrap,.acc-hub #appMain) > .acc-moved-card:not([data-vt=off]){
+ background-image:var(--vt-tex,none),var(--vt-grk,none)!important;background-size:var(--vt-ts,auto),auto!important;
+}
+@media print{
+html:is([data-psj-learn-layout],.acc-hub) body :is(.ac-header,.ac-wrap,#mainNav,.acc-moved-card,#accPalaceSettings) :is(button,.button,a.btn,a.hub-link,a.hub-back):not(#vpBtn):not([role=switch]):not([data-vt=off]):not([data-fx=off]):not(.vrt-drag-handle),html:is([data-psj-learn-layout],.acc-hub) body :is(.ac-wrap,.acc-moved-card) :is(.ac-card,.ac-kpi,.hub-tiles[data-vrt-home-nav="acc-flow"]>a):not([data-vt=off]):not([data-fx=off]),
+html:is([data-psj-learn-layout],.acc-hub) body :is(.ac-wrap,.acc-hub #appMain) > .acc-moved-card:not([data-vt=off]){box-shadow:none!important;}
+}
+}
