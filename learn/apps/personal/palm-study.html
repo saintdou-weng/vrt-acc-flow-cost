@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>立體掌上記憶圖｜ACC Flow</title>
+<style>
+:root{font:16px/1.55 system-ui,"Noto Sans TC",sans-serif;color:#f6ece0;background:#18151e;--gold:#f5d58c;--panel:#282333;--line:#56485e;--muted:#ddcbd9}*{box-sizing:border-box}body{margin:0}h1,h2,h3,p{margin:0}a{color:var(--gold)}button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:#342d40;border-radius:.55rem;padding:.45rem .72rem;min-height:42px}button:hover{border-color:var(--gold)}button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#241923;font-weight:750}button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #f5eab6;outline-offset:2px}.wrap{max-width:980px;margin:auto;padding:16px}.header{padding:12px 0 20px}.header h1{font-size:clamp(1.55rem,5vw,2.45rem);line-height:1.2;margin:8px 0}.header p,.muted{color:var(--muted)}.modes,.tools,.choices{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}.modes button{font-weight:680}.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start}.card,.stage,.references{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.stage{padding:8px}.stagegraph{position:relative;height:clamp(360px,103vw,475px);touch-action:pan-y;background:radial-gradient(ellipse at 50% 45%,#422f49 0%,#221b2e 62%,#211c29 100%);border-radius:9px;overflow:hidden}.stagegraph canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}.stagegraph canvas:active{cursor:grabbing}.hot{position:absolute;transform:translate(-50%,-50%);min-height:31px;min-width:31px;line-height:1;padding:2px 4px;border:1px solid #eee0bd;background:#241d30ee;color:#fff3d9;border-radius:100px;font-size:14px;z-index:2;touch-action:pan-y}.hot[hidden],[hidden]{display:none!important}.tools{justify-content:center;margin:8px 0 0}.tools button{min-width:48px}.tip{text-align:center;margin:7px 0 2px;color:var(--muted);font-size:.85rem}.choice-title{font-size:.89rem;margin:8px 0}.card h2{font-size:1.4rem;color:var(--gold);margin:8px 0}.card p{margin:8px 0}.detail{border-top:1px solid var(--line);padding-top:5px;margin-top:7px;min-height:8rem}.tag{display:inline-block;border:1px solid var(--line);border-radius:100px;padding:2px 8px;color:var(--gold);font-size:.82rem}.references{margin-top:14px}.references li{margin:7px 0}.references summary{cursor:pointer;font-weight:700}.nogfx{position:absolute;inset:12px;margin:auto;align-content:center;text-align:center;color:var(--muted)}@media(max-width:670px){.wrap{padding:11px}.layout{grid-template-columns:1fr}.stagegraph{height:clamp(340px,107vw,445px)}.modes button{padding:.35rem .52rem}}@media(max-width:390px){.hot{min-width:27px;min-height:27px;font-size:12px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head><body><main class="wrap"><header class="header"><a href="../../index.html?view=personal">← ACC Flow・個人學習</a><h1>立體掌上記憶圖</h1><p>點掌面的標記，在地支、生肖、節月、四季、時辰之間切換。先認位置，再練順序。</p></header>
+<nav class="modes" aria-label="學習主題" id="modes"></nav>
+<div class="layout"><section class="stage" aria-label="立體手掌模型"><div class="stagegraph" id="stage"><canvas id="palm" aria-label="原創立體掌模型，可左右轉動；下方也可使用選項" tabindex="0"></canvas><div class="nogfx" id="fallback" hidden>此瀏覽器未啟用繪圖，仍可用下方文字選項完整學習。</div></div><div class="tools"><button id="left" type="button" aria-label="往左轉">↶</button><button id="front" type="button">回正</button><button id="right" type="button" aria-label="往右轉">↷</button></div><p class="tip">滑動空白處可旋轉；用鍵盤左右鍵也能操作。</p></section>
+<section class="card" aria-label="課程說明"><div id="overview"></div><div id="choices" class="choices" aria-label="可點選項目"></div><article class="detail" id="detail" aria-live="polite"></article></section></div>
+<details class="references"><summary>用法、版本差異與參考</summary><p>掌面位置是這頁選用的示意記憶盤，不是算命或醫學診斷；不同流派未必採用相同掌位。節月、農曆月與西曆月不是同一套。</p><ul><li><a href="https://www.hko.gov.hk/en/gts/time/stemsandbranches.htm">香港天文台：天干地支、節月與時辰對照</a></li><li><a href="https://www.shidianguji.com/zh/book/SBCK001/chapter/1j66mqi4hq5np_9">《周易・說卦》：八卦取象及方位原文</a></li></ul></details><noscript><p>開啟 JavaScript 才能使用立體手掌與互動標記。</p></noscript>
+</main><script>
+
+"use strict";
+const $=id=>document.getElementById(id);
+const branches=Array.from("子丑寅卯辰巳午未申酉戌亥");
+const animals=Array.from("鼠牛虎兔龍蛇馬羊猴雞狗豬");
+const icons=["🐀","🐂","🐅","🐇","🐉","🐍","🐎","🐐","🐒","🐓","🐕","🐖"];
+const monthNames=["正月","二月","三月","四月","五月","六月","七月","八月","九月","十月","冬月","臘月"];
+const starts=["立春","驚蟄","清明","立夏","芒種","小暑","立秋","白露","寒露","立冬","大雪","小寒"];
+const seasons=["春","夏","秋","冬"];
+const hours=["23:00–01:00（跨午夜）","01:00–03:00","03:00–05:00","05:00–07:00","07:00–09:00","09:00–11:00","11:00–13:00","13:00–15:00","15:00–17:00","17:00–19:00","19:00–21:00","21:00–23:00"];
+const hoursShort=["23–1","1–3","3–5","5–7","7–9","9–11","11–13","13–15","15–17","17–19","19–21","21–23"];
+const places=["無名指下方的掌心","中指下方的掌心","食指下方的掌心","食指下段","食指中段","食指上段","中指上方","無名指上方","小指上段","小指中段","小指下段","小指下方的掌心"];
+const points=[[.31,-.40],[-.145,-.38],[-.56,-.36],[-.60,.29],[-.65,.75],[-.71,1.24],[-.20,1.57],[.32,1.43],[.81,1.06],[.77,.65],[.72,.24],[.66,-.44]];
+const fingerNames=["拇指","食指","中指","無名指","小指"];
+const fingerNotes=["這張地支記憶盤不固定放一支在拇指上。用拇指依序點其他指位，作為掐指數數的提醒。","這張圖的卯、辰、巳由近掌到指尖排列，食指下方掌心是寅。","中指上方標午，掌心對應位置是丑。","無名指上方標未，掌心對應位置是子。","由指尖往掌心依序申、酉、戌，小指下方掌心是亥。"];
+const fingerPts=[[-1.14,.17],[-.71,1.37],[-.20,1.68],[.32,1.52],[.81,1.12]];
+const palmLines=[
+ ["生命線","繞拇指根部彎下的一條。民俗手相常把它作為生活活力與變化的象徵；不能看出壽命或身體健康。",[[-.59,-.04],[-.41,-.24],[-.39,-.48],[-.43,-.70],[-.34,-.95]]],
+ ["智慧線","橫過掌心中段的一條。民俗說法常連結思考方式；不是智力測驗。",[[-.59,-.12],[-.32,-.12],[-.07,-.18],[.25,-.28],[.59,-.38]]],
+ ["感情線","靠近四指根部、在掌心較高的位置。民俗說法將它連結情感表達；不能據此判定關係結果。",[[-.42,.10],[-.12,.23],[.18,.17],[.47,.13],[.68,.20]]],
+ ["命運線","掌心中央朝中指方向的一條，部分人在真實手掌並不明顯。民俗說法常聯想責任和人生方向，不是運勢預測。",[[.12,-.99],[.09,-.75],[.03,-.47],[.01,-.22],[.08,.09]]]];
+const linePts=[[-.42,-.67],[.33,-.29],[.43,.12],[.10,-.81]];
+const stems=Array.from("甲乙丙丁戊己庚辛壬癸");
+const stemEl=Array.from("木火土金水");
+const gua=[
+ ["坎","☵","水","北","險陷"],["艮","☶","山","東北","止"],["震","☳","雷","東","動"],["巽","☴","風","東南","入"],["離","☲","火","南","依附、明"],["坤","☷","地","西南","順"],["兌","☱","澤","西","喜悅"],["乾","☰","天","西北","健"]];
+const modes={
+ branch:["地支","先背四個對角：子（午夜）、午（正午）、卯（清晨）、酉（傍晚）。再沿掌面倒數或順數各三格。"],
+ animal:["生肖","把地支與生肖一起背：子鼠、丑牛、寅虎、卯兔；辰龍、巳蛇、午馬、未羊；申猴、酉雞、戌狗、亥豬。"],
+ month:["節月","從寅月起算第一個節月，然後順數十二支。表上月份是便於記誦的傳統月名提示，不表示農曆初一就是節月交界。"],
+ season:["四季","寅卯辰春、巳午未夏、申酉戌秋、亥子丑冬。每季三格，適合用手掌順著點。"],
+ hour:["時辰","先抓住子正午夜、午正中午，再記卯近清晨、酉近傍晚。每格兩小時，子時跨午夜。"],
+ fingers:["手指","點選五指。這裡說明手指在示意記憶盤的位置，不把手指長短或形狀當成性格、命運判定。"],
+ lines:["掌紋","點文字或掌上的標記切換線條。各家讀法、線條名稱和真實掌紋都可能不同。"],
+ stems:["十天干","五組每組兩個：甲乙木、丙丁火、戊己土、庚辛金、壬癸水。一路奇數位陽、偶數位陰。"],
+ bagua:["八卦","採《說卦》後天方位：上北，下南。這是獨立八卦盤，不把八卦硬配成唯一的指節或掌紋。"]
+};
+let mode="branch",active=0,yaw=0,pitch=0,sceneButtons=[],w=0,h=0,drawID=0;
+function monthIdx(i){return (i+10)%12}
+function branchLabels(i,m,short){
+ const mi=monthIdx(i),sn=seasons[Math.floor(mi/3)];
+ if(m==="animal")return short?icons[i]:animals[i];
+ if(m==="month")return short?String(mi+1):monthNames[mi];
+ if(m==="season")return short?branches[i]+"·"+sn:sn+"｜"+branches[i];
+ if(m==="hour")return short?hoursShort[i]:branches[i]+" "+hoursShort[i];
+ return branches[i];
+}
+function items(){
+ if(mode==="fingers")return fingerNames;
+ if(mode==="lines")return palmLines.map(it=>it[0]);
+ if(mode==="stems")return stems;
+ if(mode==="bagua")return gua.map(a=>a[1]+" "+a[0]);
+ return branches.map((_,i)=>branchLabels(i,mode,false));
+}
+function group(){return ["branch","animal","month","season","hour"].includes(mode)}
+function detailHTML(){
+ if(group()){
+  const i=active,m=monthIdx(i);
+  return '<span class="tag">第 '+(i+1)+'／12 支</span><h2>'+branches[i]+'・'+icons[i]+animals[i]+'</h2><p>掌位：'+places[i]+'。</p><p>時辰：<strong>'+hours[i]+'</strong><br>節月次序：第 '+(m+1)+' 月（'+monthNames[m]+'提示；由'+starts[m]+'起）<br>傳統季節：'+seasons[Math.floor(m/3)]+'季。</p><p class="muted">前一支 '+branches[(i+11)%12]+'　→　'+branches[i]+'　→　下一支 '+branches[(i+1)%12]+'</p>';
+ }
+ if(mode==="fingers")return '<span class="tag">手指定位</span><h2>'+fingerNames[active]+'</h2><p>'+fingerNotes[active]+'</p>';
+ if(mode==="lines")return '<span class="tag">民俗象徵</span><h2>'+palmLines[active][0]+'</h2><p>'+palmLines[active][1]+'</p>';
+ if(mode==="stems"){const p=active%2===0?"陽":"陰",q=stemEl[Math.floor(active/2)];return '<span class="tag">十天干第 '+(active+1)+' 位</span><h2>'+stems[active]+'｜'+p+q+'</h2><p>與 '+stems[active^1]+' 同屬'+q+'。干支配對由甲子開始，天干十循環、地支十二循環，合成六十組。</p><p class="muted">不把天干強行固定到某一根手指。</p>';}
+ const u=gua[active];return '<span class="tag">後天八卦</span><h2>'+u[1]+' '+u[0]+'｜'+u[2]+'</h2><p>方位：'+u[3]+'。常見卦德提示：'+u[4]+'。卦畫從下往上看；整線為陽，斷線為陰。</p><p class="muted">這是後天取象；先天排列另有一套。</p>';
+}
+function makeBtn(label,action){
+ const b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",action);return b;
+}
+function currentPoints(){
+ if(group())return points;
+ if(mode==="fingers")return fingerPts;
+ if(mode==="lines")return linePts;
+ if(mode==="bagua")return gua.map((_,i)=>[Math.sin(i*Math.PI/4)*1.01,.38+Math.cos(i*Math.PI/4)*1.27]);
+ return [];
+}
+function choose(i){
+ active=i;
+ $("detail").innerHTML=detailHTML();
+ [...$("choices").children].forEach((b,k)=>b.setAttribute("aria-pressed",String(k===i)));
+ sceneButtons.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===i)));
+ invalidate();
+}
+function setMode(next){
+ mode=next;
+ if(!group())active=0;
+ if(active>=items().length)active=0;
+ for(const b of $("modes").children)b.setAttribute("aria-pressed",String(b.dataset.key===next));
+ $("overview").innerHTML='<p class="muted">'+modes[next][1]+'</p><p class="choice-title">點選查看</p>';
+ $("choices").replaceChildren(...items().map((v,i)=>makeBtn(v,()=>choose(i))));
+ sceneButtons.forEach(b=>b.remove());sceneButtons=[];
+ currentPoints().forEach((p,i)=>{
+  const label=group()?branchLabels(i,mode,true):mode==="bagua"?gua[i][1]:mode==="lines"?String(i+1):fingerNames[i].slice(0,1);
+  const b=makeBtn(label,()=>choose(i));b.className="hot";
+  b.setAttribute("aria-label",items()[i]);$("stage").append(b);sceneButtons.push(b);
+ });
+ choose(active);
+}
+
+const min=Math.min,max=Math.max;
+const clamp=(x,a,b)=>min(b,max(a,x));
+function blend(a,b,k){const f=max(k-Math.abs(a-b),0)/k;return min(a,b)-f*f*k*.25}
+function ellipse(x,y,cx,cy,rx,ry){return (Math.hypot((x-cx)/rx,(y-cy)/ry)-1)*min(rx,ry)}
+function cap(x,y,x0,y0,x1,y1,r0,r1){
+ const dx=x1-x0,dy=y1-y0,t=clamp(((x-x0)*dx+(y-y0)*dy)/(dx*dx+dy*dy),0,1);
+ return Math.hypot(x-x0-t*dx,y-y0-t*dy)-(r0+(r1-r0)*t);
+}
+const forms=[
+ [0,-1.53,.01,-.95,.38,.45],
+ [-.55,-.48,-1.13,.17,.255,.145],
+ [-1.13,.17,-1.29,.40,.145,.12],
+ [-.50,.25,-.71,1.35,.198,.153],
+ [-.15,.31,-.20,1.68,.196,.161],
+ [.23,.31,.32,1.55,.186,.149],
+ [.62,.17,.83,1.11,.177,.128]
+];
+function dist(x,y){
+ let f=ellipse(x,y,-.01,-.35,.77,.91);
+ for(let i=0;i<forms.length;i++)f=blend(f,cap(x,y,...forms[i]),i<3?.17:.094);
+ return f;
+}
+function bend(x,y){return .028*Math.sin(y*1.5)+.02*x+.014*x*x*y}
+function depth(x,y,d,sign){
+ const profile=.223+.055*Math.exp(-Math.pow(y+.37,2)*2)-.042*clamp(y-.1,0,1);
+ return bend(x,y)+sign*profile*Math.sqrt(max(0,-d)/(max(0,-d)+.13));
+}
+function atSurface(x,y){return [x,y,depth(x,y,dist(x,y),1)+.017]}
+function clipped(p,q,r){
+ const src=[p,q,r],out=[];
+ for(let i=0;i<3;i++){
+  const a=src[i],b=src[(i+1)%3];if(a[2]<=0)out.push(a);
+  if((a[2]<=0)!==(b[2]<=0)){const t=a[2]/(a[2]-b[2]);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,0]);}
+ }
+ return out;
+}
+function mesh(){
+ const f=[],n=56,m=59,x0=-1.53,x1=1.07,y0=-1.95,y1=1.91,p=[];
+ for(let y=0;y<=m;y++){const row=[];for(let x=0;x<=n;x++){const X=x0+(x1-x0)*x/n,Y=y0+(y1-y0)*y/m;row.push([X,Y,dist(X,Y)]);}p.push(row);}
+ const write=(aa,bb,cc)=>{
+  const vs=clipped(aa,bb,cc);
+  for(let i=1;i<vs.length-1;i++)for(const sign of [1,-1]){
+   const path=(sign===1?[vs[0],vs[i],vs[i+1]]:[vs[0],vs[i+1],vs[i]]).map(([x,y,d])=>[x,y,depth(x,y,d,sign)]);
+   const [a,b,c]=path,U=b.map((x,k)=>x-a[k]),V=c.map((x,k)=>x-a[k]);
+   const normal=[U[1]*V[2]-U[2]*V[1],U[2]*V[0]-U[0]*V[2],U[0]*V[1]-U[1]*V[0]],l=Math.hypot(...normal);
+   if(l>.000001)f.push({path,n:normal.map(x=>x/l)});
+  }
+ };
+ for(let y=0;y<m;y++)for(let x=0;x<n;x++){const a=p[y][x],b=p[y][x+1],c=p[y+1][x+1],d=p[y+1][x];write(a,b,c);write(a,c,d);}
+ return f;
+}
+const view=$("palm"),stage=$("stage");let ctx=null,faces=[];
+try{ctx=view.getContext("2d",{alpha:true});if(ctx)faces=mesh();}catch(e){ctx=null;}
+const rect=()=>stage.getBoundingClientRect();
+function rot(p){
+ const [x,y,z]=p,c=Math.cos(yaw),s=Math.sin(yaw),v=Math.cos(pitch),u=Math.sin(pitch),
+       X=x*c+z*s,Z=-x*s+z*c;
+ return [X,y*v-Z*u,y*u+Z*v];
+}
+function project(p){
+ const [x,y,z]=rot(p),s=min(w/2.89,h/4.21);
+ return [w*.52+x*s,h*.485-y*s,z];
+}
+function resize(){
+ if(!ctx)return;const R=rect(),d=min(2,window.devicePixelRatio||1);
+ w=R.width;h=R.height;if(w<1||h<1)return;
+ view.width=Math.round(w*d);view.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);invalidate();
+}
+function invalidate(){if(drawID)return;drawID=requestAnimationFrame(()=>{drawID=0;renderScene();});}
+function path(points){
+ ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);
+}
+function renderScene(){
+ const pp=currentPoints();
+ if(!ctx){sceneButtons.forEach(b=>{b.hidden=true});return;}
+ if(w<1||h<1)return;
+ ctx.clearRect(0,0,w,h);
+ const display=[];
+ for(const {path:verts,n} of faces){
+  const p=verts.map(project);
+  const e=(p[1][0]-p[0][0])*(p[2][1]-p[0][1])-(p[1][1]-p[0][1])*(p[2][0]-p[0][0]);
+  if(e>-.008)continue;
+  const [X,Y,Z]=rot(n),L=clamp(-X*.37+Y*.35+Z*.83,0,1),edge=1-max(0,Z);
+  const a=verts[0],t=clamp((a[1]+1.92)/3.65,0,1);
+  const R=Math.round(103+91*L+15*t+6*edge),G=Math.round(53+67*L+33*t),B=Math.round(64+59*L+22*t);
+  display.push([p,(p[0][2]+p[1][2]+p[2][2])/3,"rgb("+R+","+G+","+B+")"]);
+ }
+ display.sort((a,b)=>a[1]-b[1]);ctx.lineWidth=.56;ctx.lineJoin="round";
+ for(const [p,z,colour] of display){path(p);ctx.closePath();ctx.fillStyle=colour;ctx.strokeStyle=colour;ctx.fill();ctx.stroke();}
+ const visible=Math.abs(yaw)<1.26;
+ if(visible&&group()){
+  ctx.save();ctx.strokeStyle="#f3d38ab0";ctx.lineWidth=1.3;ctx.setLineDash([4,5]);
+  const p=points.map(it=>project(atSurface(...it)));path(p.concat([p[0]]));ctx.stroke();ctx.restore();
+ }
+ if(visible&&mode==="lines"){
+  for(let i=0;i<palmLines.length;i++){
+   const p=palmLines[i][2].map(a=>project(atSurface(...a)));
+   ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);
+   for(let j=1;j<p.length-1;j++)ctx.quadraticCurveTo(p[j][0],p[j][1],(p[j][0]+p[j+1][0])/2,(p[j][1]+p[j+1][1])/2);
+   ctx.lineTo(p.at(-1)[0],p.at(-1)[1]);ctx.strokeStyle=i===active?"#fff0a8":"#602b46";ctx.lineWidth=i===active?3.3:1.5;ctx.stroke();
+  }
+ }
+ if(mode==="bagua"){
+  const p=pp.map(it=>project([it[0],it[1],.45]));ctx.save();ctx.strokeStyle="#f3d38ab0";ctx.lineWidth=1.5;path(p.concat([p[0]]));ctx.stroke();ctx.restore();
+ }
+ pp.forEach((p,i)=>{
+  const button=sceneButtons[i];if(!button)return;button.hidden=!visible&&mode!=="bagua";
+  const q=project(mode==="bagua"?[p[0],p[1],.45]:atSurface(...p));
+  button.style.left=clamp(q[0],16,w-16)+"px";button.style.top=clamp(q[1],16,h-16)+"px";
+ });
+}
+function turn(add){yaw=clamp(yaw+add,-1.64,1.64);invalidate();}
+["left","front","right"].forEach((id,i)=>$(id).addEventListener("click",()=>i===1?(yaw=pitch=0,invalidate()):turn(i===0?-.23:.23)));
+let grab=null;
+view.addEventListener("pointerdown",e=>{if(!ctx||e.button!==0)return;grab={id:e.pointerId,x:e.clientX,angle:yaw};try{view.setPointerCapture(e.pointerId);}catch(_){ }});
+view.addEventListener("pointermove",e=>{if(grab?.id!==e.pointerId)return;yaw=clamp(grab.angle+(e.clientX-grab.x)*.009,-1.64,1.64);invalidate();});
+for(const t of ["pointerup","pointercancel","lostpointercapture"])view.addEventListener(t,e=>{if(grab?.id===e.pointerId)grab=null;});
+view.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","Home"].includes(e.key)){e.preventDefault();if(e.key==="Home"){yaw=pitch=0;invalidate()}else turn(e.key==="ArrowLeft"?-.23:.23);}});
+for(const [key,[label]] of Object.entries(modes)){const b=makeBtn(label,()=>setMode(key));b.dataset.key=key;$("modes").append(b);}
+$("fallback").hidden=!!ctx;
+if(!ctx)for(const id of ["left","front","right"])$(id).disabled=true;
+if(ctx){if(typeof ResizeObserver==="function"){new ResizeObserver(resize).observe(stage);}else window.addEventListener("resize",resize);resize();}
+setMode("branch");
+</script></body></html>
