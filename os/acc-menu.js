@@ -178,7 +178,7 @@
     D.body.append(veil,panel);
     if(!(me&&me.hasAttribute('data-nobutton'))){btn=button('PSJ',open,label('主選單','Main navigation'));btn.title=label('主選單','Main navigation');btn.className='';btn.id='accMenuBtn';btn.setAttribute('aria-controls','accMenu');btn.setAttribute('aria-expanded','false');
       const topDock=/^\/vrt-acc-flow-cost\/(?:index\.html)?$/.test(location.pathname)&&!new URLSearchParams(location.search).has('legacy')?D.querySelector('.app-header .header-row'):null;
-      if(topDock){btn.classList.add('am-in-header');topDock.prepend(btn);}else D.body.append(btn);}
+      if(topDock){btn.textContent='☰';btn.classList.add('am-in-header');topDock.prepend(btn);}else D.body.append(btn);}
     D.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&panel.classList.contains('on'))close()});
     window.ACCMenu={open,close,groups:GROUPS};paletteReady();
   }
