@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4efe6">
-<title>書庫 · ACC Flow</title>
+<title>書庫 · ACC Flow</title><link rel="manifest" href="../../manifest.webmanifest"><meta name="theme-color" content="#102a43"><link rel="icon" type="image/png" href="../../pwa/favicon-64.png"><link rel="apple-touch-icon" href="../../pwa/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ACC Flow"><script src="../../pwa/pwa.js" defer></script>
 <style>
 :root{--bg:#f4efe6;--card:#fffdf8;--ink:#2d2a24;--muted:#6f685c;--line:#e2d7c3;--acc:#c0662b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -67,6 +67,13 @@ main{max-width:1100px;margin:auto;padding:10px 12px 70px}
 #reader.fitpage #page>img,#reader.fitpage #page>canvas{margin:auto}
 #page{transform-origin:left center;max-width:100%;padding:8px 0}
 #page canvas,#page img{display:block;max-width:100%;margin:auto;box-shadow:0 2px 14px rgba(0,0,0,.25)}
+/* 2026-12-19 Paul：電腦上要看得到翻頁箭頭，滑鼠可拖曳／滾輪翻頁 */
+.rnav{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:46px;height:46px;border-radius:50%;border:1px solid rgba(128,128,128,.45);background:var(--rbar);color:var(--rf);font-size:28px;line-height:42px;text-align:center;cursor:pointer;opacity:.55;box-shadow:0 2px 10px rgba(0,0,0,.18);transition:opacity .2s,transform .15s;padding:0;font-family:system-ui,sans-serif}
+.rnav:hover{opacity:.95}.rnav:active{transform:translateY(-50%) scale(.92)}
+.rnav.l{left:10px}.rnav.r{right:10px}
+#reader.hide .rnav{opacity:.28}#reader.hide .rnav:hover{opacity:.9}
+@media (pointer:coarse){.rnav{width:38px;height:38px;font-size:22px;line-height:34px;opacity:.35}}
+#page img{-webkit-user-drag:none;user-select:none}#stage.drag{cursor:grabbing}
 #page .halfCrop{box-shadow:0 2px 14px rgba(0,0,0,.25)}#page .halfCrop img{max-width:none!important;margin:0!important;box-shadow:none!important}
 #page.txt{max-width:720px;padding:22px 22px 80px;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;text-align:justify;white-space:pre-wrap;word-break:break-word;-webkit-font-smoothing:antialiased}
 /* 翻書：舊頁像紙一樣從一邊掀起、緩緩翻到另一邊 */
@@ -156,7 +163,7 @@ main{max-width:1100px;margin:auto;padding:10px 12px 70px}
 <div id="reader" data-th="paper">
   <div class="rbar"><button id="rClose">✕</button><span class="t" id="rTitle"></span><span id="rPage" title="點一下跳到第幾頁" style="cursor:pointer;text-decoration:underline dotted">—</span><button id="rJumpBtn">🔢 跳頁</button><a id="rDrive" target="_blank" rel="noopener">雲端</a><button id="rDel" title="從書庫移除">🗑</button></div>
   <div id="rJump"><div>跳到第幾頁？</div><input id="rJumpN" type="number" inputmode="numeric" min="1"><div><button id="rJumpGo">前往</button><button id="rJumpX" style="background:transparent;color:inherit">取消</button></div></div>
-  <div id="stage"><div id="page"></div></div>
+  <div id="stage"><div id="page"></div></div><button id="rPrev" class="rnav l" type="button" aria-label="上一頁">‹</button><button id="rNext" class="rnav r" type="button" aria-label="下一頁">›</button>
   <div class="sum" id="sumBox"><div class="box" id="sumBody"></div></div>
   <div class="rbar bottom">
     <input type="range" id="rSlider" min="1" max="1" value="1" style="flex:1 1 auto">
@@ -714,6 +721,24 @@ let tx=0,ty=0;
     if(SET.ly==='fit'&&Math.abs(dy)>65&&Math.abs(dy)>Math.abs(dx)*1.15){lastSwipe=Date.now();go(dy<0?1:-1)}
   });
 });
+/* 2026-12-19：翻頁箭頭、滑鼠滾輪、滑鼠拖曳（手機手勢照舊） */
+$('rPrev').onclick=e=>{e.stopPropagation();go(side(-1))};$('rNext').onclick=e=>{e.stopPropagation();go(side(1))};
+(function(){const st=$('stage');let acc=0,wT=0,mx=null,my=0;
+  const scrollMode=()=>SET.flip==='v'&&!verticalPaged();
+  st.addEventListener('wheel',e=>{if(!$('reader').classList.contains('on')||scrollMode()||e.ctrlKey)return;
+    const ax=Math.abs(e.deltaX),ay=Math.abs(e.deltaY),horiz=ax>ay,d=horiz?e.deltaX:e.deltaY;
+    const canScroll=st.scrollHeight>st.clientHeight+4;
+    if(!horiz&&canScroll){const atTop=st.scrollTop<=1,atEnd=st.scrollTop+st.clientHeight>=st.scrollHeight-2;if((d>0&&!atEnd)||(d<0&&!atTop)){acc=0;return}}
+    e.preventDefault();const now=Date.now();if(now-wT<550)return;acc+=d;
+    if(Math.abs(acc)>=40){const dir=acc>0?1:-1;acc=0;wT=now;lastSwipe=now;go(horiz?side(dir):dir)}},{passive:false});
+  st.addEventListener('dragstart',e=>e.preventDefault());
+  st.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0||e.target.closest('a,button,iframe,input'))return;mx=e.clientX;my=e.clientY});
+  st.addEventListener('pointermove',e=>{if(mx!==null&&Math.abs(e.clientX-mx)>12)st.classList.add('drag')});
+  const up=e=>{if(mx===null)return;const dx=e.clientX-mx,dy=e.clientY-my;mx=null;st.classList.remove('drag');
+    if(scrollMode())return;
+    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.2){lastSwipe=Date.now();go(side(dx<0?1:-1))}};
+  st.addEventListener('pointerup',up);st.addEventListener('pointerleave',()=>{mx=null;st.classList.remove('drag')});
+})();
 let rzT=null;window.addEventListener('resize',()=>{if(!$('reader').classList.contains('on')||(SET.flip==='v'&&!verticalPaged()))return;clearTimeout(rzT);rzT=setTimeout(()=>draw(0),300)});
 start();
 </script>
