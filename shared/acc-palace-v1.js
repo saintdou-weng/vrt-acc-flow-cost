@@ -51,13 +51,13 @@ new MutationObserver(labels).observe(H,{attributes:true,attributeFilter:['lang']
 labels();refresh();
 function makeGame(c){
  const g=c.getContext('webgl',{alpha:true,antialias:true,depth:true,powerPreference:'low-power'});
- if(!g)throw Error('WebGL unavailable');
+ const flat=g?null:c.getContext('2d',{alpha:true});if(!g&&!flat)throw Error('Canvas unavailable');
  const vs='attribute vec3 pos;attribute vec3 col;uniform mat4 vp;varying vec3 tint;varying float depth;void main(){gl_Position=vp*vec4(pos,1.0);tint=col;depth=gl_Position.w;}';
  const fs='precision mediump float;varying vec3 tint;varying float depth;void main(){gl_FragColor=vec4(mix(tint,vec3(.74,.81,.76),smoothstep(23.,50.,depth)*.64),1.); }';
  function shader(type,src){const x=g.createShader(type);g.shaderSource(x,src);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(x));return x;}
- const p=g.createProgram();g.attachShader(p,shader(g.VERTEX_SHADER,vs));g.attachShader(p,shader(g.FRAGMENT_SHADER,fs));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));g.useProgram(p);
- const pos=g.getAttribLocation(p,'pos'),col=g.getAttribLocation(p,'col'),uniform=g.getUniformLocation(p,'vp');
- g.enableVertexAttribArray(pos);g.enableVertexAttribArray(col);g.enable(g.DEPTH_TEST);g.clearColor(0,0,0,0);
+ let pos,col,uniform;
+ if(g){const p=g.createProgram();g.attachShader(p,shader(g.VERTEX_SHADER,vs));g.attachShader(p,shader(g.FRAGMENT_SHADER,fs));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));g.useProgram(p);pos=g.getAttribLocation(p,'pos');col=g.getAttribLocation(p,'col');uniform=g.getUniformLocation(p,'vp');
+ g.enableVertexAttribArray(pos);g.enableVertexAttribArray(col);g.enable(g.DEPTH_TEST);g.clearColor(0,0,0,0);}
  const norm=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n);};
  const cross=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
  const sub=(a,b)=>a.map((x,i)=>x-b[i]),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),sun=norm([-.45,1,.5]);
@@ -128,7 +128,8 @@ function makeGame(c){
  }
  for(const side of [-1,1]){const x=side*11;box(x,.01,3.6,.19,.52,16.7,plaster);box(x,.53,3.6,.34,.14,16.9,roofC);for(let i=0;i<8;i++)box(x,.01,-4.7+i*2.3,.35,.66,.21,wood);box(side*6.6,.01,11.94,8.8,.46,.18,plaster);box(side*6.6,.47,11.94,8.93,.13,.29,roofC);}
  for(let i=0;i<7;i++)crown((i-3)*8.6,1,-16-Math.abs(i-3),5.9,5.1+i%3*1.3,5,color('718e87'));
- const fixed=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,fixed);g.bufferData(g.ARRAY_BUFFER,new Float32Array(pieces),g.STATIC_DRAW);const vertices=pieces.length/6,visitors=g.createBuffer();
+ const fixedData=new Float32Array(pieces),fixed=g?.createBuffer(),visitors=g?.createBuffer(),vertices=fixedData.length/6;
+ if(g){g.bindBuffer(g.ARRAY_BUFFER,fixed);g.bufferData(g.ARRAY_BUFFER,fixedData,g.STATIC_DRAW);}
  const looks=['607f9d','a34952','d9a34f','4f8776','8d739f','c06f52'].map(color);
  function person(x,z,y,dir,phase,co){
    const turn=dir<0?Math.PI:0,bob=Math.cos(phase*2)*.014;
@@ -149,16 +150,49 @@ function makeGame(c){
    return mul([f/aspect,0,0,0,0,f,0,0,0,0,(far+n)/(n-far),-1,0,0,2*far*n/(n-far),0],view);
  }
  function render(buffer,n){g.bindBuffer(g.ARRAY_BUFFER,buffer);g.vertexAttribPointer(pos,3,g.FLOAT,false,24,0);g.vertexAttribPointer(col,3,g.FLOAT,false,24,12);g.drawArrays(g.TRIANGLES,0,n);}
+ // Browser fallback: re-use the actual meshes, camera and animated actors in a CPU 3D
+ // perspective projection. Cache sorted static faces when the camera is unchanged.
+ let staticView=[],lastView='',lastFrame=-Infinity;
+ function faces(source,m,w,h){
+   const out=[],hw=w*.5,hh=h*.5;
+   for(let i=0;i<source.length;i+=18){
+     const p=[0,0,0,0,0,0];let d=0,minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity,ok=true;
+     for(let v=0;v<3;v++){
+       const j=i+v*6,x=source[j],y=source[j+1],z=source[j+2];
+       const k=m[3]*x+m[7]*y+m[11]*z+m[15];if(k<=.09){ok=false;break;}d+=k;
+       const a=hw+hw*(m[0]*x+m[4]*y+m[8]*z+m[12])/k,e=hh-hh*(m[1]*x+m[5]*y+m[9]*z+m[13])/k;
+       p[v*2]=a;p[v*2+1]=e;if(a<minX)minX=a;if(a>maxX)maxX=a;if(e<minY)minY=e;if(e>maxY)maxY=e;
+     }
+     if(!ok||maxX<0||maxY<0||minX>w||minY>h)continue;
+     const area=(p[2]-p[0])*(p[5]-p[1])-(p[3]-p[1])*(p[4]-p[0]);if(Math.abs(area)<.16)continue;
+     d/=3;let fog=Math.max(0,Math.min(1,(d-23)/27));fog=.64*fog*fog*(3-2*fog);
+     const r=Math.round(255*((1-fog)*source[i+3]+fog*.74)),g=Math.round(255*((1-fog)*source[i+4]+fog*.81)),b=Math.round(255*((1-fog)*source[i+5]+fog*.76));
+     out.push({p,d,c:'rgb('+r+','+g+','+b+')'});
+   }
+   return out.sort((a,b)=>b.d-a.d);
+ }
+ function drawFlat(actors,mat,w,h,key){
+   if(key!==lastView){staticView=faces(fixedData,mat,w,h);lastView=key;}
+   const dynamic=faces(actors,mat,w,h);flat.clearRect(0,0,w,h);
+   let i=0,j=0;
+   while(i<staticView.length||j<dynamic.length){
+      const f=j>=dynamic.length||(i<staticView.length&&staticView[i].d>=dynamic[j].d)?staticView[i++]:dynamic[j++];
+      const p=f.p;flat.fillStyle=f.c;flat.beginPath();flat.moveTo(p[0],p[1]);flat.lineTo(p[2],p[3]);flat.lineTo(p[4],p[5]);flat.closePath();flat.fill();
+   }
+ }
+ c.dataset.palaceRenderer=g?'webgl':'canvas3d';
  return {draw(yaw,pitch,t){
-   const rect=c.getBoundingClientRect(),px=Math.min(window.devicePixelRatio||1,1.45);
-   const w=Math.max(1,Math.round(rect.width*px)),h=Math.max(1,Math.round(rect.height*px));
-   if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.viewport(0,0,w,h);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.uniformMatrix4fv(uniform,false,matrix(yaw,pitch,w/h));render(fixed,vertices);
+   const rect=c.getBoundingClientRect(),px=Math.min(window.devicePixelRatio||1,g?1.45:1.15);
+   const w=Math.max(1,Math.round(rect.width*px)),h=Math.max(1,Math.round(rect.height*px)),key=[w,h,yaw,pitch].join('|');
+   if(!g&&lastView===key&&t!==lastFrame&&t-lastFrame<1/21)return;if(!g)lastFrame=t;
+   if(c.width!==w||c.height!==h){c.width=w;c.height=h;}const mat=matrix(yaw,pitch,w/h);
+   if(g){g.viewport(0,0,w,h);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.uniformMatrix4fv(uniform,false,mat);render(fixed,vertices);}
    pieces=[];looks.forEach((co,i)=>{
       const cycle=((t*(.63+i*.043)+i*4.7)%30+30)%30,out=cycle>15;
       const z=out?12.8-(30-cycle):12.8-cycle,x=(i%2?1:-1)*(.42+(i%3)*.27),y=z<3.57?.70:z<4.96?Math.max(.11,.54-(z-3.57)*.36):.12;
       person(x,z,y,out?1:-1,(t+i)*8.1,co);
    });
-   const data=new Float32Array(pieces);g.bindBuffer(g.ARRAY_BUFFER,visitors);g.bufferData(g.ARRAY_BUFFER,data,g.DYNAMIC_DRAW);render(visitors,data.length/6);
+   const data=new Float32Array(pieces);if(g){g.bindBuffer(g.ARRAY_BUFFER,visitors);g.bufferData(g.ARRAY_BUFFER,data,g.DYNAMIC_DRAW);render(visitors,data.length/6);}else drawFlat(data,mat,w,h,key);
  }};
 }
 })();
