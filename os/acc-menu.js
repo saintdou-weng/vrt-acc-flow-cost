@@ -72,38 +72,84 @@
     '#accMenu .am-sub{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:2px 2px 6px}#accMenu .am-sub a{display:block;padding:9px 10px;border-radius:10px;background:#fff;border:1px solid #e1e8ef;color:#1b3348;text-decoration:none;font-size:13px;font-weight:650}'+
     '#accMenu .am-sub a small{display:block;font-weight:400;color:#6a7c8d;font-size:11px}#accMenu .am-sub a.cur{border-color:var(--t);box-shadow:inset 0 0 0 1px var(--t)}'+
     '#accMenu .am-more{font-size:12px;color:#556a7d;text-decoration:none;display:block;text-align:right;padding:2px 6px 8px}';
-  var st=document.createElement('style');st.textContent=css;(document.head||document.documentElement).appendChild(st);
+  var st=document.createElement('style');st.textContent=css+"#accMenu .am-style-strip{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px}#accMenu .am-style-btn{border:1px solid #b8cad7;background:#e6eff6;color:#142d40;border-radius:8px;min-height:34px;padding:4px 8px;font:inherit;cursor:pointer}#accMenu .am-style-btn:disabled{opacity:.38;cursor:default}#accMenu .am-group-row{margin:5px 0}#accMenu .am-summary{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;text-align:start;padding:10px 12px;border:1px solid #c5d5e2;border-radius:11px;background:#e5eef6;color:#173145;font:700 14px system-ui;cursor:pointer}#accMenu .am-summary:after{content:'▸';margin-inline-start:auto}#accMenu .am-summary[aria-expanded=true]:after{content:'▾'}#accMenu .am-summary[aria-expanded=true]{box-shadow:inset 0 0 0 1px #7490a7}#accMenu .am-sub{grid-template-columns:repeat(2,minmax(0,1fr))}#accMenu .am-sub a{box-sizing:border-box;min-height:66px;overflow-wrap:anywhere}#accMenu .am-sub a small{color:inherit;opacity:.78}#accMenu .am-custom{background:var(--am-bg)!important;color:var(--am-ink)!important}#accMenu .am-edit-row{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}#accMenu .am-edit-row input[type=color]{width:34px;height:34px;padding:1px;border:1px solid #b8cad7;background:#fff;border-radius:8px}#accMenu [hidden]{display:none!important}[data-acc-palette-dock]{display:inline-flex;align-items:center;flex:none}[data-acc-palette-dock]:empty{display:none}[data-acc-palette-dock] .am-top-palette{display:inline-flex;align-items:center;justify-content:center;min-width:38px;min-height:36px;padding:2px 7px;border:1px solid #a6b7c5;border-radius:10px;background:#edf4fa;color:#17354b;font-size:19px;cursor:pointer}";(document.head||document.documentElement).appendChild(st);
 
-  var here=location.href.split('#')[0];
-  function build(){
-    var zh=lang()!=='en';
-    var h='<header><span style="font-size:22px">◈</span><div><b>ACC Flow</b><small>'+(zh?'Saintdou AI OS · 平台選單':'Saintdou AI OS · Menu')+'</small></div><button type="button" data-am="close">✕</button></header><div class="am-body">';
-    h+='<a class="am-row" href="'+esc(abs('../index.html'))+'">🏠 '+(zh?'ACC 首頁':'ACC Home')+'</a>';
-    GROUPS.forEach(function(g){
-      var open=g.items.some(function(x){return abs(x[3]).split('#')[0]===here;});
-      h+='<details style="--t:'+g.color+'"'+(open?' open':'')+'><summary>'+g.icon+' '+esc(zh?g.zh:g.en)+'<small style="font-weight:400;opacity:.7">'+g.items.length+'</small></summary><div class="am-sub">';
-      g.items.forEach(function(x){var u=abs(x[3]);h+='<a href="'+esc(u)+'"'+(u.split('#')[0]===here?' class="cur"':'')+'>'+x[0]+' '+esc(zh?x[1]:x[2])+'<small>'+esc(zh?x[4]:x[1])+'</small></a>';});
-      h+='</div><a class="am-more" href="'+esc(abs('index.html?view='+g.id))+'">'+(zh?'開分類首頁 →':'Open category →')+'</a></details>';
-    });
-    /* 2026-11-29：工廠數位地圖已移到 PSJGA */
-    h+='<a class="am-row" href="https://saintdou-weng.github.io/PSJERP/?s=fin">💰 '+(zh?'會計 → VRT ERP 財務':'Accounting → VRT ERP Finance')+'</a>';
-    return h+'</div>';
+  (function(){
+  const D=document, KEY='psj_acc_sidebar_preferences_v1';
+  let prefs={};try{prefs=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(_){}
+  if(typeof prefs!=='object'||Array.isArray(prefs))prefs={};
+  for(const k of ['orders','colors','fold'])if(!prefs[k]||typeof prefs[k]!=='object'||Array.isArray(prefs[k]))prefs[k]={};
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}};
+  const safeColor=(v)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:null;
+  const e=(tag,txt,cls)=>{const n=D.createElement(tag);if(txt)n.textContent=txt;if(cls)n.className=cls;return n};
+  const label=(zh,en)=>lang()==='en'?en:zh;
+  const button=(txt,action,aria)=>{const b=e('button',txt,'am-style-btn');b.type='button';if(aria)b.setAttribute('aria-label',aria);b.addEventListener('click',action);return b};
+  const navName=(x)=>lang()==='en'?x[2]:x[1];
+  const ids=(scope,list)=>Array.from(new Set([...(Array.isArray(prefs.orders[scope])?prefs.orders[scope]:[]),...list])).filter(k=>list.includes(k));
+  const skin=(n,key,base='#ffffff',strong=false)=>{const v=safeColor(prefs.colors[key]);if(!v)return;const x=parseInt(v.slice(1),16),rgb=[x>>16,(x>>8)&255,x&255],light=[.2126,.7152,.0722].reduce((a,w,i)=>a+w*rgb[i],0);n.style.setProperty('--am-bg',v);n.style.setProperty('--am-ink',light>142?'#132638':'#ffffff');n.classList.add('am-custom');};
+  function paintEditable(row,key,name,scope,sequence,again){
+    const controls=e('span','','am-edit-row');const idx=sequence.indexOf(key);
+    for(const [delta,glyph] of [[-1,'↑'],[1,'↓']]){const b=button(glyph,()=>{const seq=[...sequence];const j=idx+delta;if(j<0||j>=seq.length)return;[seq[idx],seq[j]]=[seq[j],seq[idx]];prefs.orders[scope]=seq;save();again();},label(delta<0?'前移：':'後移：',delta<0?'Move earlier: ':'Move later: ')+name);b.disabled=idx+delta<0||idx+delta>=sequence.length;controls.append(b)}
+    const color=e('input');color.type='color';color.value=safeColor(prefs.colors[key])||'#ffffff';color.setAttribute('aria-label',label('顏色：','Color: ')+name);color.onchange=()=>{prefs.colors[key]=color.value;save();again()};controls.append(color,button('↺',()=>{delete prefs.colors[key];save();again()},label('恢復預設色：','Restore default color: ')+name));
+    row.append(controls);
   }
-  var btn,veil,panel;
-  function open(){panel.innerHTML=build();veil.style.display='block';requestAnimationFrame(function(){panel.classList.add('on');});}
-  function close(){panel.classList.remove('on');veil.style.display='none';}
-  function mount(){
-    if(document.getElementById('accMenu'))return;
-    veil=document.createElement('div');veil.id='accMenuVeil';veil.onclick=close;
-    panel=document.createElement('nav');panel.id='accMenu';panel.setAttribute('aria-label','ACC Flow menu');
-    panel.addEventListener('click',function(e){var t=e.target.closest('[data-am="close"]');if(t)close();});
-    document.body.appendChild(veil);document.body.appendChild(panel);
-    if(!(me&&me.hasAttribute('data-nobutton'))){
-      btn=document.createElement('button');btn.id='accMenuBtn';btn.type='button';btn.textContent=lang()!=='en'?'◈ 選單':'◈ Menu';btn.onclick=open;document.body.appendChild(btn);
+  const match=(href)=>{try{const u=new URL(href),p=new URL(location.href),params=q=>[...q.searchParams].filter(([k])=>k!=='v'&&k!=='source'&&k!=='vrtos').sort();return u.origin===p.origin&&u.pathname===p.pathname&&JSON.stringify(params(u))===JSON.stringify(params(p))&&(u.hash?u.hash===p.hash:true)}catch(_){return false}};
+  const groupKeys=GROUPS.map(g=>g.id), panelUI={editing:false};
+  function addPalette(){
+    const d=D.querySelector('[data-acc-palette-dock]'), native=D.getElementById('vpBtn');
+    if(!d||!native||d.querySelector('.am-top-palette'))return false;
+    const b=button('🎨',ev=>{ev.stopPropagation();if(window.vrtPalette&&typeof window.vrtPalette.open==='function')window.vrtPalette.open(b);else native.click()},label('調色盤','Color palette'));b.title=label('調色盤','Color palette');b.className='am-top-palette';d.append(b);native.style.setProperty('display','none','important');return true;
+  }
+  function paletteReady(){
+    if(!D.querySelector('[data-acc-palette-dock]')||addPalette())return;
+    const obs=new MutationObserver(()=>{if(addPalette())obs.disconnect()});
+    obs.observe(D.body,{childList:true,subtree:true});setTimeout(()=>obs.disconnect(),30000);
+  }
+  function renderPanel(){
+    const previous=panel.querySelector('.am-body')?.scrollTop||0;panel.replaceChildren();
+    const head=e('header'), name=e('b','PSJ · ACC Flow');head.append(name,button('✕',close,label('關閉選單','Close menu')));
+    const body=e('div','','am-body'), tools=e('div','','am-style-strip'), t=button(panelUI.editing?label('完成排版','Finish editing'):label('選單排版','Menu layout'),()=>{panelUI.editing=!panelUI.editing;renderPanel();panel.querySelector('.am-style-strip button').focus()});t.setAttribute('aria-pressed',String(panelUI.editing));tools.append(t);
+    if(panelUI.editing)tools.append(button(label('恢復原順序','Reset order'),()=>{prefs.orders={};save();renderPanel()}));
+    body.append(tools);
+    function pin(text,url){const a=e('a',text,'am-row');a.href=url;body.append(a)}
+    pin(label('🏠 ACC 首頁','🏠 ACC Home'),abs('../index.html'));
+    const groupSequence=ids('groups',groupKeys);
+    for(const key of groupSequence){
+      const g=GROUPS.find(x=>x.id===key), groupName=label(g.zh,g.en), itemKeys=g.items.map(x=>g.id+':'+x[3]), order=ids(g.id,itemKeys);
+      const wrap=e('div','','am-group'), nameRow=e('div','','am-group-row'), more=e('div','','am-group-contents'), foldKey=g.id;
+      const id='acc-menu-group-'+key;more.id=id;
+      const defaultOpened=g.items.some(x=>match(abs(x[3])));
+      let expanded=typeof prefs.fold[foldKey]==='boolean'?prefs.fold[foldKey]:defaultOpened;
+      const summary=button(g.icon+' '+groupName+' · '+g.items.length,()=>{expanded=!expanded;prefs.fold[foldKey]=expanded;save();updateFold()});
+      summary.className='am-summary';summary.setAttribute('aria-controls',id);skin(summary,g.id);
+      function updateFold(){summary.setAttribute('aria-expanded',String(expanded));more.hidden=!expanded;}
+      updateFold();nameRow.append(summary);
+      if(panelUI.editing)paintEditable(nameRow,key,groupName,'groups',groupSequence,renderPanel);
+      wrap.append(nameRow,more);body.append(wrap);
+      const links=e('div','','am-sub');more.append(links);
+      const moreLink=e('a',label('開分類首頁 →','Open category →'),'am-more');moreLink.href=abs('index.html?view='+g.id);more.append(moreLink);
+      for(const itemID of order){
+        const x=g.items[itemKeys.indexOf(itemID)], item=e('div','','am-item'), l=e('a',x[0]+' '+navName(x));l.href=abs(x[3]); if(match(l.href)){l.classList.add('cur');l.setAttribute('aria-current','page')}
+        l.append(e('small',label(x[4],x[1])));skin(l,itemID);item.append(l);
+        if(panelUI.editing)paintEditable(item,itemID,navName(x),key,order,renderPanel);links.append(item);
+      }
     }
-    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&panel.classList.contains('on'))close();});
-    window.ACCMenu={open:open,close:close,groups:GROUPS};
+    pin(label('💰 會計 → PSJERP 財務','💰 Accounting → PSJERP Finance'),'https://saintdou-weng.github.io/PSJERP/?s=fin');
+    panel.append(head,body);body.scrollTop=previous;
   }
-  window.ACCMenu={open:function(){mount();open();},groups:GROUPS};
-  if(document.body)mount();else document.addEventListener('DOMContentLoaded',mount);
+  function open(){if(!panel)return;panelUI.editing=false;renderPanel();panel.inert=false;panel.setAttribute('aria-hidden','false');veil.style.display='block';btn?.setAttribute('aria-expanded','true');requestAnimationFrame(()=>panel.classList.add('on'));panel.querySelector('header button')?.focus();}
+  function close(){panel.classList.remove('on');veil.style.display='none';panel.inert=true;panel.setAttribute('aria-hidden','true');btn?.setAttribute('aria-expanded','false');btn?.focus();}
+  let panel, btn, veil;
+  function mount(){
+    if(D.getElementById('accMenu'))return;
+    veil=e('div');veil.id='accMenuVeil';veil.onclick=close;
+    panel=e('nav');panel.id='accMenu';panel.inert=true;panel.setAttribute('aria-hidden','true');panel.setAttribute('aria-label','PSJ ACC Flow menu');
+    D.body.append(veil,panel);
+    if(!(me&&me.hasAttribute('data-nobutton'))){btn=button(label('◈ 選單','◈ Menu'),open);btn.className='';btn.id='accMenuBtn';btn.setAttribute('aria-controls','accMenu');btn.setAttribute('aria-expanded','false');D.body.append(btn);}
+    D.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&panel.classList.contains('on'))close()});
+    window.ACCMenu={open,close,groups:GROUPS};paletteReady();
+  }
+  window.ACCMenu={open:()=>{mount();open()},groups:GROUPS};
+  if(D.body)mount();else D.addEventListener('DOMContentLoaded',mount,{once:true});
+})();
 })();
