@@ -1,0 +1,21 @@
+.acc-hub .acc-moved-card .hub-tiles[data-vrt-home-nav]{grid-template-columns:repeat(2,minmax(0,1fr));}
+.acc-hub .acc-moved-card .hub-tiles[data-vrt-home-nav]>a{min-width:0;overflow-wrap:anywhere;padding:12px 8px;}
+.acc-hub .acc-moved-card .hub-tiles[data-vrt-home-nav]>a>span{font-size:23px;line-height:1.25;margin-bottom:3px;}
+.acc-hub #accPalaceSettings{max-width:min(760px,calc(100% - 20px));margin:10px auto 0;color:var(--ink,#233442);}
+#accPalaceSettings[hidden],#accPalaceSettings [hidden]{display:none!important;}
+#accPalaceSettings .acc-palace-menu{display:block;width:max-content;max-width:100%;border:1px solid #86978d;border-radius:13px;background:var(--card,#fff);padding:0 10px;}
+#accPalaceSettings .acc-palace-menu summary{display:list-item;padding:9px 4px;cursor:pointer;font-weight:750;min-height:38px;box-sizing:border-box;}
+#accPalaceSettings .acc-palace-menu label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:5px 0 8px;}
+#accPalaceSettings select{font:inherit;background:var(--card,#fff);color:var(--ink,#233442);border:1px solid #718475;border-radius:8px;padding:6px 9px;min-height:36px;}
+#accPalaceSettings .acc-palace-install{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #adbdb0;max-width:38ch;}
+#accPalaceSettings .acc-palace-install small{line-height:1.5;}
+#accPalaceSettings .acc-palace-scene{margin-top:9px;border-radius:14px;border:1px solid #92a99b;overflow:hidden;background:var(--card,#fff);}
+#accPalaceSettings canvas{display:block;width:100%;height:clamp(250px,53vw,382px);touch-action:none;cursor:grab;background:radial-gradient(ellipse at 81% 18%,#fff4d5 0%,transparent 30%),linear-gradient(#adc9d7,#e7ecdf 72%);}
+#accPalaceSettings canvas:active{cursor:grabbing;}
+#accPalaceSettings .acc-palace-controls{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:7px;}
+#accPalaceSettings .acc-palace-controls button{font:inherit;min-height:38px;min-width:38px;border:1px solid #7b9185;border-radius:8px;background:var(--card,#fff);color:var(--ink,#233442);cursor:pointer;}
+#accPalaceSettings .acc-palace-hint,#accPalaceSettings .acc-palace-status{font-size:12px;padding:1px 6px;}
+#accPalaceSettings :focus-visible{outline:2px solid #146f94;outline-offset:2px;}
+@media(max-width:600px){.acc-hub .acc-moved-card:has(.hub-tiles[data-vrt-home-nav]){padding:14px 10px;margin-top:12px;}.acc-hub .acc-moved-card .hub-tiles[data-vrt-home-nav]{gap:8px;margin-top:10px;}}
+@media(max-width:310px){.acc-hub .acc-moved-card .hub-tiles[data-vrt-home-nav]{grid-template-columns:1fr;}}
+@media print{#accPalaceSettings{display:none!important;}}
