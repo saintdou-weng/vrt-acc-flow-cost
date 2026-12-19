@@ -68,11 +68,11 @@ main{max-width:1100px;margin:auto;padding:10px 12px 70px}
 #page{transform-origin:left center;max-width:100%;padding:8px 0}
 #page canvas,#page img{display:block;max-width:100%;margin:auto;box-shadow:0 2px 14px rgba(0,0,0,.25)}
 /* 2026-12-19 Paul：電腦上要看得到翻頁箭頭，滑鼠可拖曳／滾輪翻頁 */
-.rnav{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:46px;height:46px;border-radius:50%;border:1px solid rgba(128,128,128,.45);background:var(--rbar);color:var(--rf);font-size:28px;line-height:42px;text-align:center;cursor:pointer;opacity:.55;box-shadow:0 2px 10px rgba(0,0,0,.18);transition:opacity .2s,transform .15s;padding:0;font-family:system-ui,sans-serif}
+.rnav{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:46px;height:46px;border-radius:50%;border:1px solid rgba(128,128,128,.45);background:var(--rbar);color:var(--rf);font-size:28px;line-height:42px;text-align:center;cursor:pointer;opacity:.75;box-shadow:0 2px 10px rgba(0,0,0,.18);transition:opacity .2s,transform .15s;padding:0;font-family:system-ui,sans-serif}
 .rnav:hover{opacity:.95}.rnav:active{transform:translateY(-50%) scale(.92)}
 .rnav.l{left:10px}.rnav.r{right:10px}
-#reader.hide .rnav{opacity:.28}#reader.hide .rnav:hover{opacity:.9}
-@media (pointer:coarse){.rnav{width:38px;height:38px;font-size:22px;line-height:34px;opacity:.35}}
+#reader.hide .rnav{opacity:.5}#reader.hide .rnav:hover{opacity:.9}
+@media (pointer:coarse){.rnav{width:38px;height:38px;font-size:22px;line-height:34px;opacity:.45}}
 #page img{-webkit-user-drag:none;user-select:none}#stage.drag{cursor:grabbing}
 #page .halfCrop{box-shadow:0 2px 14px rgba(0,0,0,.25)}#page .halfCrop img{max-width:none!important;margin:0!important;box-shadow:none!important}
 #page.txt{max-width:720px;padding:22px 22px 80px;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;text-align:justify;white-space:pre-wrap;word-break:break-word;-webkit-font-smoothing:antialiased}
