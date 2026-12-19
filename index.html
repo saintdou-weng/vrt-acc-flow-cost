@@ -857,6 +857,24 @@ window.addEventListener('pageshow',event=>{if(event.persisted&&SETTINGS.gasUrl&&
   let inFrame=false;try{inFrame=window.top!==window.self}catch(_){inFrame=true}
   const EMBED=q.get('embed')==='psjerp'||inFrame;
   const LEGACY=q.get('legacy')==='1';
+  // Reorder only embedded finance navigation; standalone homes are unchanged.
+  if(q.get('embed')==='psjerp'){
+    const nav=document.getElementById('mainNav');
+    if(nav){
+      document.documentElement.setAttribute('data-vrt-local-menu-order','');
+      nav.setAttribute('data-vrt-menu-order','acc-flow-finance-embedded');
+      nav.querySelectorAll(':scope > button.nav-btn[data-page]').forEach(button=>{
+        if(/^(overview|wip|fg|expense|time|cross|anomaly|history)$/.test(button.dataset.page)){
+          button.setAttribute('data-vrt-menu-key',button.dataset.page);
+          const label=button.querySelector('[data-i]');
+          if(label)label.setAttribute('data-vrt-menu-label','');
+        }
+      });
+      const ordering=document.createElement('script');
+      ordering.src='https://saintdou-weng.github.io/ac-admin/shared/vrt-local-menu-order-v1.js?v=20261219.1';
+      document.head.appendChild(ordering);
+    }
+  }
   const PSJ='https://saintdou-weng.github.io/PSJERP/?s=fin';
   const ACC_PAGES=['overview','wip','fg','expense','time','cross','anomaly','history'];
   const lp=(q.get('lang')||'').toLowerCase();if(['zh','en','km'].includes(lp)){try{LANG=lp;localStorage.setItem('vrt_flow_lang',lp)}catch(_){}}
