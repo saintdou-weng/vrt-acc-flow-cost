@@ -1,6 +1,16 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>無蝦米學習 · ACC Flow</title><style>*{box-sizing:border-box}body{margin:auto;padding:16px;max-width:840px;background:#101e2e;color:#f1f6ff;font:1rem/1.65 system-ui}section{padding:16px;margin:12px 0;border:1px solid #7893a9;border-radius:12px}input,button,select{font:inherit;padding:.5rem;border-radius:.5rem;margin:.25rem;max-width:100%}a{color:#9ee5ff}#target{font-size:2rem;font-weight:700}output{display:block;white-space:pre-line}</style>
 <a href="../../index.html?view=personal">← 個人專用</a><h1>無蝦米學習</h1><p>內建社群自編碼表，不用另外準備檔案。部件拆解是字形提示，不等於輸入碼。</p>
-<nav aria-label="學習區"><a href="#pinyin-course">先學拼音</a> ｜ <a href="#lookup-box">查碼與查字</a> ｜ <a href="#typing-box">速打練習</a></nav>
+<nav aria-label="學習區"><a href="#boshiamy-study">先學嘸蝦米</a> ｜ <a href="#pinyin-course">學拼音</a> ｜ <a href="#lookup-box">查碼與查字</a> ｜ <a href="#typing-box">速打練習</a></nav>
+
+<style>.study-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:.5rem;margin:10px 0}.study-card{display:flex;flex-direction:column;align-items:flex-start;min-height:75px;background:#203752;color:#f1f6ff;border:1px solid #7893a9;text-align:left;overflow-wrap:anywhere}.study-card strong{font-size:1.45rem}.study-card span{color:#b1e9ff;font:700 1rem ui-monospace,monospace}.study-grid[hidden]{display:none}.study-controls{display:flex;flex-wrap:wrap;align-items:center}.study-controls select{max-width:100%}.study-answer{scroll-margin:1rem}</style>
+<section id="boshiamy-study"><h2>嘸蝦米字碼表與練習</h2>
+<p><strong>先看字配碼，再遮住答案練。</strong> 字碼可按「兩碼、三碼」或部首來看；想練兩字／三字詞，改選詞語。部首用來找字，同部首的字不一定用同一組字根或字碼。</p>
+<p><a target="_blank" rel="noopener" href="https://boshiamy.com/image/root_all.jpg">官方字根總表</a> ｜ <a target="_blank" rel="noopener" href="https://boshiamy.com/liuquery.php">行易官方查碼</a> ｜ <a target="_blank" rel="noopener" href="https://noworneverev.github.io/learnliu/">社群快速入門</a></p>
+<div class="study-controls"><label for="studyMode">看哪一類</label><select id="studyMode"><option value="two">二碼字</option><option value="three">三碼字</option><option value="one">一碼字</option><option value="radical">依部首查字</option><option value="word2">二字詞，逐字打碼</option><option value="word3">三字詞，逐字打碼</option></select><label for="studyRadical">部首</label><select id="studyRadical" disabled></select><label for="studyPrefix">碼開頭</label><input id="studyPrefix" maxlength="8" size="7" placeholder="例如 A" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+<p id="studyCount" aria-live="polite"></p><div id="studyCards" class="study-grid"></div>
+<div class="study-controls"><button id="studyPrev" type="button">上一頁</button><button id="studyMore" type="button">下一頁</button><label for="studyDirection">出題方式</label><select id="studyDirection"><option value="character">看字打碼</option><option value="code">看碼猜字</option></select><button id="studyStart" type="button">練這一頁</button></div>
+<div id="studyBox" class="study-answer" hidden><h3 id="studyQuestion"></h3><form id="studyForm"><label for="studyInput">輸入答案</label><input id="studyInput" autocomplete="off" autocapitalize="off" spellcheck="false"><button>核對</button><button type="button" id="studyHint">看答案</button><button type="button" id="studyNext">跳過</button><button type="button" id="studyReturn">回字碼表</button></form><output id="studyFeedback" aria-live="polite"></output></div>
+<small>字碼：<a href="./boshiamy-open-SOURCE.md">社群開源碼表</a>；部首分類：<a href="./unicode-radicals-LICENSE.txt">Unicode Unihan 17.0.0</a>。不複製官方整套碼表。</small></section>
 <section id="pinyin-course"><h2>漢語拼音：跟著打 3 課</h2>
 <ol><li><strong>聲母＋韻母：</strong>ㄏ是 h，ㄠ是 ao。合起來是 hao（好）。留意 zh、ch、sh 是兩個字母：ㄓㄨㄥ → zhong（中）。</li>
 <li><strong>四聲：</strong>mā、má、mǎ、mà（媽、麻、馬、罵）。課內可輸入聲調數字 ma1、ma2、ma3、ma4；平常打字多半只輸入 ma，再選候選字。</li>
@@ -34,8 +44,8 @@ function codeLabel(w){const entries=wordCodes(w);if(entries.length)return entrie
 function hasCodeDrill(w){return wordCodes(w).length||[...w].every(c=>wordCodes(c).length);}
 async function loadBundledCodes(){
  $('status').textContent='正在載入內建碼表…';
- try{const response=await fetch('./boshiamy-open-table.txt',{credentials:'same-origin'});if(!response.ok)throw Error();const next=loadCommunity(await response.text());next.forEach((v,k)=>{bundled.set(k,v);v.forEach(a=>{const arr=reverseCodes.get(a)||[];arr.push(k);reverseCodes.set(a,arr);});});$('status').textContent='已內建 '+bundled.size.toLocaleString('zh-TW')+' 筆社群字碼。';if($('query').value)lookup();}
- catch(_){$('status').textContent='內建碼表暫時無法載入，拼音教程可照常使用。查正式碼請用上方行易入口。';}
+ try{const response=await fetch('./boshiamy-open-table.txt',{credentials:'same-origin'});if(!response.ok)throw Error();const next=loadCommunity(await response.text());next.forEach((v,k)=>{bundled.set(k,v);v.forEach(a=>{const arr=reverseCodes.get(a)||[];arr.push(k);reverseCodes.set(a,arr);});});$('status').textContent='已內建 '+bundled.size.toLocaleString('zh-TW')+' 筆社群字碼。';if($('query').value)lookup();initStudy();}
+ catch(_){$('status').textContent='內建碼表暫時無法載入，拼音教程可照常使用。查正式碼請用上方行易入口。';$('studyCount').textContent='碼表未載入，請重新整理。';}
 }
 
 function normalize(x){return x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036fˊˇˋ˙]/g,'').replace(/\s+/g,' ').trim()}
@@ -70,5 +80,61 @@ $('lesson').onchange=()=>{lessonNo=0;showLesson();};
 $('lessonNext').onclick=()=>{lessonNo=(lessonNo+1)%lessons[$('lesson').value].length;showLesson();$('lessonAnswer').focus();};
 $('lessonHint').onclick=()=>{$('lessonFeedback').textContent='答案：'+currentLesson().slice(1).join('／');};
 $('lessonForm').onsubmit=e=>{e.preventDefault();const a=lessonNormalize($('lessonAnswer').value);$('lessonFeedback').textContent=currentLesson().slice(1).some(x=>lessonNormalize(x)===a)?'正確！可以做下一題。':'再試一次，或按「看答案」。';};
-showLesson();loadBundledCodes();
+
+const studyWords=['中文','工作','學習','安全','工廠','生產','衣服','西港','今天','明天','報告','練習','木材','清潔','朋友','放假','上班','小學生','工作日','安全帽','生產線','週報表','手寫字','看電視','早上好','工廠區','工作室','看報紙','小朋友'];
+const familiar='一二三四五六七八九十人大小口日月手木水火土山中文你我他她好明天工作學習友安生產全衣房書看';
+const rank=new Map([...familiar].map((c,i)=>[c,i]));
+let radicals={},studyRows=[],studyPage=0,questions=[],studyAt=0,studyCorrect=0,studyAnswered=false;
+const pageSize=24;
+function studyEntries(mode,radical,prefix){
+ const len={one:1,two:2,three:3}[mode]||0, wordLen={word2:2,word3:3}[mode]||0;prefix=prefix.trim().toLowerCase();
+ let set=wordLen?studyWords.filter(w=>[...w].length===wordLen):mode==='radical'?[...(radicals[radical]||'')]:Array.from(bundled.keys()).filter(w=>[...w].length===1);
+ const out=[];
+ for(const w of set){
+  const grouped=wordLen?[...w].map(c=>wordCodes(c)):null;
+  const matches=grouped?grouped[0]:wordCodes(w).filter(c=>!len||c.length===len);
+  if(grouped?.some(a=>!a.length)||!matches?.length)continue;
+  const codesMatched=prefix?matches.filter(c=>c.startsWith(prefix)):matches;
+  if(codesMatched.length)out.push({w,choices:codesMatched,grouped});
+ }
+ if(!wordLen)out.sort((a,b)=>((rank.get(a.w)??999)-(rank.get(b.w)??999))||(a.choices[0]<b.choices[0]?-1:a.choices[0]>b.choices[0]?1:0)||a.w.localeCompare(b.w,'zh-Hant'));
+ return out;
+}
+function studyLabel(o){return o.grouped?[...o.w].map((c,i)=>c+' '+(i===0?o.choices:o.grouped[i]).slice(0,3).join('/').toUpperCase()).join('、'):o.choices.join('／').toUpperCase();}
+function studyFilter(){studyPage=0;const m=$('studyMode').value;$('studyRadical').disabled=m!=='radical';studyRows=studyEntries(m,$('studyRadical').value,$('studyPrefix').value);paintStudy();}
+function pageRows(){return studyRows.slice(studyPage*pageSize,(studyPage+1)*pageSize);}
+function paintStudy(){
+ const rows=pageRows(), pages=Math.max(1,Math.ceil(studyRows.length/pageSize)), node=$('studyCards');node.replaceChildren();
+ $('studyCount').textContent=studyRows.length.toLocaleString('zh-TW')+' 項｜第 '+(studyPage+1)+'／'+pages+' 頁'+(!rows.length?'｜試試換部首或清除開頭。':'｜點字卡可單題練。');
+ $('studyPrev').disabled=studyPage<=0;$('studyMore').disabled=studyPage+1>=pages;$('studyStart').disabled=!rows.length;
+ for(const o of rows){const b=document.createElement('button'), w=document.createElement('strong'), c=document.createElement('span');b.type='button';b.className='study-card';w.textContent=o.w;c.textContent=studyLabel(o);b.append(w,c);b.onclick=()=>startStudy([o]);node.append(b);}
+}
+function acceptedStudy(o,a,dir){
+ a=a.trim();if(dir==='code'&&!o.grouped)return a===o.w||!!wordCodes(a).includes(o.choices[0]);
+ const codes=a.toLowerCase().split(/\s+/);if(!o.grouped)return o.choices.includes(codes[0])&&codes.length===1;
+ return codes.length===o.grouped.length&&codes.every((c,i)=>(i===0?o.choices:o.grouped[i]).includes(c));
+}
+function startStudy(rows){questions=rows.slice(0,10);studyAt=studyCorrect=0;$('studyCards').hidden=true;$('studyBox').hidden=false;paintQuestion();$('studyBox').scrollIntoView({block:'nearest'});$('studyInput').focus();}
+function paintQuestion(){
+ studyAnswered=false;$('studyInput').value='';$('studyFeedback').textContent='';
+ const q=questions[studyAt];$('studyInput').disabled=!q;if(!q){$('studyQuestion').textContent='練完 '+questions.length+' 題，答對 '+studyCorrect+' 題。';return;}
+ const dir=$('studyDirection').value;
+ $('studyQuestion').textContent=(studyAt+1)+'／'+questions.length+'　'+(dir==='code'&&!q.grouped?'看碼猜字：'+q.choices[0].toUpperCase():q.grouped?'打每個字的碼，中間用空白：'+q.w:'看字打碼：'+q.w);
+}
+$('studyForm').onsubmit=e=>{e.preventDefault();const q=questions[studyAt];if(!q)return;if(studyAnswered){studyAt++;paintQuestion();return;}if(acceptedStudy(q,$('studyInput').value,$('studyDirection').value)){studyAnswered=true;studyCorrect++;$('studyFeedback').textContent='正確！再按一次核對進下一題。';}else{$('studyFeedback').textContent='再試一次，或按「看答案」。';}};
+$('studyHint').onclick=()=>{let q=questions[studyAt];if(q){studyAnswered=true;$('studyFeedback').textContent='答案：'+q.w+'｜'+studyLabel(q);}};
+$('studyReturn').onclick=()=>{$('studyBox').hidden=true;$('studyCards').hidden=false;questions=[];};
+$('studyNext').onclick=()=>{if(questions[studyAt]){studyAt++;paintQuestion();}};
+$('studyStart').onclick=()=>startStudy(pageRows());$('studyPrev').onclick=()=>{if(studyPage>0){studyPage--;paintStudy();}};$('studyMore').onclick=()=>{if((studyPage+1)*pageSize<studyRows.length){studyPage++;paintStudy();}};
+$('studyMode').onchange=$('studyRadical').onchange=$('studyPrefix').oninput=studyFilter;
+async function initStudy(){
+ studyFilter();
+ try{const r=await fetch('./unicode-radicals-v17.json',{credentials:'same-origin'});if(!r.ok)throw Error();const g=await r.json();if(Object.keys(g).length!==214)throw Error();radicals=g;
+ const node=$('studyRadical'), blank=document.createElement('option');blank.value='9';blank.textContent='人（亻）';node.replaceChildren(blank);
+ for(let n=1;n<=214;n++){if(n===9)continue;const o=document.createElement('option');o.value=String(n);o.textContent=String.fromCodePoint(0x2f00+n-1).normalize('NFKC')+' · '+n;node.append(o);}
+ if($('studyMode').value==='radical')studyFilter();
+ }catch(_){const option=$('studyRadical').options[0];if(option)option.textContent='部首資料暫未載入';}
+}
+
+showLesson();$('studyCount').textContent='正在載入字碼…';loadBundledCodes();
 </script></html>
