@@ -93,3 +93,18 @@
   new MutationObserver(relabel).observe(d.documentElement,{attributes:true,attributeFilter:['lang']});
   relabel();sync();
 })();
+
+/* Shared responsive controls; keep original handlers and permissions. */
+(()=>{const d=document;const src='https://saintdou-weng.github.io/ac-admin/shared/psj-inline-controls-v1.js?v=20261220.inline1';if(!d.querySelector('script[src*="/psj-inline-controls-v1.js"]')){const s=d.createElement('script');s.src=src;d.head.append(s);}})();
+
+/* Existing mobile and desktop ACC selectors stay in their own header. */
+(()=>{const d=document;const st=d.createElement('style');st.textContent=`
+.app-header[data-acc-lean] .header-row,.ac-header[data-acc-lean]{min-width:0;max-width:100%;box-sizing:border-box}
+.ac-header[data-acc-lean]>select#lang,.app-header select#accCompactLanguage{flex:none;max-width:76px;min-height:32px}
+@media(max-width:700px){
+.ac-header[data-acc-lean],.app-header[data-acc-lean] .header-row{display:flex!important;flex-wrap:wrap!important;gap:4px!important}
+.ac-header[data-acc-lean]>.psj-learn-brand{display:none!important}
+.ac-header[data-acc-lean]>[data-acc-top-tools]{margin-inline-start:auto}
+.app-header[data-acc-lean] .title-group,.app-header[data-acc-lean] .brand-copy{min-width:0;max-width:100%}
+}
+`;d.head.append(st);})();

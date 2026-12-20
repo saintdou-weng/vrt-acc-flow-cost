@@ -9,5 +9,5 @@
 <script src="https://saintdou-weng.github.io/ac-admin/shared/vrt-local-menu-order-v1.js?v=20261219.2" defer></script>
 <script src="../os/acc-menu.js?v=20261220.scopes1" data-nobutton defer></script>
 <script>(function(){const doc=document.documentElement,menu=document.getElementById('psjLearnMenu'),summary=document.getElementById('psjLearnResources'),details=summary.parentElement,k='psj_acc_learn_resources_v1';try{details.open=localStorage.getItem(k)==='1'}catch(_){}details.addEventListener('toggle',()=>{try{localStorage.setItem(k,details.open?'1':'0')}catch(_){}});function names(){const i=/^en/i.test(doc.lang)?1:/^(km|kh)/i.test(doc.lang)?2:0;menu.setAttribute('aria-label',['本頁選單','Section menu','ម៉ឺនុយផ្នែក'][i]);menu.title=menu.getAttribute('aria-label');summary.textContent=['知識資料庫與匯入','Knowledge library and import','បណ្ណាល័យចំណេះដឹង និងនាំចូល'][i]}document.getElementById('accGlobalMenu').addEventListener('click',()=>window.ACCMenu?.open());new MutationObserver(names).observe(doc,{attributes:true,attributeFilter:['lang']});names()})()</script>
-<script src="../shared/acc-top-tools.js?v=20261220.2" defer></script>
+<script src="../shared/acc-top-tools.js?v=20261220.inline1" defer></script>
 </body></html>
