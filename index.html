@@ -77,6 +77,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
 </script>
 <link rel="stylesheet" href="shared/acc-palace-v1.css?v=20261220.1">
 <link rel="stylesheet" href="shared/acc-depth-v1.css?v=20261220.1">
+<link rel="stylesheet" href="shared/acc-top-tools.css?v=20261220.1">
 </head>
 <body>
   <header class="app-header">
@@ -102,7 +103,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
         <button id="gitBtn" title="Git">⌘ Git</button>
         <button id="settingsBtn" title="Settings">⚙</button>
       </div>
-      <span data-acc-palette-dock></span>
+      <span data-acc-palette-dock data-acc-top-tools data-noswipe></span>
       <div class="lang-switch" aria-label="Language">
         <button data-lang="zh" class="on">中</button><button data-lang="en">EN</button><button data-lang="km">ខ្មែរ</button>
       </div>
@@ -919,11 +920,12 @@ window.addEventListener('pageshow',event=>{if(event.persisted&&SETTINGS.gasUrl&&
 })();
 </script>
 <script src="acc-erp-bridge-v1.js?v=20261217f" defer></script><!-- 2026-12-17 Paul：時間分析接 VRT ERP 製造費用／入庫數量＋年月多選篩選 -->
-<script src="os/acc-menu.js?v=20261220.5" defer></script>
+<script src="os/acc-menu.js?v=20261220.6" defer></script>
 <script src="https://saintdou-weng.github.io/PSJERP/music.js?v=2.29" defer></script><!-- 2026-11-25 Paul：ACC Flow 也套用 ♪ 音樂＋🎨 調色盤／背景／3D 等設定（每個平台各自記住） -->
 <script src="https://saintdou-weng.github.io/ac-admin/shared/legible.js?v=1.2.0" async></script>
 <script src="shared/vrt-home-card-order-v1.js?v=20261219.7" defer></script>
-<script src="shared/vrt-compact-order-v1.js?v=20261219.4" defer></script>
+<script src="shared/vrt-compact-order-v1.js?v=20261220.1" defer></script>
 <script src="shared/acc-palace-v1.js?v=20261220.2" defer></script>
+<script src="shared/acc-top-tools.js?v=20261220.1" defer></script>
 </body>
 </html>

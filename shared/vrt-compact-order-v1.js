@@ -22,7 +22,7 @@ function bind(root){
   const nativeFX=D.getElementById('sv-settings'),nativePalette=D.getElementById('vpBtn');
   const effectDialog=D.getElementById('sv-dialog');if(effectDialog&&!effectDialog.hasAttribute('data-noswipe'))effectDialog.setAttribute('data-noswipe','');
   for(const [p,n,t] of [[fx,nativeFX,lang('特效','Effects','បែបផែន')],[palette,nativePalette,lang('調色盤','Palette','ពណ៌')]]){
-   p.hidden=!n;if(!n)continue;if(!n.classList.contains('vrt-order-native-proxy')){n.classList.add('vrt-order-native-proxy');n.tabIndex=-1;n.setAttribute('aria-hidden','true');}if(p.textContent!==t)p.textContent=t;
+   p.hidden=!n||!!D.querySelector('[data-acc-top-tools]');if(!n||p.hidden)continue;if(!n.classList.contains('vrt-order-native-proxy')){n.classList.add('vrt-order-native-proxy');n.tabIndex=-1;n.setAttribute('aria-hidden','true');}if(p.textContent!==t)p.textContent=t;
   }
   if(heading.textContent!==group)heading.textContent=group;dialog.setAttribute('aria-label',group);close.setAttribute('aria-label',end);
   if(toggle.textContent!==name)toggle.textContent=name;

@@ -46,7 +46,7 @@ window.AC_CATALOG = [
      "en": "Open lesson",
      "km": "បើក"
     },
-    "url": "apps/personal/palm-study.html?v=20261220.1"
+    "url": "apps/personal/palm-study.html?v=20261220.2"
    }
   ],
   "search": "手相 掌紋 掌訣 地支 天干 八卦 算卦 掐指"
