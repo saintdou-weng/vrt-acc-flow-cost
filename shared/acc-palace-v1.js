@@ -6,9 +6,9 @@ if(!A||window.top!==window.self||q.has('embed')||q.get('legacy')==='1'||q.has('t
 if(D.getElementById('accPalaceSettings'))return;
 const K='acc_flow_palace_v1',reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const text={
- zh:['3D 選單','首頁場景','關閉','日式宮殿','單指拖曳轉向，雙指張開或捏合可縮放。','暫停人物','播放人物','向左轉','向右轉','還原視角','安裝 App','若瀏覽器支援，安裝按鈕會出現在這裡。也可用瀏覽器選單的「安裝」或「加到主畫面」。','這個瀏覽器無法開啟 3D，原本選單仍可使用。','日式宮殿與往返庭院的人物'],
- en:['3D menu','Home scene','Off','Japanese palace','Drag with one finger to orbit. Pinch with two fingers to zoom.','Pause visitors','Animate visitors','Rotate left','Rotate right','Reset view','Install app','The install button appears here when supported. You can also use Install or Add to Home Screen from your browser.','3D is unavailable in this browser. All navigation still works.','Japanese palace courtyard and visitors'],
- km:['ម៉ឺនុយ 3D','ទិដ្ឋភាពទំព័រដើម','បិទ','វិមានជប៉ុន','អូសម្រាមមួយដើម្បីបង្វិល និងប្រើម្រាមពីរដើម្បីពង្រីក។','ផ្អាកតួអង្គ','បើកចលនា','បង្វិលឆ្វេង','បង្វិលស្តាំ','កំណត់ទិដ្ឋភាពដើម','ដំឡើង App','ប៊ូតុងដំឡើងបង្ហាញនៅទីនេះ បើកម្មវិធីរុករកគាំទ្រ។','កម្មវិធីរុករកនេះមិនគាំទ្រ 3D។ ម៉ឺនុយនៅតែប្រើបាន។','វិមានជប៉ុន និងភ្ញៀវ']};
+ zh:['3D 設定','首頁場景','關閉','日式宮殿','單指拖曳轉向，雙指張開或捏合可縮放。','暫停人物','播放人物','向左轉','向右轉','還原視角','安裝 App','若瀏覽器支援，安裝按鈕會出現在這裡。也可用瀏覽器選單的「安裝」或「加到主畫面」。','這個瀏覽器無法開啟 3D，原本選單仍可使用。','日式宮殿與往返庭院的人物'],
+ en:['3D settings','Home scene','Off','Japanese palace','Drag with one finger to orbit. Pinch with two fingers to zoom.','Pause visitors','Animate visitors','Rotate left','Rotate right','Reset view','Install app','The install button appears here when supported. You can also use Install or Add to Home Screen from your browser.','3D is unavailable in this browser. All navigation still works.','Japanese palace courtyard and visitors'],
+ km:['ការកំណត់ 3D','ទិដ្ឋភាពទំព័រដើម','បិទ','វិមានជប៉ុន','អូសម្រាមមួយដើម្បីបង្វិល និងប្រើម្រាមពីរដើម្បីពង្រីក។','ផ្អាកតួអង្គ','បើកចលនា','បង្វិលឆ្វេង','បង្វិលស្តាំ','កំណត់ទិដ្ឋភាពដើម','ដំឡើង App','ប៊ូតុងដំឡើងបង្ហាញនៅទីនេះ បើកម្មវិធីរុករកគាំទ្រ។','កម្មវិធីរុករកនេះមិនគាំទ្រ 3D។ ម៉ឺនុយនៅតែប្រើបាន។','វិមានជប៉ុន និងភ្ញៀវ']};
 const L=i=>(text[(H.lang||'').slice(0,2)]||text.zh)[i],el=(tag,cls)=>{const x=D.createElement(tag);if(cls)x.className=cls;return x;};
 const wrap=el('section','acc-palace-wrap'), menu=el('dialog','acc-palace-menu acc-scene-dialog'), summary=el('strong'),label=el('label'),lab=el('span'),select=el('select'),off=el('option'),on=el('option'),install=el('div','acc-palace-install'),title=el('strong'),fallback=el('small'),scene=el('div','acc-palace-scene'),bad=el('p','acc-palace-status'),canvas=el('canvas'),hint=el('span','acc-palace-hint'),bar=el('div','acc-palace-controls');
 const pText={
@@ -27,7 +27,7 @@ const button=fn=>{const b=el('button');b.type='button';b.onclick=fn;return b};
 const dock=D.querySelector('[data-acc-lean] [data-acc-top-tools]');
 const launcher=button(()=>openMenu(launcher));
 let menuOrigin=null;
-function openMenu(origin){if(menu.open)return;menuOrigin=origin;menu.showModal();for(const b of [launcher,sceneMenu])b.setAttribute('aria-expanded','true');select.focus();}
+function openMenu(origin){if(menu.open)return;menuOrigin=origin;menu.showModal();launcher.setAttribute('aria-expanded','true');select.focus();}
 launcher.textContent='3D';launcher.dataset.accTool='scene';launcher.className='acc-scene-launcher';
 launcher.setAttribute('aria-controls','accSceneDialog');launcher.setAttribute('aria-expanded','false');launcher.hidden=true;
 // Touch input after a canvas pinch can suppress the next synthetic click. The scene
@@ -47,7 +47,7 @@ function enableHeaderTap(b,action){
 const close=button(()=>menu.close());close.className='acc-scene-close';close.textContent='×';close.setAttribute('aria-label','Close');
 const menuHead=el('div','acc-scene-dialog-head');menuHead.append(summary,close);
 menu.id='accSceneDialog';menu.setAttribute('data-noswipe','');
-menu.addEventListener('close',()=>{for(const b of [launcher,sceneMenu])b.setAttribute('aria-expanded','false');if(menuOrigin?.isConnected&&home)menuOrigin.focus({preventScroll:true});menuOrigin=null;});
+menu.addEventListener('close',()=>{launcher.setAttribute('aria-expanded','false');if(menuOrigin?.isConnected&&home)menuOrigin.focus({preventScroll:true});menuOrigin=null;});
 let backdropDown=false;
 menu.addEventListener('pointerdown',e=>{backdropDown=e.target===menu;});
 menu.addEventListener('pointercancel',()=>{backdropDown=false;});
@@ -57,21 +57,20 @@ const sceneHead=el('div','acc-palace-scene-head'), body=el('div','acc-palace-bod
 body.id='accPalaceBody';
 const topbar=el('div','acc-palace-topbar'),bottomBar=el('div','acc-palace-motionbar'),scTitle=el('strong','acc-palace-title'),light=el('select','acc-palace-light'),pace=el('select','acc-palace-pace'),paths=el('select','acc-palace-paths'),zoomLabel=el('output','acc-palace-zoom');
 const mzoom=button(()=>setZoom(zoom-.12)),pzoom=button(()=>setZoom(zoom+.12)),fit=button(()=>setZoom(1)),wide=button(toggleWide);
-const fold=button(()=>setExpanded(!expanded)),sceneMenu=button(()=>openMenu(sceneMenu));
-enableHeaderTap(fold,()=>setExpanded(!expanded));enableHeaderTap(sceneMenu,()=>openMenu(sceneMenu));
+const fold=button(()=>setExpanded(!expanded)),stage=el('div','acc-palace-stage'),menuSlot=el('span','acc-3d-menu-slot');
+enableHeaderTap(fold,()=>setExpanded(!expanded));
 fold.className='acc-palace-fold';fold.setAttribute('aria-controls',body.id);
-sceneMenu.className='acc-palace-scene-menu';sceneMenu.setAttribute('aria-controls','accSceneDialog');sceneMenu.setAttribute('aria-haspopup','dialog');sceneMenu.setAttribute('aria-expanded','false');
 mzoom.textContent='−';pzoom.textContent='＋';fit.textContent='1:1';wide.textContent='⛶';
 for(const v of ['day','dusk','night']){const o=el('option');o.value=v;light.append(o);}
 for(const v of [.55,1,1.5,2]){const o=el('option');o.value=v;o.textContent=v+'×';pace.append(o);}
 for(const v of ['auto','garden','entry']){const o=el('option');o.value=v;paths.append(o);}
-sceneHead.append(scTitle,sceneMenu,fold);
+sceneHead.append(scTitle,menuSlot,fold);
 topbar.append(paths,light,pace,wide);bottomBar.append(left,right,reset,motion,mzoom,zoomLabel,pzoom,fit);
 wrap.id='accPalaceSettings';wrap.dataset.fx='off';wrap.dataset.noswipe='';wrap.dataset.vt='off';wrap.hidden=true;
 off.value='off';on.value='palace';select.append(off,on);label.append(lab,select);install.append(title,fallback);const menuBody=el('div','acc-scene-dialog-body');menuBody.append(menuHead,label,install);menu.append(menuBody);
 canvas.setAttribute('role','img');canvas.classList.add('vp-keep');canvas.dataset.noswipe='';canvas.tabIndex=0;
-bad.setAttribute('role','status');bar.append(topbar,bottomBar);body.append(bar,canvas,hint,bad);scene.append(sceneHead,body);scene.hidden=true;bad.hidden=true;
-wrap.append(scene);A.before(wrap);D.body.append(menu);if(dock)dock.append(launcher);
+bad.setAttribute('role','status');bar.append(topbar,bottomBar);stage.append(canvas);body.append(bar,stage,hint,bad);scene.append(sceneHead,body);scene.hidden=true;bad.hidden=true;
+wrap.append(scene);A.before(wrap);D.body.append(menu);if(dock)dock.append(launcher);window.ACCHomeMenus?.mount(stage,menuSlot);
 let mode='off';try{if(localStorage.getItem(K)==='palace')mode='palace'}catch(_){}
 let yaw=.32,pitch=.42,moving=!reduce.matches,raf=0,game=null,vis=true,home=false,last=0,t=0,failed=false,zoom=1,lightMode='day',speed=1,expanded=true,peopleMode='auto';
 const pointers=new Map();let pinch=null;
@@ -96,7 +95,7 @@ function setExpanded(show,save=true){
  if(save)savePresentation();
  refresh();
 }
-function labels(){summary.textContent=L(0);launcher.title=L(0);launcher.setAttribute('aria-label',L(0));menu.setAttribute('aria-label',L(0));close.setAttribute('aria-label',L(2));lab.textContent=L(1);off.textContent=L(2);on.textContent=L(3);hint.textContent=L(4);motion.textContent=L(moving?5:6);left.textContent='↶';right.textContent='↷';reset.textContent='⟲';[[left,7],[right,8],[reset,9]].forEach(([b,i])=>{b.title=L(i);b.setAttribute('aria-label',L(i))});title.textContent=L(10);fallback.textContent=L(11);bad.textContent=L(12);canvas.setAttribute('aria-label',L(13));motion.setAttribute('aria-pressed',String(!moving));scTitle.textContent=L(3);sceneMenu.textContent='☰ '+R(0);paths.title=R(3);paths.setAttribute('aria-label',R(3));[...paths.options].forEach((o,i)=>{o.textContent=R(i+4)});reflectExpanded();[...light.options].forEach((o,i)=>{o.textContent=P(i)});light.title=P(3);light.setAttribute('aria-label',P(3));pace.title=P(4);pace.setAttribute('aria-label',P(4));[[pzoom,5],[mzoom,6],[fit,7]].forEach(([b,i])=>{b.title=P(i);b.setAttribute('aria-label',P(i));});reflectWide();}
+function labels(){summary.textContent=L(0);launcher.title=L(0);launcher.setAttribute('aria-label',L(0));menu.setAttribute('aria-label',L(0));close.setAttribute('aria-label',L(2));lab.textContent=L(1);off.textContent=L(2);on.textContent=L(3);hint.textContent=L(4);motion.textContent=L(moving?5:6);left.textContent='↶';right.textContent='↷';reset.textContent='⟲';[[left,7],[right,8],[reset,9]].forEach(([b,i])=>{b.title=L(i);b.setAttribute('aria-label',L(i))});title.textContent=L(10);fallback.textContent=L(11);bad.textContent=L(12);canvas.setAttribute('aria-label',L(13));motion.setAttribute('aria-pressed',String(!moving));scTitle.textContent=L(3);paths.title=R(3);paths.setAttribute('aria-label',R(3));[...paths.options].forEach((o,i)=>{o.textContent=R(i+4)});reflectExpanded();[...light.options].forEach((o,i)=>{o.textContent=P(i)});light.title=P(3);light.setAttribute('aria-label',P(3));pace.title=P(4);pace.setAttribute('aria-label',P(4));[[pzoom,5],[mzoom,6],[fit,7]].forEach(([b,i])=>{b.title=P(i);b.setAttribute('aria-label',P(i));});reflectWide();}
 const header=D.querySelector('.header-row');
 function moveInstall(){const b=D.getElementById('accInstallBtn');if(home&&b&&b.parentNode!==install){ b.style.position='';b.style.left='';b.style.bottom='';b.style.zIndex='';install.append(b); }else if(!home&&b&&b.parentNode===install&&header)header.append(b);fallback.hidden=home&&!!install.querySelector('#accInstallBtn');}
 function setMoving(v){moving=!!v;labels();if(moving)dirty();}
