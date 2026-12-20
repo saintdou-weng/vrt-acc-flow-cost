@@ -81,23 +81,29 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
 <link rel="stylesheet" href="shared/acc-top-tools.css?v=20261220.1">
 <link rel="stylesheet" href="shared/acc-lean-header.css?v=20261220.left1">
 <link rel="icon" type="image/svg+xml" href="psj-w-brand.svg?v=20261220.1">
-<style id="acc-home-carousel-style">
-.acc-hub .acc-moved-card{max-width:680px;margin:12px auto 20px;padding:12px 0 8px;overflow:hidden}
-.acc-hub .acc-moved-card h2{font-size:17px;line-height:1.35;margin:0 10px 3px}
-.acc-hub .acc-carousel-help{margin:0 10px 4px;font-size:12px;line-height:1.35;color:inherit}
-.acc-hub .acc-carousel-viewport{--acc-tile:min(81cqw,360px);container-type:inline-size;overflow-x:auto;overflow-y:hidden;max-width:100%;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
-.acc-hub .acc-carousel-viewport::-webkit-scrollbar{display:none}
-.acc-hub .acc-carousel-viewport:focus-visible{outline:2px solid #2a83b2;outline-offset:-2px;border-radius:10px}
-.acc-hub .acc-carousel-viewport .hub-tiles{display:grid;grid-template-columns:none;grid-auto-columns:var(--acc-tile);grid-auto-flow:column;align-items:stretch;width:max-content;min-width:100%;padding:5px calc((100cqw - var(--acc-tile))/2) 10px;gap:10px;margin:0}
-.acc-hub .acc-carousel-viewport .hub-tiles>a{min-width:0;min-height:110px;scroll-snap-align:center;scroll-snap-stop:always;align-content:center;font-size:15px;white-space:normal;overflow-wrap:anywhere;-webkit-user-drag:none;user-select:none}
-.acc-hub .acc-carousel-viewport[data-dragging]{scroll-snap-type:none;cursor:grabbing}
-.acc-hub .acc-carousel-nav:not([hidden]){display:flex;justify-content:center;align-items:center;gap:12px;padding:1px 6px 0;min-height:34px}
-.acc-hub .acc-carousel-nav button{min-width:38px;min-height:32px;padding:0 8px;border:1px solid #94adbd;border-radius:8px;color:#18344e;background:#eff6fa;font:700 18px/1 system-ui}
-.acc-hub .acc-carousel-nav button:disabled{opacity:.38;cursor:default}
-.acc-hub .acc-carousel-nav output{min-width:48px;font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
-html.acc-hub:has(#vrt-home-card-order-panel-acc-flow:not([hidden])) .acc-carousel-viewport{overflow:visible}
-html.acc-hub:has(#vrt-home-card-order-panel-acc-flow:not([hidden])) .acc-carousel-viewport .hub-tiles{width:100%;grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(2,minmax(0,1fr));padding:5px 10px 10px}
-html.acc-hub:has(#vrt-home-card-order-panel-acc-flow:not([hidden])) .acc-carousel-nav{display:none}
+<style id="acc-category-pages-style">
+html.acc-hub[data-acc-category-pages] #mainNav > a[data-acc-home-group]{display:none!important}
+.acc-hub .acc-moved-card{max-width:720px;min-width:0;margin:10px auto 18px;padding:0;background:transparent!important;box-shadow:none!important}
+.acc-category-pages{min-width:0;text-align:left}
+.acc-category-tabs{display:flex;gap:6px;padding:3px 2px 8px;overflow:auto;scrollbar-width:none;overscroll-behavior-inline:contain}
+.acc-category-tabs::-webkit-scrollbar,.acc-page-viewport::-webkit-scrollbar{display:none}
+.acc-category-tabs button{flex:none;min-height:34px;max-width:100%;padding:5px 11px;border:1px solid var(--c);border-radius:999px;background:#fbfdff;color:#17354e;font-size:13px;font-weight:750;white-space:nowrap;cursor:pointer}
+.acc-category-tabs button[aria-selected=true]{background:var(--c)!important;color:#fff!important;-webkit-text-fill-color:currentColor!important}
+.acc-page-viewport{max-width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-inline:contain;touch-action:pan-x pan-y;min-width:0}
+.acc-page-strip{display:flex;align-items:flex-start;width:100%;margin:0}
+.acc-page-slide{flex:0 0 100%;width:100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;box-sizing:border-box}
+.acc-page-panel{padding:10px;border:1px solid color-mix(in srgb,var(--c) 35%,white);border-radius:15px;background:color-mix(in srgb,var(--c) 13%,white);color:#172b3f}
+.acc-page-head{display:flex;align-items:center;gap:7px;margin:0 0 9px;min-width:0}
+.acc-hub .acc-page-head h2{margin:0;font-size:17px;line-height:1.3;color:#172b3f!important}
+.acc-page-count{white-space:nowrap;font-size:11px;border-radius:999px;padding:2px 7px;background:#ffffffc9;color:#15364a;font-weight:700}
+.acc-page-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.acc-page-tile{display:flex;align-items:center;gap:6px;min-width:0;min-height:53px;padding:6px 8px;border-radius:11px;border:1px solid color-mix(in srgb,var(--c) 35%,white);background:var(--c);color:#fff!important;-webkit-text-fill-color:currentColor!important;text-decoration:none;font-size:13px;line-height:1.28;font-weight:750;overflow-wrap:anywhere;user-select:none;-webkit-user-drag:none}
+.acc-page-tile:hover{outline:2px solid color-mix(in srgb,var(--c) 54%,white);outline-offset:1px}
+.acc-page-tile span:first-child{flex:none;font-size:17px;line-height:1}
+.acc-page-viewport[data-dragging]{scroll-snap-type:none;cursor:grabbing}
+html.acc-hub[data-acc-category-pages]:not(:has(#vrt-home-card-order-panel-acc-flow:not([hidden]))) .acc-moved-card > .acc-home-order-grid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);visibility:hidden;pointer-events:none;margin:0}
+html.acc-hub:has(#vrt-home-card-order-panel-acc-flow:not([hidden])) .acc-category-pages{display:none}
+html.acc-hub:has(#vrt-home-card-order-panel-acc-flow:not([hidden])) .acc-moved-card > .acc-home-order-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:8px}
 </style>
 </head>
 <body>
@@ -922,15 +928,13 @@ window.addEventListener('pageshow',event=>{if(event.persisted&&SETTINGS.gasUrl&&
     try{updateNavCounts()}catch(_){}
     const w=document.getElementById('smartImportWrap');if(w){w.classList.add('hidden','acc-moved')}
     const zh=LANG!=='en'&&LANG!=='km';
-    document.getElementById('appMain').innerHTML=`<div class="acc-moved-card"><h2>${zh?'學習・個人・工具':'Learning · Personal · Tools'}</h2>
-      <p class="acc-carousel-help">${zh?'左右滑動，點卡片進入。':LANG==='km'?'អូសឆ្វេង ឬស្តាំ ហើយចុចកាតដើម្បីបើក។':'Swipe left or right and tap a card.'}</p>
-      <div class="acc-carousel-viewport" role="region" tabindex="0" data-noswipe><div class="hub-tiles" data-vrt-home-nav="acc-flow">
+    document.getElementById('appMain').innerHTML=`<div class="acc-moved-card">
+      <div class="hub-tiles acc-home-order-grid" data-vrt-home-nav="acc-flow">
         <a data-acc-home-group="knowledge" href="os/index.html?view=edu"><span>🎓</span>${zh?'知識學習中心':'Knowledge Center'}<small>${zh?'知識分類、企業營運':'Knowledge and business'}</small></a>
         <a data-acc-home-group="learning" href="learn/index.html?view=learning"><span>📚</span>${zh?'學習中心':'Learning Center'}<small>${zh?'課程教材、繼續閱讀':'Courses and reading progress'}</small></a>
         <a data-acc-home-group="personal" href="learn/index.html?view=personal"><span>👤</span>${zh?'個人專用':'Personal'}<small>${zh?'個人工具、語言學習':'Personal tools and languages'}</small></a>
         <a data-acc-home-group="finance" href="${target()}"><span>💰</span>${zh?'財務會計':'Finance & accounting'}<small>${zh?'PSJERP・在製品、成品與費用':'PSJERP · WIP, FG & expenses'}</small></a>
-      </div></div>
-      <div class="acc-carousel-nav" hidden><button type="button" data-step="-1">‹</button><output>1 / 4</output><button type="button" data-step="1">›</button></div></div>`;
+      </div></div>`;
     if(q.get('page')||q.get('module')){setTimeout(()=>{location.href=target()},1200)}
   };
 })();
@@ -942,7 +946,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted&&SETTINGS.gasUrl&&
 <script src="shared/vrt-home-card-order-v1.js?v=20261220.left1" defer></script>
 <script src="shared/vrt-compact-order-v1.js?v=20261220.left1" defer></script>
 <script src="shared/acc-home-menus-v1.js?v=20261220.direct1" defer></script>
-<script src="shared/acc-home-carousel-v1.js?v=20261221.1" defer></script>
+<script src="shared/acc-home-pages-v1.js?v=20261221.2" defer></script>
 <script src="shared/acc-palace-v1.js?v=20261220.7" defer></script>
 <script src="shared/acc-top-tools.js?v=20261220.inline1" defer></script>
 <script src="shared/acc-finance-compact-v1.js?v=20261220.1" defer></script>
