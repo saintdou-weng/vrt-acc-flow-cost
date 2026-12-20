@@ -81,3 +81,6 @@ html[data-psj-learn-layout] .ac-learning-controls label{display:inline-flex;alig
 html:has([data-acc-lean] [data-acc-tool="palette"]) #vmBox{
  clip-path:inset(50%)!important;pointer-events:none!important;
 }
+/* The old sticky offset reserved space for a multi-row header. */
+html.acc-hub body > .module-nav{top:49px}
+@media(max-width:900px){html.acc-hub body > .module-nav{position:relative;top:auto}}
