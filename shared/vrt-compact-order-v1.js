@@ -9,11 +9,12 @@ function bind(root){
  const toggle=root.querySelector(':scope > button'),panel=root.querySelector(':scope > .sec-order-panel');
  if(!toggle||!panel)return;
  wired.add(root);
+ if(!panel.hidden)toggle.click();
  root.classList.add('vrt-compact-order');
  root.dataset.fx='off';root.dataset.vt='off';
  const mk=(title,fn)=>{const b=D.createElement('button');b.type='button';b.textContent=title;b.onclick=fn;return b;};
  const dialog=D.createElement('dialog');dialog.className='vrt-order-dialog';dialog.setAttribute('data-noswipe','');dialog.dataset.fx='off';dialog.dataset.vt='off';
- const hdr=D.createElement('div'),heading=D.createElement('strong'),close=mk('×',()=>dialog.close());
+ const hdr=D.createElement('div'),heading=D.createElement('strong'),close=mk(lang('完成','Done','រួចរាល់'),()=>dialog.close());
  hdr.className='vrt-order-heading';hdr.append(heading,close);dialog.append(hdr,panel);root.append(dialog);
  const fx=mk('✦',()=>D.getElementById('sv-settings')?.click()),palette=mk('🎨',e=>{e.stopPropagation();if(window.vrtPalette?.open)window.vrtPalette.open(palette);else D.getElementById('vpBtn')?.click();});
  fx.hidden=palette.hidden=true;root.prepend(fx);root.insertBefore(palette,dialog);
@@ -26,9 +27,11 @@ function bind(root){
   }
   if(heading.textContent!==group)heading.textContent=group;dialog.setAttribute('aria-label',group);close.setAttribute('aria-label',end);
   if(toggle.textContent!==name)toggle.textContent=name;
+  toggle.setAttribute('aria-label',name);toggle.title=name;
   if(!panel.hidden&&!dialog.open&&root.isConnected){dialog.showModal();close.focus();}
   if(panel.hidden&&dialog.open)dialog.close();
  }
+ dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
  dialog.addEventListener('close',()=>{if(!panel.hidden)toggle.click();toggle.focus({preventScroll:true});});
  panel.addEventListener('vrt-order-refresh',render);
  const child=new MutationObserver(render);

@@ -57,10 +57,16 @@ const directions={};
 for(const [k,a] of Object.entries({up:'↑',down:'↓',left:'←',right:'→'})){
  const b=elem('button');b.type='button';b.textContent=a;b.onclick=()=>swap(k);directions[k]=b;panel.append(b);
 }
-panel.append(reset,note,live);root.append(toggle,panel);
+const done=elem('button');done.type='button';done.className='shco-done';done.onclick=()=>finish();
+panel.append(reset,done,note,live);root.append(toggle,panel);
 const nav=scope==='acc-flow'?D.getElementById('mainNav'):null;
-if(nav){root.dataset.accInlineOrder='';root.dataset.noswipe='';nav.prepend(root);}else grid.before(root);
-toggle.onclick=()=>{editing=!editing;notice='';paint();if(editing)pick.focus();};
+if(nav){root.dataset.accInlineOrder='';root.dataset.noswipe='';(D.querySelector('html.acc-hub .app-header .header-row [data-acc-top-tools]')?.parentElement||nav).append(root);}else grid.before(root);
+function finish(){if(!editing)return;editing=false;notice='';paint();toggle.focus({preventScroll:true});}
+toggle.onclick=()=>{if(editing)return finish();editing=true;notice='';paint();pick.focus({preventScroll:true});};
+const outside=e=>{if(editing&&!root.contains(e.target)&&!grid.contains(e.target))finish();};
+const esc=e=>{if(editing&&e.key==='Escape'){e.preventDefault();finish();}};
+D.addEventListener('pointerdown',outside,true);D.addEventListener('keydown',esc);
+function pageHidden(){if(D.hidden)finish();}D.addEventListener('visibilitychange',pageHidden);
 reset.onclick=()=>{if(!editing)return;save([]);notice='';refresh();};
 pick.onchange=()=>{selected=pick.value;notice='';paint();};
 
@@ -110,8 +116,8 @@ function paint(){
  const current=cards(),visible=current.length>1&&grid.getClientRects().length>0;
  root.hidden=!visible;panel.hidden=!editing;toggle.setAttribute('aria-expanded',String(editing));
  const toggleLabel=word(editing?'lock':'adjust');
- if(nav){put(toggle,editing?'🔓':'↕');toggle.setAttribute('aria-label',toggleLabel);toggle.title=toggleLabel;}else put(toggle,toggleLabel);
- put(reset,word('reset'));put(note,word('mem'));put(live,notice);
+ if(nav){put(toggle,editing?'×':'☷');toggle.setAttribute('aria-label',toggleLabel);toggle.title=toggleLabel;}else put(toggle,toggleLabel);
+ put(done,/^en/i.test(D.documentElement.lang)?'Done':/^(km|kh)/i.test(D.documentElement.lang)?'រួចរាល់':'完成');put(reset,word('reset'));put(note,word('mem'));put(live,notice);
  pick.setAttribute('aria-label',word('select'));
  if(!current.some(e=>id(e)===selected))selected=current[0]?id(current[0]):'';
  const terms=current.map(e=>[id(e),caption(e)]),sig=JSON.stringify(terms);
@@ -130,7 +136,7 @@ function paint(){
 function refresh(){apply();paint();}
 function later(){if(!painting)painting=requestAnimationFrame(()=>{painting=0;refresh();});}
 const localObserver=new MutationObserver(later);localObserver.observe(grid,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','hidden','inert']});
-const lifecycle=new MutationObserver(()=>{if(!grid.isConnected){lifecycle.disconnect();localObserver.disconnect();languageObserver.disconnect();resizeObserver?.disconnect();window.removeEventListener('resize',later);root.remove();}}); lifecycle.observe(D.getElementById('appMain')||grid.parentElement,{childList:true});
+const lifecycle=new MutationObserver(()=>{if(!grid.isConnected){lifecycle.disconnect();localObserver.disconnect();languageObserver.disconnect();resizeObserver?.disconnect();window.removeEventListener('resize',later);D.removeEventListener('pointerdown',outside,true);D.removeEventListener('keydown',esc);D.removeEventListener('visibilitychange',pageHidden);root.remove();}}); lifecycle.observe(D.getElementById('appMain')||grid.parentElement,{childList:true});
 const languageObserver=new MutationObserver(later);languageObserver.observe(D.documentElement,{attributes:true,attributeFilter:['lang']});
 const resizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(later):null;resizeObserver?.observe(grid);
 window.addEventListener('resize',later,{passive:true});refresh();

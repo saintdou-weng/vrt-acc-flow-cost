@@ -116,3 +116,48 @@ html.acc-hub #mainNav>[data-acc-inline-order] .shco-panel:not([hidden]){
  html.acc-hub [data-acc-lean] #accMenuBtn.am-in-header{font-size:0!important;width:36px!important;min-width:36px!important}
  html.acc-hub [data-acc-lean] #accMenuBtn.am-in-header::after{content:'';width:26px;height:26px;background:center/contain no-repeat url('../psj-w-brand.svg?v=20261220.1')}
 }
+
+/* Main navigation is a left drawer. Sorting is an explicit, separate edit mode. */
+html.acc-hub [data-acc-lean] .header-row:has(#accMenuBtn.am-in-header)>.logo,
+html.acc-hub [data-acc-lean] .header-row:has(#accMenuBtn.am-in-header)>.brand,
+html[data-psj-learn-layout] [data-acc-lean]>.psj-learn-brand,
+[data-acc-os-compact]>.acc-os-title{display:none!important}
+html.acc-hub [data-acc-lean] #accMenuBtn.am-in-header{order:-10;font-size:0!important}
+html.acc-hub [data-acc-lean] #accMenuBtn.am-in-header::after{content:'';width:26px;height:26px;background:center/contain no-repeat url('../psj-w-brand.svg?v=20261220.1')}
+html[data-psj-learn-layout] [data-acc-lean]>#psjLearnMenu{order:-10}
+html[data-psj-learn-layout] [data-acc-lean]>.psj-learn-home{margin-inline-start:auto!important}
+html[data-psj-learn-layout] [data-acc-lean]>.acc-learn-order{flex:none}
+html[data-psj-learn-layout] [data-acc-lean] :is(#favorites,#addTool,.acc-learn-order [data-vrt-order-id]>button:not([hidden])),
+html.acc-hub .header-row>[data-acc-inline-order]>button{
+ display:inline-grid!important;place-items:center;flex:none;box-sizing:border-box;margin:0!important;
+ padding:0!important;width:32px;min-width:32px;height:34px;min-height:34px
+}
+html[data-psj-learn-layout] [data-acc-lean] :is(#favorites,#addTool)[hidden]{display:none!important}
+html[data-psj-learn-layout] [data-acc-lean] .acc-learn-order [data-vrt-order-id]>button:not([hidden]){font-size:0!important}
+html[data-psj-learn-layout] [data-acc-lean] .acc-learn-order [data-vrt-order-id]>button:not([hidden])::before{content:'☷';font:700 16px/1 system-ui}
+html[data-psj-learn-layout] [data-acc-lean] .vrt-order-dialog .sec-order-panel:not([hidden]){position:static;max-height:none;box-shadow:none;max-width:none}
+html.acc-hub .header-row>[data-acc-inline-order] .shco-panel:not([hidden]){
+ z-index:110;position:fixed;inset:50px 8px auto auto;max-width:min(480px,calc(100vw - 16px));
+ padding:8px;border:1px solid var(--line,#a3b7cc);border-radius:9px;background:var(--card,#fff);box-shadow:0 8px 24px #152b4740
+}
+html.acc-hub .header-row>[data-acc-inline-order][hidden],html[data-psj-learn-layout] [data-acc-lean] [hidden]{display:none!important}
+[data-acc-os-compact]{
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;flex-wrap:nowrap!important;
+ gap:5px!important;box-sizing:border-box;padding:5px 8px!important;min-height:42px;
+}
+[data-acc-os-compact]>#menuBtn,[data-acc-os-compact]>.toplink,[data-acc-os-compact]>#lang{
+ display:inline-grid!important;place-items:center;flex:none!important;box-sizing:border-box;margin:0!important;
+ padding:0!important;min-width:34px;min-height:34px;
+}
+[data-acc-os-compact]>#menuBtn{order:-10}
+[data-acc-os-compact]>.toplink{margin-inline-start:auto!important;font-size:19px}
+@media(max-width:370px){
+ html[data-psj-learn-layout] [data-acc-lean]{gap:2px!important;padding-inline:5px!important}
+ html[data-psj-learn-layout] [data-acc-lean] :is(a.psj-learn-home,#favorites,#addTool,.acc-learn-order [data-vrt-order-id]>button,[data-acc-top-tools]>button){
+  width:28px!important;min-width:28px!important
+ }
+ html[data-psj-learn-layout] [data-acc-lean] #lang{width:45px!important;min-width:45px!important;max-width:45px!important}
+}
+
+/* ACC already supplies one native palette/search dock. Do not stack its generic proxy. */
+html body [data-acc-top-tools]>.psj-shared-tools{display:none!important}

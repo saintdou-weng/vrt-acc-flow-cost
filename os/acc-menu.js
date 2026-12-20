@@ -33,6 +33,8 @@
       ['📜','古書與傳統文化','Classics','../learn/index.html?view=learning&category=classics','既有文化教材'],
       ['📐','基礎學科','Fundamentals','../learn/index.html?view=learning&category=general','既有基礎學科'],
       ['📅','每日一課','Daily Lesson','../learn/daily/index.html','企業・個人・高棉語・馬來語每日摘要'],
+      ['📑','知識庫','Knowledge library','../learn/reference_library.html','參考資料與知識文件'],
+      ['📖','課程總覽','All courses','../learn/index.html?view=learning#courses','查看全部課程'],
       ['📚','書庫','Library','../learn/library/index.html','雲端電子書・漫畫，記進度、翻頁、夜間模式'],
       ['🍵','茶・咖啡・酒','Tea · Coffee · Wine','../learn/index.html?view=learning&category=drinks','茶、咖啡、酒三門入門到專業課程']]},
     {id:'acc',icon:'👤',zh:'個人工具',en:'Personal Tools',color:'#9a713c',items:[
@@ -180,17 +182,20 @@
     body.append(empty);panel.append(head,finder,tools,body);applyFilter();body.scrollTop=previous;
   }
   function open(withSearch=false){if(!panel)return;panelUI.editing=false;panelUI.query='';panelUI.find=withSearch===true;renderPanel();panel.inert=false;panel.setAttribute('aria-hidden','false');veil.style.display='block';btn?.setAttribute('aria-expanded','true');requestAnimationFrame(()=>panel.classList.add('on'));(panelUI.find?panel.querySelector('.am-search input'):panel.querySelector('header button:last-child'))?.focus();}
-  function close(){panel.classList.remove('on');veil.style.display='none';panel.inert=true;panel.setAttribute('aria-hidden','true');btn?.setAttribute('aria-expanded','false');btn?.focus();}
+  function close(){panel.classList.remove('on');veil.style.display='none';panel.inert=true;panel.setAttribute('aria-hidden','true');panelUI.editing=false;btn?.setAttribute('aria-expanded','false');btn?.focus({preventScroll:true});}
   let panel, btn, veil;
   function mount(){
     if(D.getElementById('accMenu'))return;
     veil=e('div');veil.id='accMenuVeil';veil.onclick=close;
     panel=e('nav');panel.id='accMenu';panel.inert=true;panel.setAttribute('aria-hidden','true');panel.setAttribute('aria-label','PSJ ACC Flow menu');
     D.body.append(veil,panel);
-    if(!(me&&me.hasAttribute('data-nobutton'))){btn=button('PSJ',open,label('主選單','Main navigation'));btn.title=label('主選單','Main navigation');btn.className='';btn.id='accMenuBtn';btn.setAttribute('aria-controls','accMenu');btn.setAttribute('aria-expanded','false');
+    const native=D.querySelector('[data-acc-main-toggle]');
+    if(native){btn=native;btn.setAttribute('aria-controls','accMenu');btn.setAttribute('aria-expanded','false');btn.addEventListener('click',()=>{if(!panel.inert)close();else open();});}
+    else if(!(me&&me.hasAttribute('data-nobutton'))){btn=button('PSJ',()=>{if(!panel.inert)close();else open();},label('主選單','Main navigation'));btn.title=label('主選單','Main navigation');btn.className='';btn.id='accMenuBtn';btn.setAttribute('aria-controls','accMenu');btn.setAttribute('aria-expanded','false');
       const topDock=/^\/vrt-acc-flow-cost\/(?:index\.html)?$/.test(location.pathname)&&!new URLSearchParams(location.search).has('legacy')?D.querySelector('.app-header .header-row'):null;
       if(topDock){btn.textContent='☰';btn.classList.add('am-in-header');topDock.prepend(btn);}else D.body.append(btn);}
-    D.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&panel.classList.contains('on'))close()});
+    panel.addEventListener('click',ev=>{if(ev.target.closest('a[href]'))close();});
+    D.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!panel.inert){ev.preventDefault();close();}});
     window.ACCMenu={open,openSearch:()=>open(true),close,groups:GROUPS};paletteReady();
   }
   window.ACCMenu={open:()=>{mount();open()},groups:GROUPS};
