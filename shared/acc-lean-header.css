@@ -84,3 +84,35 @@ html:has([data-acc-lean] [data-acc-tool="palette"]) #vmBox{
 /* The old sticky offset reserved space for a multi-row header. */
 html.acc-hub body > .module-nav{top:49px}
 @media(max-width:900px){html.acc-hub body > .module-nav{position:relative;top:auto}}
+
+/* Scoped learning menus: no global tabs, duplicated KPIs, or empty utility row. */
+html[data-psj-learn-layout] [data-acc-lean] #psjLearnMenu svg{vertical-align:middle}
+html[data-psj-learn-layout] .ac-wrap :is(#metrics,#notice,#content,#learningProgress,.psj-learn-resources,#favorites,#addTool,.ac-course-chooser)[hidden]{display:none!important}
+html[data-psj-learn-layout] .acc-learn-navrow #tabs>a{
+ display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:34px;
+ padding:3px 7px;border-radius:8px;border:1px solid var(--ac-line,#aabace);color:inherit;
+ background:var(--ac-card,#f7fbff);text-decoration:none;white-space:nowrap;font-weight:650;font-size:12px
+}
+html[data-psj-learn-layout] .acc-learn-navrow #tabs>a[aria-current=page]{outline:1px solid #547c9c;background:#e2edf9;color:#162c4c}
+html[data-psj-learn-layout] .ac-wrap #typingShortcut[hidden]{display:none!important}
+#accScopeLinks{display:grid;gap:6px;padding:8px}
+#accScopeLinks a{color:inherit;text-decoration:none;padding:9px 12px;border:1px solid #9fb0c0;border-radius:8px}
+#accScopeLinks a[aria-current=page]{outline:1px solid #547c9c}
+html[data-psj-learn-layout] #accLocalSettings[open] .ac-primary-bar{display:flex!important;flex-wrap:wrap}
+#accLocalSettings>summary,.ac-personal-note>summary{cursor:pointer}
+.ac-personal-note{margin:6px 0 8px;font-size:12px}
+html[data-psj-learn-layout] .ac-footer :is(#accGlobalMenu,#accReturnTop){font:inherit;margin:0 5px;min-height:30px}
+.ac-course-chooser,#continue-reading{scroll-margin-top:60px}
+html.acc-hub #mainNav>[data-acc-inline-order]{
+ display:inline-flex;flex:none;align-items:center;margin:0 3px 0 0;vertical-align:middle;
+}
+html.acc-hub #mainNav>[data-acc-inline-order][hidden]{display:none!important}
+html.acc-hub #mainNav>[data-acc-inline-order]>button{min-width:30px;min-height:32px;padding:2px 5px;font-size:15px}
+html.acc-hub #mainNav>[data-acc-inline-order] .shco-panel:not([hidden]){
+ z-index:110;position:fixed;inset:90px 8px auto auto;max-width:min(480px,calc(100vw - 16px));padding:8px;
+ border:1px solid var(--line,#a3b7cc);border-radius:9px;background:var(--card,#fff);box-shadow:0 8px 24px #152b4740
+}
+@media(max-width:360px){
+ html.acc-hub [data-acc-lean] #accMenuBtn.am-in-header{font-size:0!important;width:36px!important;min-width:36px!important}
+ html.acc-hub [data-acc-lean] #accMenuBtn.am-in-header::after{content:'';width:26px;height:26px;background:center/contain no-repeat url('../psj-w-brand.svg?v=20261220.1')}
+}

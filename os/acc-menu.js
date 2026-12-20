@@ -24,8 +24,10 @@
       ['🌐','跨國法規','Global Law OS','../law/global.html','法規・比較・追蹤']]},
     {id:'edu',icon:'🎓',zh:'知識學習',en:'Knowledge OS',color:'#7752a1',items:[
       ['📚','學習中心','Courses','../learn/index.html?view=learning','全部既有課程'],
-      ['↻','繼續閱讀／進度','Reading progress','../learn/index.html?view=learning&focus=progress','既有閱讀紀錄'],
+      ['↻','繼續閱讀','Continue reading','../learn/index.html?view=learning#continue-reading','回到上次章節'],
+      ['🕘','歷史紀錄','Reading history','../learn/index.html?view=learning&focus=progress','可依課程及閱讀狀態篩選'],
       ['🌍','語言學習','Languages','../modules/language-learning.html','既有語言課程'],
+      ['⭐','個人喜好','Interests','../learn/index.html?view=learning&category=personal','興趣課程'],
       ['🔧','科技工程','Technology','../learn/index.html?view=learning&category=science','既有科技課程'],
       ['🎬','AI 與創作','AI & Creation','../learn/index.html?view=learning&category=creative','既有創作課程'],
       ['📜','古書與傳統文化','Classics','../learn/index.html?view=learning&category=classics','既有文化教材'],
@@ -35,8 +37,8 @@
       ['🍵','茶・咖啡・酒','Tea · Coffee · Wine','../learn/index.html?view=learning&category=drinks','茶、咖啡、酒三門入門到專業課程']]},
     {id:'acc',icon:'👤',zh:'個人工具',en:'Personal Tools',color:'#9a713c',items:[
       ['👤','個人專用','Personal','../learn/index.html?view=personal','原有個人中心'],
-      ['⭐','個人喜好','Interests','../learn/index.html?view=learning&category=personal','興趣課程'],
-      ['🧰','全部工具','All tools','../learn/index.html?view=tools','原有全部工具'],
+      ['🧰','全部工具','All tools','../learn/index.html?view=personal&section=tools','個人專用工具'],
+      ['⌨️','嘸蝦米','Boshiamy','../learn/apps/personal/boshiamy.html#boshiamy-study','輸入法練習'],
       ['📈','台股財報','TWSE','../modules/twse-stock-analyzer.html','財報研究'],
       ['🗂️','個人管理','Life Manager','../modules/life-manager.html','個人生活'],
       ['✈️','旅遊規劃','Travel','../modules/travel-planner.html','旅行'],

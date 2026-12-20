@@ -22,7 +22,7 @@ const labels={
 };
 const word=k=>labels[k][/^en/i.test(D.documentElement.lang)?1:/^(km|kh)/i.test(D.documentElement.lang)?2:0];
 const elem=(tag,cl)=>{const e=D.createElement(tag);if(cl)e.className=cl;return e;};
-const id=e=>{const link=e.getAttribute('href')||'';return /^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.html(?:[?#][A-Za-z0-9_=&.-]+)?$/.test(link)?link:'';};
+const id=e=>{const link=e.getAttribute('href')||'';if(scope==='acc-flow'&&e.dataset.accHomeGroup==='finance'&&/^https:\/\/saintdou-weng\.github\.io\/PSJERP\/\?s=fin#acc-(overview|wip|fg|expense)$/.test(link))return 'acc-finance';return /^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.html(?:[?#][A-Za-z0-9_=&.-]+)?$/.test(link)?link:'';};
 const cards=()=>[...grid.children].filter(e=>e.matches(selector)&&id(e));
 const caption=e=>e.querySelector('.mz')?.textContent.trim()||[...e.childNodes].filter(x=>x.nodeType===3).map(x=>x.textContent.trim()).join(' ').trim()||id(e);
 const read=()=>{try{const s=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(s)?[...new Set(s.filter(x=>typeof x==='string').slice(0,60))]:[];}catch(_){return[];}};
@@ -57,7 +57,9 @@ const directions={};
 for(const [k,a] of Object.entries({up:'↑',down:'↓',left:'←',right:'→'})){
  const b=elem('button');b.type='button';b.textContent=a;b.onclick=()=>swap(k);directions[k]=b;panel.append(b);
 }
-panel.append(reset,note,live);root.append(toggle,panel);grid.before(root);
+panel.append(reset,note,live);root.append(toggle,panel);
+const nav=scope==='acc-flow'?D.getElementById('mainNav'):null;
+if(nav){root.dataset.accInlineOrder='';root.dataset.noswipe='';nav.prepend(root);}else grid.before(root);
 toggle.onclick=()=>{editing=!editing;notice='';paint();if(editing)pick.focus();};
 reset.onclick=()=>{if(!editing)return;save([]);notice='';refresh();};
 pick.onchange=()=>{selected=pick.value;notice='';paint();};
@@ -107,7 +109,9 @@ function put(e,s){if(e.textContent!==s)e.textContent=s;}
 function paint(){
  const current=cards(),visible=current.length>1&&grid.getClientRects().length>0;
  root.hidden=!visible;panel.hidden=!editing;toggle.setAttribute('aria-expanded',String(editing));
- put(toggle,word(editing?'lock':'adjust'));put(reset,word('reset'));put(note,word('mem'));put(live,notice);
+ const toggleLabel=word(editing?'lock':'adjust');
+ if(nav){put(toggle,editing?'🔓':'↕');toggle.setAttribute('aria-label',toggleLabel);toggle.title=toggleLabel;}else put(toggle,toggleLabel);
+ put(reset,word('reset'));put(note,word('mem'));put(live,notice);
  pick.setAttribute('aria-label',word('select'));
  if(!current.some(e=>id(e)===selected))selected=current[0]?id(current[0]):'';
  const terms=current.map(e=>[id(e),caption(e)]),sig=JSON.stringify(terms);
