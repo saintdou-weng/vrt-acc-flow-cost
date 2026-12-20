@@ -52,7 +52,7 @@ window.AC_CATALOG = [
   "search": "手相 掌紋 掌訣 地支 天干 八卦 算卦 掐指"
  },
  {"id": "personal-tarot-study", "group": "personal", "icon": "🃏", "title": {"zh": "塔羅牌・牌陣練習", "en": "Tarot study & spreads", "km": "ការរៀនកាត Tarot"}, "desc": {"zh": "22 張大牌、正逆位、三種牌陣與解讀練習。", "en": "22 major cards, upright and reversed meanings, and three practice spreads.", "km": "កាតធំ 22 សន្លឹក និងលំហាត់"}, "links": [{"label": {"zh": "開始學習", "en": "Open lesson", "km": "ចាប់ផ្ដើម"}, "url": "apps/personal/tarot-study.html?v=20261220.1"}], "search": "塔羅 塔羅牌 抽牌 牌陣 正位 逆位 Tarot"},
- {"id": "personal-name-study", "group": "personal", "icon": "✍️", "title": {"zh": "姓名學・拆字練習", "en": "Name & character study", "km": "ការសិក្សាឈ្មោះនិងអក្សរ"}, "desc": {"zh": "部件、字形、諧音與筆畫差異，含實作示例。", "en": "Character parts, sound, stroke-count differences and examples.", "km": "សមាសធាតុអក្សរ និងឧទាហរណ៍"}, "links": [{"label": {"zh": "開始學習", "en": "Open lesson", "km": "ចាប់ផ្ដើម"}, "url": "apps/personal/name-study.html?v=20261220.1"}], "search": "姓名學 測字 拆字 筆畫 諧音 五格"},
+ {"id": "personal-name-study", "group": "personal", "icon": "✍️", "title": {"zh": "姓名學測命・五格三才", "en": "Name numerology", "km": "ការទស្សន៍ទាយតាមឈ្មោះ"}, "desc": {"zh": "輸入姓名，查看五格、三才、主運、人緣與後運。", "en": "Five grids, elemental relationships and traditional readings.", "km": "ការគណនាតាមចំនួនខ្សែអក្សរ"}, "links": [{"label": {"zh": "開始學習", "en": "Open lesson", "km": "ចាប់ផ្ដើម"}, "url": "apps/personal/name-study.html?v=20261220.2"}], "search": "姓名學 測命 運勢 筆畫 五格 三才 八十一數理"},
  {
   "id": "personal-western-zodiac",
   "group": "personal",
