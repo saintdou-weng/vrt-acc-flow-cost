@@ -63,17 +63,30 @@
   });
   fx.hidden=true;
   dock.prepend(fx,find);
+  const homeLang = d.documentElement.classList.contains('acc-hub') && d.querySelector('.app-header[data-acc-lean] .lang-switch');
+  if(homeLang){
+    const choose=d.createElement('select');choose.id='accCompactLanguage';choose.setAttribute('aria-label','語言 / Language');
+    for(const [value,word] of [['zh','中'],['en','EN'],['km','ខ្មែរ']]){
+      const option=d.createElement('option');option.value=value;option.textContent=word;choose.append(option);
+    }
+    const reflect=()=>{const n=homeLang.querySelector('[data-lang].on');if(n)choose.value=n.dataset.lang;};
+    choose.addEventListener('change',()=>homeLang.querySelector('button[data-lang="'+choose.value+'"]')?.click());
+    new MutationObserver(reflect).observe(homeLang,{subtree:true,attributes:true,attributeFilter:['class']});
+    homeLang.after(choose);homeLang.setAttribute('data-acc-lang-proxied','');reflect();
+  }
+
   function sync(){
     const active = d.getElementById('sv-settings') || d.getElementById('vmMore');
     if(fx.hidden===Boolean(active))fx.hidden=!active;
     if(active?.id==='sv-settings')active.classList.add('acc-native-fx');
     const palette=dock.querySelector('.am-top-palette');
+    if(palette)for(const nativeMusicControl of d.querySelectorAll('#vmBox button'))if(nativeMusicControl.tabIndex!==-1)nativeMusicControl.tabIndex=-1;
     if(palette&&!palette.hasAttribute('data-acc-tool')){
       palette.dataset.accTool='palette';palette.innerHTML=icon('palette');dock.prepend(palette);describe(palette,'palette');
     }
   }
   function relabel(){
-    for(const b of dock.querySelectorAll('[data-acc-tool]'))describe(b,b.dataset.accTool);
+    for(const b of dock.querySelectorAll('[data-acc-tool]'))if(names[b.dataset.accTool])describe(b,b.dataset.accTool);
     if(dialog){dialog.setAttribute('aria-label',tr('search'));field.setAttribute('aria-label',tr('search'));describe(close,'close');clear.textContent=tr('clear');}
   }
   new MutationObserver(sync).observe(d.body,{childList:true,subtree:true});

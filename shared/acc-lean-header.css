@@ -1,0 +1,83 @@
+/* One real utility strip; a separate one-line navigation strip is never stacked. */
+html.acc-hub .app-header[data-acc-lean] .header-row,
+html[data-psj-learn-layout] .ac-header[data-acc-lean]{
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ flex-wrap:nowrap!important;zoom:1!important;gap:4px!important;padding:5px 8px!important;min-height:42px!important;
+}
+html.acc-hub [data-acc-lean] .brand,html[data-psj-learn-layout] [data-acc-lean] .psj-learn-brand{
+ flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;
+}
+[data-acc-lean] .brand-title,[data-acc-lean] .psj-learn-brand strong{
+ display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+html.acc-hub [data-acc-lean] .spacer,html.acc-hub [data-acc-lean] .brand-sub{display:none!important}
+[data-acc-lean] [data-acc-top-tools]{display:inline-flex!important;flex:none!important;flex-wrap:nowrap!important;align-items:center!important;gap:3px!important;width:auto!important;min-width:0!important}
+[data-acc-lean] [data-acc-top-tools]>button:is([data-acc-tool],.am-top-palette),
+html.acc-hub [data-acc-lean] #accMenuBtn.am-in-header,
+html[data-psj-learn-layout] [data-acc-lean] #psjLearnMenu,
+html[data-psj-learn-layout] [data-acc-lean] a.psj-learn-home{
+ display:inline-grid!important;place-items:center;flex:none!important;
+ width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;
+ padding:0!important;margin:0!important;line-height:1!important;box-sizing:border-box!important;
+}
+[data-acc-lean] [data-acc-top-tools]>button[hidden]{display:none!important}
+html[data-psj-learn-layout] [data-acc-lean] #psjLearnMenu{width:39px!important;min-width:39px!important;font-size:11px;font-weight:800}
+html[data-psj-learn-layout] [data-acc-lean] a.psj-learn-home{background:#eef5fc;color:#1f456a;border:1px solid #9cb1c8;border-radius:9px;text-decoration:none;font-size:17px}
+#accCompactLanguage,html[data-psj-learn-layout] [data-acc-lean] #lang{
+ display:inline-block!important;width:52px!important;min-width:52px!important;max-width:52px!important;flex:none!important;
+ height:34px!important;min-height:34px!important;padding:1px 3px!important;margin:0!important;appearance:auto;
+ background:#eef5fc;color:#173d61;border:1px solid #9cb1c8;border-radius:8px;line-height:1;font-size:12px;font-weight:650;
+}
+html.acc-hub [data-acc-lean] .lang-switch[data-acc-lang-proxied]{display:none!important}
+html.acc-hub [data-acc-lean] .logo{flex:none;margin:0!important}
+html[data-psj-learn-layout] .acc-learn-navrow{
+ display:flex!important;flex-flow:row nowrap!important;align-items:center;gap:4px;width:100%;max-width:100%;
+ margin:5px 0 4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;
+}
+html[data-psj-learn-layout] .acc-learn-navrow #tabs{
+ display:flex!important;flex-flow:row nowrap!important;align-items:center;gap:3px;flex:1 0 auto;
+ margin:0!important;overflow:visible!important;white-space:nowrap!important;
+}
+html[data-psj-learn-layout] .acc-learn-navrow #tabs button{
+ display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap!important;flex:1 0 auto!important;
+ min-height:34px!important;padding:2px 5px!important;margin:0!important;width:auto!important;font-size:12px!important;
+}
+.acc-learn-navrow .acc-learn-order{flex:none}
+.acc-learn-navrow .acc-learn-order [data-vrt-order-id]{margin:0}
+.acc-learn-navrow .acc-learn-order [data-vrt-order-id] > button,
+html[data-psj-learn-layout] .acc-learn-navrow :is(#favorites,#addTool){
+ display:inline-grid!important;place-items:center;box-sizing:border-box;flex:none!important;padding:0!important;
+ width:31px!important;min-width:31px!important;height:34px!important;min-height:34px!important;margin:0!important;
+}
+.acc-learn-navrow .acc-learn-order [data-vrt-order-id] > button{font-size:0!important}
+.acc-learn-navrow .acc-learn-order [data-vrt-order-id] > button::before{content:'↕';font:700 16px/1 system-ui}
+.acc-learn-navrow .acc-learn-order .sec-order-panel:not([hidden]){
+ position:fixed;inset:96px 8px auto auto;max-width:min(420px,calc(100vw - 16px));max-height:65vh;
+ overflow-y:auto;z-index:240;box-shadow:0 9px 24px #123a5a44;
+}
+html[data-psj-learn-layout] .ac-primary-bar,#accLearnActionsEmpty{display:none!important}
+html[data-psj-learn-layout] .ac-learning-controls,html[data-psj-learn-layout] .ac-course-tabs{
+ display:flex!important;flex-flow:row nowrap!important;overflow-x:auto;align-items:center;gap:4px;
+ max-width:100%;overscroll-behavior-x:contain;scrollbar-width:thin;
+}
+html[data-psj-learn-layout] :is(.ac-learning-controls,.ac-course-tabs) > :not([hidden]){
+ flex:0 0 auto!important;white-space:nowrap!important;width:auto!important;margin:0!important;
+}
+html[data-psj-learn-layout] .ac-learning-controls button{min-height:34px!important}
+html[data-psj-learn-layout] .ac-learning-controls label{display:inline-flex;align-items:center;gap:4px}
+@media(max-width:420px){
+ html.acc-hub [data-acc-lean] .brand-title{font-size:14px!important}
+ html.acc-hub [data-acc-lean] .brand-title .acc-mobile-tail{display:none!important}
+ html[data-psj-learn-layout] [data-acc-lean] .psj-learn-brand strong{font-size:14px!important}
+}
+@media print{.acc-learn-navrow,.acc-scene-dialog{display:none!important}}
+@media(max-width:360px){
+ html.acc-hub [data-acc-lean] .header-row:has(#accMenuBtn.am-in-header)>.logo{display:none!important}
+ html.acc-hub [data-acc-lean] #accMenuBtn.am-in-header{display:inline-flex!important;align-items:center;justify-content:center;gap:2px;width:43px!important;min-width:43px!important;font-size:11px!important}
+ html.acc-hub [data-acc-lean] #accMenuBtn.am-in-header::after{content:'PSJ';font-weight:800}
+ html.acc-hub [data-acc-lean] .brand-title{font-size:13px!important}
+}
+/* Native Music remains reachable in Color palette → Music; don't overlay the top row. */
+html:has([data-acc-lean] [data-acc-tool="palette"]) #vmBox{
+ clip-path:inset(50%)!important;pointer-events:none!important;
+}
