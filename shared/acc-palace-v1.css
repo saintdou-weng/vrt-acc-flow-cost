@@ -35,10 +35,21 @@
 #accPalaceSettings .acc-palace-zoom{font:600 12px system-ui;text-align:center;min-width:36px;font-variant-numeric:tabular-nums;}
 #accPalaceSettings .acc-palace-hint{display:block;padding:5px 9px;background:var(--scene-bar);color:var(--scene-ink);min-height:24px;}
 #accPalaceSettings canvas{height:clamp(265px,58vw,432px);background:radial-gradient(ellipse at 39% 29%,#ebe3d4 6%,#d4c9b8 64%,#bdb2a1 100%);}
-#accPalaceSettings [data-palace-light=dusk] canvas{filter:sepia(.17) saturate(1.09) brightness(.87);background:radial-gradient(ellipse at 39% 24%,#e9d1b5 10%,#bc9c87 68%,#867086 100%);}
-#accPalaceSettings [data-palace-light=night] canvas{filter:brightness(.72) saturate(.81);background:radial-gradient(ellipse at 39% 27%,#9baaaf 0%,#676f82 67%,#435369 100%);}
+#accPalaceSettings [data-palace-light=dusk] canvas{--palace-light:sepia(.17) saturate(1.09) brightness(.87);background:radial-gradient(ellipse at 39% 24%,#e9d1b5 10%,#bc9c87 68%,#867086 100%);}
+#accPalaceSettings [data-palace-light=night] canvas{--palace-light:brightness(.72) saturate(.81);background:radial-gradient(ellipse at 39% 27%,#9baaaf 0%,#676f82 67%,#435369 100%);}
 #accPalaceSettings .acc-palace-scene:is(:fullscreen,.acc-palace-wide){width:100%;height:100%;border-radius:0;border:0;margin:0;display:flex;flex-direction:column;background:#d9cfbf;}
 #accPalaceSettings .acc-palace-wide{position:fixed;inset:0;z-index:2147482800;}
+#accPalaceSettings .acc-palace-scene:is(:fullscreen,.acc-palace-wide) .acc-palace-body{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;}
 #accPalaceSettings .acc-palace-scene:is(:fullscreen,.acc-palace-wide) canvas{height:auto;min-height:0;flex:1 1 0;}
 @media(max-width:389px){#accPalaceSettings .acc-palace-topbar,#accPalaceSettings .acc-palace-motionbar{gap:3px;}#accPalaceSettings :is(.acc-palace-controls button,.acc-palace-controls select){min-width:31px;padding-inline:5px;}}
-
+/* Keep real tile colors under the global dark-mode inversion; leave the rest of the theme intact. */
+#accPalaceSettings canvas.vp-keep{filter:var(--palace-light,brightness(1));touch-action:none!important;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
+html.vp-dark #accPalaceSettings canvas.vp-keep{filter:var(--palace-light,brightness(1)) invert(1) hue-rotate(180deg);}
+#accPalaceSettings .acc-palace-scene-head{display:flex;align-items:center;flex-wrap:nowrap;gap:4px;padding:6px 7px;background:var(--scene-bar);color:var(--scene-ink);}
+#accPalaceSettings .acc-palace-scene-head strong{flex:1 1 auto;min-width:0;padding-inline:2px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#accPalaceSettings .acc-palace-scene-head button{flex:none;min-height:34px;margin:0;padding:3px 6px;border:1px solid var(--scene-stroke);border-radius:8px;background:var(--scene-control);color:var(--scene-ink);font:650 12px/1.2 system-ui;white-space:nowrap;touch-action:manipulation;}
+#accPalaceSettings .acc-palace-scene-head .acc-palace-fold{min-width:52px;}
+#accPalaceSettings .acc-palace-body .acc-palace-topbar{flex-wrap:nowrap;gap:4px;}
+#accPalaceSettings .acc-palace-topbar select{min-width:0;width:auto;}
+#accPalaceSettings .acc-palace-topbar .acc-palace-paths{flex:1 1 auto;max-width:130px;}
+#accPalaceSettings .acc-palace-hint{margin:0;}
