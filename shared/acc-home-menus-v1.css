@@ -16,18 +16,10 @@
 #accPalaceSettings .acc-3d-menu-position{box-sizing:border-box;max-width:min(32vw,136px);min-height:34px;border:1px solid var(--scene-stroke);border-radius:8px;background:var(--scene-control);color:var(--scene-ink);padding:3px 5px;font:650 12px/1.15 system-ui;appearance:auto}
 #accPalaceSettings .acc-palace-scene:is(:fullscreen,.acc-palace-wide) .acc-palace-stage{flex:1 1 auto;min-height:0;}
 #accPalaceSettings .acc-palace-scene:is(:fullscreen,.acc-palace-wide) .acc-palace-stage canvas{width:100%;height:100%;}
-#accHomeGroupDialog{box-sizing:border-box;width:min(410px,calc(100% - 22px));max-width:none;max-height:75vh;overflow:auto;padding:12px;border:1px solid #8aa2b7;border-radius:13px;background:#f6fbff;color:#183349;box-shadow:0 13px 36px #172b414d}
-#accHomeGroupDialog::backdrop{background:#14283f75}
-#accHomeGroupDialog .acc-home-group-header{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;gap:8px}
-#accHomeGroupDialog button,#accHomeGroupDialog a{min-height:39px;border:1px solid #9fb7ce;border-radius:8px;background:#e8f2fc;color:#12395b;padding:6px 9px}
-#accHomeGroupDialog button{min-width:38px;font-size:18px;cursor:pointer}
-#accHomeGroupDialog a{display:flex;align-items:center;text-decoration:none;font-weight:650}
-#accHomeGroupDialog a.primary{background:#1e5e97;color:#fff;border-color:#1d5688}
-#accHomeGroupDialog .acc-home-group-links{display:grid;gap:6px}
 html.acc-hub body>.module-nav #mainNav a[data-acc-home-group]{min-width:max-content;padding:7px 9px!important;font-size:12px!important;white-space:nowrap}
 @media(max-width:360px){
  #accPalaceSettings .acc-3d-home-nav a{font-size:10px;max-width:95px;min-height:34px}
  #accPalaceSettings .acc-3d-group-icon{font-size:12px}
  #accPalaceSettings .acc-3d-home-nav[data-layout=orbit]{inset:13% 6%}
 }
-@media print{.acc-3d-home-nav,#accHomeGroupDialog{display:none!important}}
+@media print{.acc-3d-home-nav{display:none!important}}
