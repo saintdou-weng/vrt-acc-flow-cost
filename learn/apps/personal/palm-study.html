@@ -3,11 +3,21 @@
 <style>
 :root{font:16px/1.55 system-ui,"Noto Sans TC",sans-serif;color:#f6ece0;background:#18151e;--gold:#f5d58c;--panel:#282333;--line:#56485e;--muted:#ddcbd9}*{box-sizing:border-box}body{margin:0}h1,h2,h3,p{margin:0}a{color:var(--gold)}button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:#342d40;border-radius:.55rem;padding:.45rem .72rem;min-height:42px}button:hover{border-color:var(--gold)}button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#241923;font-weight:750}button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #f5eab6;outline-offset:2px}.wrap{max-width:980px;margin:auto;padding:16px}.header{padding:12px 0 20px}.header h1{font-size:clamp(1.55rem,5vw,2.45rem);line-height:1.2;margin:8px 0}.header p,.muted{color:var(--muted)}.modes,.tools,.choices{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}.modes button{font-weight:680}.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start}.card,.stage,.references{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.stage{padding:8px}.stagegraph{position:relative;height:clamp(360px,103vw,475px);touch-action:pan-y;background:radial-gradient(ellipse at 50% 45%,#422f49 0%,#221b2e 62%,#211c29 100%);border-radius:9px;overflow:hidden}.stagegraph canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}.stagegraph canvas:active{cursor:grabbing}.hot{position:absolute;transform:translate(-50%,-50%);min-height:31px;min-width:31px;line-height:1;padding:2px 4px;border:1px solid #eee0bd;background:#241d30ee;color:#fff3d9;border-radius:100px;font-size:14px;z-index:2;touch-action:pan-y}.hot[hidden],[hidden]{display:none!important}.tools{justify-content:center;margin:8px 0 0}.tools button{min-width:48px}.tip{text-align:center;margin:7px 0 2px;color:var(--muted);font-size:.85rem}.choice-title{font-size:.89rem;margin:8px 0}.card h2{font-size:1.4rem;color:var(--gold);margin:8px 0}.card p{margin:8px 0}.detail{border-top:1px solid var(--line);padding-top:5px;margin-top:7px;min-height:8rem}.tag{display:inline-block;border:1px solid var(--line);border-radius:100px;padding:2px 8px;color:var(--gold);font-size:.82rem}.references{margin-top:14px}.references li{margin:7px 0}.references summary{cursor:pointer;font-weight:700}.nogfx{position:absolute;inset:12px;margin:auto;align-content:center;text-align:center;color:var(--muted)}@media(max-width:670px){.wrap{padding:11px}.layout{grid-template-columns:1fr}.stagegraph{height:clamp(340px,107vw,445px)}.modes button{padding:.35rem .52rem}}@media(max-width:390px){.hot{min-width:27px;min-height:27px;font-size:12px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
  .quick-result{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;margin:0 0 7px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#342b41}.quick-result strong{color:var(--gold);white-space:normal}.quick-result a{display:inline-flex;align-items:center;justify-content:center;min-width:76px;min-height:38px;font-size:.83rem;white-space:nowrap;padding:4px}.hot{touch-action:manipulation}.detail{scroll-margin-top:12px}
+.lesson-grid,.lesson-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.lesson-guide{margin-top:14px}.lesson-guide h2{font-size:1.2rem;color:var(--gold);margin-bottom:6px}.lesson-guide p,.lesson-example p{margin:6px 0}.lesson-example,.lesson-links a{background:#342b41;border:1px solid var(--line);border-radius:9px;padding:9px 11px;min-width:0}.lesson-example strong,.lesson-links strong{color:var(--gold)}.lesson-links a{display:block;text-decoration:none}.lesson-links a span{display:block;color:var(--muted);font-size:.88rem}.lesson-grid details>summary{cursor:pointer;color:var(--gold);font-weight:700}.lesson-grid details[open]>summary{margin-bottom:4px}@media(max-width:520px){.lesson-grid,.lesson-links{grid-template-columns:1fr}}
 </style></head><body><main class="wrap"><header class="header"><a href="../../index.html?view=personal">← ACC Flow・個人學習</a><h1>立體掌上記憶圖</h1><p>點掌上的圓點，結果會立即顯示在手掌上方。上面的按鈕可切換主題。</p></header>
 <nav class="modes" aria-label="學習主題" id="modes"></nav>
 <div class="layout"><section class="stage" aria-label="立體手掌模型"><div class="quick-result"><strong id="palmSelection" role="status"></strong><a href="#detail">完整說明 ↓</a></div><div class="stagegraph" id="stage"><canvas id="palm" aria-label="原創立體掌模型，可左右轉動；下方也可使用選項" tabindex="0"></canvas><div class="nogfx" id="fallback" hidden>此瀏覽器未啟用繪圖，仍可用下方文字選項完整學習。</div></div><div class="tools"><button id="left" type="button" aria-label="往左轉">↶</button><button id="front" type="button">回正</button><button id="right" type="button" aria-label="往右轉">↷</button></div><p class="tip">滑動空白處可旋轉；用鍵盤左右鍵也能操作。</p></section>
 <section class="card" aria-label="課程說明"><div id="overview"></div><div id="choices" class="choices" aria-label="可點選項目"></div><article class="detail" id="detail" tabindex="-1"></article></section></div>
-<details class="references"><summary>用法、版本差異與參考</summary><p>掌面位置是這頁選用的示意記憶盤，不是算命或醫學診斷；不同流派未必採用相同掌位。節月、農曆月與西曆月不是同一套。</p><ul><li><a href="https://www.hko.gov.hk/en/gts/time/stemsandbranches.htm">香港天文台：天干地支、節月與時辰對照</a></li><li><a href="https://www.shidianguji.com/zh/book/SBCK001/chapter/1j66mqi4hq5np_9">《周易・說卦》：八卦取象及方位原文</a></li></ul></details><noscript><p>開啟 JavaScript 才能使用立體手掌與互動標記。</p></noscript>
+<section class="card lesson-guide" aria-labelledby="reading-guide"><h2 id="reading-guide">怎麼解讀：先辨位置，再看象徵</h2><p>同一條紋路在不同流派可能有不同叫法；以下把古老象徵當作提問，不拿長短、深淺或分岔評斷一個人。</p><div class="lesson-grid">
+ <div class="lesson-example"><strong>人生方向｜命運線＋智慧線</strong><p>命運線借來談承擔與方向，智慧線借來談做決定的方式。例：考慮換跑道，先分清是工作內容、環境還是角色想變，再用一個小任務試出偏好。不因線條斷開就認定得離職。</p></div>
+ <div class="lesson-example"><strong>生活節奏｜生命線＋智慧線</strong><p>生命線借來談日常節奏，智慧線提醒先蒐集資訊。例：想調整作息，先記一週什麼時段最容易疲累，再試一項可持續的變動；手紋不能用來判斷健康問題或壽命。</p></div>
+ <details class="lesson-example"><summary>伴侶或曖昧｜感情線</summary><p>觀察自己希望多常聯絡、如何表達關心、能接受哪些界線。例：回訊頻率有落差，先問對方的習慣，再一起約定；不以手紋判定是否相愛、會不會結婚或忠誠。</p></details>
+ <details class="lesson-example"><summary>友情｜感情線</summary><p>把感情線當成提醒：自己重視的是陪伴、信任，還是坦誠？例：久未聯絡時，先問近況，不從手紋推斷對方疏遠。</p></details>
+ <details class="lesson-example"><summary>家人｜感情線＋生命線</summary><p>一起談照顧的期待、可承擔時間與分工，而不是把承擔視為命定。例：先列每週能支援的時段，再協調其餘工作。</p></details>
+ <details class="lesson-example"><summary>同事或合作｜智慧線＋命運線</summary><p>先辨彼此習慣的決策方式，再把角色寫清楚。例：一人想先試、一人要資料，約定小規模試行與回顧日期。手紋不能判人適不適合合作。</p></details>
+</div></section>
+<nav class="lesson-links" aria-label="延伸學習"><a href="tarot-study.html"><strong>延伸｜塔羅學習 →</strong><span>練習看牌面象徵、整理自己的問題。</span></a><a href="name-study.html"><strong>延伸｜姓名學習 →</strong><span>查字義與不同取名方法，不用名字判命運。</span></a></nav>
+<details class="references"><summary>用法、版本差異與參考</summary><p>掌面位置是這頁選用的示意記憶盤，不是算命或醫學診斷；不同流派未必採用相同掌位。節月、農曆月與西曆月不是同一套。</p><ul><li><a href="https://tile.loc.gov/storage-services/public/gdcmassbookdig/palmistry00swee/palmistry00swee.pdf#page=19">美國國會圖書館藏《Palmistry》：掌紋名稱的歷史用法（非科學證據）</a></li><li><a href="https://www.hko.gov.hk/en/gts/time/stemsandbranches.htm">香港天文台：天干地支、節月與時辰對照</a></li><li><a href="https://www.shidianguji.com/zh/book/SBCK001/chapter/1j66mqi4hq5np_9">《周易・說卦》：八卦取象及方位原文</a></li></ul></details><noscript><p>開啟 JavaScript 才能使用立體手掌與互動標記。</p></noscript>
 </main><script>
 
 "use strict";
@@ -30,6 +40,19 @@ const palmLines=[
  ["智慧線","橫過掌心中段的一條。民俗說法常連結思考方式；不是智力測驗。",[[-.59,-.12],[-.32,-.12],[-.07,-.18],[.25,-.28],[.59,-.38]]],
  ["感情線","靠近四指根部、在掌心較高的位置。民俗說法將它連結情感表達；不能據此判定關係結果。",[[-.42,.10],[-.12,.23],[.18,.17],[.47,.13],[.68,.20]]],
  ["命運線","掌心中央朝中指方向的一條，部分人在真實手掌並不明顯。民俗說法常聯想責任和人生方向，不是運勢預測。",[[.12,-.99],[.09,-.75],[.03,-.47],[.01,-.22],[.08,.09]]]];
+const lineLessons=[
+ ["辨認順序：從拇指與食指間附近找起點，再看是否彎向手腕；不要和橫向的智慧線混淆。","用法：把活力的象徵改問成「最近哪項習慣支持我？」例：想調整日常節奏，試著記錄實際活動與休息，而非追求紋路變化。"],
+ ["辨認順序：看掌心中段橫向延伸的線，通常比感情線更靠近手腕；示意圖起點靠近生命線。","用法：以思考策略作反思。例：面對兩個方案，先列要補的資料，再寫下取捨理由；線條不代表智商、創意或能力高低。"],
+ ["辨認順序：先從靠近小指側的上掌找橫紋，再順著看往食指方向的走向；在智慧線上方。","用法：先選關係類型，再問自己怎麼表達情緒和界線。例：家人與同事需要的溝通方式不同；不是婚姻或人際結果的預告。"],
+ ["辨認順序：找掌心近中央較縱向的線；示意圖由腕側向上，位置、深淺與是否清楚均可不同。","用法：問「這個方向是我選擇的，還是目前責任帶我走的？」例：想改變工作內容，先用小專案比較，不依線條預測升遷、收入或成敗。"]
+];
+const fingerPractice=[
+ "練習：從子開始，用拇指依次點子、丑、寅，然後反向點回。",
+ "練習：在掌心找到寅，再往上數卯、辰、巳；把這段當成由清晨走向上午。",
+ "練習：對照丑在下、午在上，找到午時 11:00–13:00；兩點位置相近不代表時序相鄰。",
+ "練習：先找下方的子（跨午夜），再指上方的未（13:00–15:00）；用上下位置加深記憶。",
+ "練習：由上往下讀申、酉、戌、亥，再接回子；把酉時 17:00–19:00 當作傍晚提示。"
+];
 const linePts=[[-.42,-.67],[.33,-.29],[.43,.12],[.10,-.81]];
 const stems=Array.from("甲乙丙丁戊己庚辛壬癸");
 const stemEl=Array.from("木火土金水");
@@ -67,11 +90,11 @@ function group(){return ["branch","animal","month","season","hour"].includes(mod
 function detailHTML(){
  if(group()){
   const i=active,m=monthIdx(i);
-  return '<span class="tag">第 '+(i+1)+'／12 支</span><h2>'+branches[i]+'・'+icons[i]+animals[i]+'</h2><p>掌位：'+places[i]+'。</p><p>時辰：<strong>'+hours[i]+'</strong><br>節月次序：第 '+(m+1)+' 月（'+monthNames[m]+'提示；由'+starts[m]+'起）<br>傳統季節：'+seasons[Math.floor(m/3)]+'季。</p><p class="muted">前一支 '+branches[(i+11)%12]+'　→　'+branches[i]+'　→　下一支 '+branches[(i+1)%12]+'</p>';
+  return '<span class="tag">第 '+(i+1)+'／12 支</span><h2>'+branches[i]+'・'+icons[i]+animals[i]+'</h2><p>掌位：'+places[i]+'。</p><p>時辰：<strong>'+hours[i]+'</strong><br>節月次序：第 '+(m+1)+' 月（'+monthNames[m]+'提示；由'+starts[m]+'起）<br>傳統季節：'+seasons[Math.floor(m/3)]+'季。</p><p class="muted">例如：先用時鐘對照「時辰」，再沿掌面找同一支；月份或季節請查各自欄位，不把生肖當作性格定論。<br>前一支 '+branches[(i+11)%12]+'　→　'+branches[i]+'　→　下一支 '+branches[(i+1)%12]+'</p>';
  }
- if(mode==="fingers")return '<span class="tag">手指定位</span><h2>'+fingerNames[active]+'</h2><p>'+fingerNotes[active]+'</p>';
- if(mode==="lines")return '<span class="tag">民俗象徵</span><h2>'+palmLines[active][0]+'</h2><p>'+palmLines[active][1]+'</p>';
- if(mode==="stems"){const p=active%2===0?"陽":"陰",q=stemEl[Math.floor(active/2)];return '<span class="tag">十天干第 '+(active+1)+' 位</span><h2>'+stems[active]+'｜'+p+q+'</h2><p>與 '+stems[active^1]+' 同屬'+q+'。干支配對由甲子開始，天干十循環、地支十二循環，合成六十組。</p><p class="muted">不把天干強行固定到某一根手指。</p>';}
+ if(mode==="fingers")return '<span class="tag">手指定位</span><h2>'+fingerNames[active]+'</h2><p>'+fingerNotes[active]+'</p><p class="lesson-example">'+fingerPractice[active]+'</p>';
+ if(mode==="lines")return '<span class="tag">民俗象徵</span><h2>'+palmLines[active][0]+'</h2><p>'+palmLines[active][1]+'</p><p>'+lineLessons[active][0]+'</p><p class="lesson-example">'+lineLessons[active][1]+'</p>';
+ if(mode==="stems"){const p=active%2===0?"陽":"陰",q=stemEl[Math.floor(active/2)];return '<span class="tag">十天干第 '+(active+1)+' 位</span><h2>'+stems[active]+'｜'+p+q+'</h2><p>與 '+stems[active^1]+' 同屬'+q+'。干支配對由甲子開始，同時前進一格得到乙丑，再一步是丙寅；天干十循環、地支十二循環，六十步才回到甲子。可用於辨識傳統紀年，不是命運公式。</p><p class="muted">不把天干強行固定到某一根手指。</p>';}
  const u=gua[active];return '<span class="tag">後天八卦</span><h2>'+u[1]+' '+u[0]+'｜'+u[2]+'</h2><p>方位：'+u[3]+'。常見卦德提示：'+u[4]+'。卦畫從下往上看；整線為陽，斷線為陰。</p><p class="muted">這是後天取象；先天排列另有一套。</p>';
 }
 function makeBtn(label,action){

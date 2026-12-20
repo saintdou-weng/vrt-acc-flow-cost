@@ -95,7 +95,7 @@
     row.append(controls);
   }
   const match=(href)=>{try{const u=new URL(href),p=new URL(location.href),params=q=>[...q.searchParams].filter(([k])=>k!=='v'&&k!=='source'&&k!=='vrtos').sort();return u.origin===p.origin&&u.pathname===p.pathname&&JSON.stringify(params(u))===JSON.stringify(params(p))&&(u.hash?u.hash===p.hash:true)}catch(_){return false}};
-  const groupKeys=GROUPS.map(g=>g.id), panelUI={editing:false};
+  const groupKeys=GROUPS.filter(g=>g.id!=='law').map(g=>g.id), panelUI={editing:false};
   function addPalette(){
     const native=D.getElementById('vpBtn');let d=D.querySelector('[data-acc-palette-dock]');
     if(!d&&native&&/\/vrt-acc-flow-cost\/modules\//.test(location.pathname)){
@@ -172,6 +172,7 @@
         if(panelUI.editing)paintEditable(item,itemID,navName(x),key,order,renderPanel);links.append(item);
       }
     }
+    pin(label('🌐 Audit・全球法規 →','🌐 Audit · Global Law →'),'https://saintdou-weng.github.io/ac-audit/ac_audit_platform_v1.html#audit-global-law');
     pin(label('💰 會計 → PSJERP 財務','💰 Accounting → PSJERP Finance'),'https://saintdou-weng.github.io/PSJERP/?s=fin');
     function rowText(a,x){a.textContent='';a.append(e('span',x[0],'am-icon'),e('span',navName(x),'am-label'));if(x[4])a.title=x[4];}
     body.append(empty);panel.append(head,finder,tools,body);applyFilter();body.scrollTop=previous;
