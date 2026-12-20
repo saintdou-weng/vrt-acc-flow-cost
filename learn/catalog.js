@@ -4,7 +4,7 @@ window.AC_CATALOG = [
  "group": "personal",
  "icon": "⌨️",
  "title": {
-  "zh": "無蝦米學習",
+  "zh": "嘸蝦米學習",
   "en": "Boshiamy Practice",
   "km": "Boshiamy Practice"
  },
