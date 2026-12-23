@@ -138,6 +138,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--ink); background
 .text-stats .stat strong { color: var(--ink); }
 
 /* Style toggles */
+.page-cap-note { font-size: 12px; color: #8a5a00; margin-top: 6px; min-height: 0; }
 .toggle-row {
   display: flex;
   gap: 0;
@@ -643,6 +644,16 @@ input:focus, textarea:focus, select:focus { border-color: var(--ink); background
           <button class="on" data-val="normal">中（~1000字/頁）</button>
           <button data-val="dense">密（~1500字/頁）</button>
         </div>
+        <label style="margin-top:16px;" for="max-pages">總頁數上限（不含封面）</label>
+        <select id="max-pages" onchange="updateStats()">
+          <option value="0" selected>不限（依分頁密度）</option>
+          <option value="1">最多 1 頁</option>
+          <option value="3">最多 3 頁</option>
+          <option value="5">最多 5 頁（1 集）</option>
+          <option value="10">最多 10 頁</option>
+          <option value="20">最多 20 頁</option>
+        </select>
+        <div class="page-cap-note" id="page-cap-note"></div>
         <label style="margin-top:16px;">每格畫面</label>
         <div class="toggle-row" id="art-toggle">
           <button class="on" data-val="ai">AI 繪圖</button>
@@ -710,6 +721,31 @@ const S = {
 };
 
 const DENSITY_MAP = { light: 500, normal: 1000, dense: 1500 };
+// 總頁數上限：超過時把每頁字數加大重切，故事不會被截掉
+function chunkWithCap(text) {
+  const base = DENSITY_MAP[S.density];
+  let chunks = smartChunk(text, base);
+  const cap = parseInt(($('max-pages') || {}).value, 10) || 0;
+  const natural = chunks.length;
+  if (cap > 0 && chunks.length > cap) {
+    let cpc = Math.ceil(text.length / cap);
+    for (let t = 0; t < 8 && chunks.length > cap; t++) {
+      chunks = smartChunk(text, cpc);
+      cpc = Math.ceil(cpc * 1.15);
+    }
+    if (chunks.length > cap) { // 章節標題強制分頁太多時，直接把相鄰段落併成 cap 頁
+      const per = Math.ceil(chunks.length / cap);
+      const merged = [];
+      for (let i = 0; i < chunks.length; i += per) merged.push(chunks.slice(i, i + per).map(c => c.text).join('\n\n'));
+      chunks = merged.map((t, i) => ({ id: i, text: t, pageNum: i + 1, episodeNum: Math.floor(i / 5) + 1, chunkLabel: `P.${i+1}`, status: 'pending' }));
+    }
+  }
+  const note = $('page-cap-note');
+  if (note) note.textContent = cap > 0 && natural > cap
+    ? `原本約 ${natural} 頁，已合併成 ${chunks.length} 頁（每頁內容較多，格子裡的文字會較精簡）。`
+    : '';
+  return chunks;
+}
 
 // ═══════════════════════════════════════════
 //  畫風預設（只描述線條／上色／構圖，不指涉任何現有作品或角色）
@@ -833,8 +869,7 @@ function updateStats() {
     $('chunk-preview').style.display = 'none';
     return;
   }
-  const cpc = DENSITY_MAP[S.density];
-  const chunks = smartChunk(text, cpc);
+  const chunks = chunkWithCap(text);
   S.chunks = chunks;
   $('stat-chunks').textContent = chunks.length;
   $('stat-pages').textContent = chunks.length;
@@ -863,8 +898,7 @@ async function launchPipeline() {
   IMGQ.q = [];
   const note = $('engine-note');
   if (note) { note.classList.toggle('show', S.offline); note.textContent = S.offline ? '⚡ 使用本機快速分鏡：依對白「」與句子自動分格，不呼叫 AI。' : ''; }
-  const cpc = DENSITY_MAP[S.density];
-  S.chunks = smartChunk(text, cpc);
+  S.chunks = chunkWithCap(text);
   S.total = S.chunks.length;
   S.done = 0;
   S.pages = {};
