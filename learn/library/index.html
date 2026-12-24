@@ -289,16 +289,18 @@ const PHOTO_ALBUMS=[
    laptop backup 的「WhatsApp Images」只有空的 Sent／Private 子資料夾（只有 .nomedia，0 張），
    真正的 2024 WhatsApp 照片在 laptop backup/WhatsApp 2024/Media/WhatsApp Images（加它的 Sent）→ 相簿改指向那裡。
    ALSUB：相簿 → 要一起讀的子資料夾 [代號,名稱]。只讀，不搬不刪。 */
+/* 2026-12-24 Paul：照片分頁放「漫畫的單張圖片」（日漫、港漫、台漫的圖），一卷一卷的完整漫畫只放「漫畫」分頁。
+   灌籃高手（Drive /comic/灌籃高手，31 卷）是完整漫畫，漫畫分頁已經有 → 從照片分頁拿掉，不重複。 */
+const FULL_COMIC_DIRS={'1pcHcV6vkCmikcnedVYd92dM0mtN17AGI':'灌籃高手'};
 const ALSUB={
-  '1pcHcV6vkCmikcnedVYd92dM0mtN17AGI':[['1L_tOM51jpxgT4pvjDr85B5x9PbqMZR7S','第1卷'],['1kvX4kydgdEFITxyLNiQWy2VM9sK4UH1N','第2卷'],['1FfWI0k6bKsmhr4cQeE-W_GciKoS-vy0a','第3卷'],['1nKDAeFpMXqe_VspW8t1CHyK5bgXuwXLx','第4卷'],['1DktJ4I4nPnEB9HI2VHwq3pEF09ZBWrDE','第5卷'],['1H6fexPAFbOlS9Qvwili2MBgOZu-LTP7v','第6卷'],['1akJm6f8Zo9G2Pn9AyJZusMBpuSZtK6Eg','第7卷'],['1zZLmMcqqjnT9l0yo4xzeVAXKE-3NMba4','第8卷'],['13TL6Gml1TvfMxEGJUlfsZi7K0n5SQfaj','第9卷'],['1Dp5fo4hzMEWT19q69Ccwqh5vh2a7Pi3p','第10卷'],
-    ['1NzbmXgWDKUXeFci_LELQAA1c3YKE9iWd','第11卷'],['1be_kxRAKHJWEDETk-6JdWxzxCOlI0O9k','第12卷'],['1ZsCB2LPs99isVE3IMQUmb3EfQ_9IFSwH','第13卷'],['1jro34if5RXg73YVjYG-fsbhm6wV2C__6','第14卷'],['1s3UO7MWgJV_smTd_S_LUXkXpcyNUJaAp','第15卷'],['12dAtRaF5k0gq549nuz8fvkZUgqA7Qq-E','第16卷'],['18RL7jbJRUjdY9Kf8aIbHwBdYWiZ2XuKy','第17卷'],['1py9HhGFKVO3u4GOfdNDoatuQ2z5iXi4t','第18卷'],['1IZsxtZ1ouzW8PKcInBgJhzOEaUePG2C1','第19卷'],['1iYyjvjY6hZWfvB6nJfcmUhWCimqs29rL','第20卷'],
-    ['1_FbDBVLdCrDDAFi9HIk2C9w3aWGGiDkW','第21卷'],['1TRT6jj_pfOPMsfrPwCRqqxHC02FYgjVX','第22卷'],['1UJod9CXG7r5Y1s8_FfxDE29QriHYeGqF','第23卷'],['1PFE0-kKMr4uujOnoidZs5rYDA-2klERd','第24卷'],['1qZDe82V4tSTCsZ3WdHmyO-X-D7P6u0GO','第25卷'],['1W46yX9OO2ojkUENjt6xxUy9bQsvfDl7J','第26卷'],['1-AJ2UEzQlkCaqe1YKyxfNPye3kgY1yJM','第27卷'],['1Ljndke0mvZ2Kzx9QD-eaWaJyaWkNNDkr','第28卷'],['1-1ELrqGdqjikeAyBRuu9lJamSN54gRhn','第29卷'],['1gLXljS_Rob4tGwM9Q4ExsKc2ar6_LXbM','第30卷'],['1CNKCQ9xrSghReilp9yufrDkeODLGIAET','第31卷']],
   '18HgeawHffAV-7G8UHPXn7gWpVesLDhyK':[['1ZER7AVY6LIXC4thwqvXjSFMClPaiKCVI','Sent']]};
-let MYALB=load('acc_lib_albums',[]);                       // 自己加的相簿 [[id,名稱],…]
+let MYALB=load('acc_lib_albums',[]);
+if(MYALB.some(a=>FULL_COMIC_DIRS[a[0]])){MYALB=MYALB.filter(a=>!FULL_COMIC_DIRS[a[0]]);store('acc_lib_albums',MYALB)}   // 完整漫畫不放照片分頁                       // 自己加的相簿 [[id,名稱],…]
 function photoList(){return PHOTO_ALBUMS.concat(MYALB).map(a=>({id:a[0],title:a[1],raw:a[1],type:'img',cat:'photo',photo:1,mine:MYALB.includes(a)}))}
 function folderId(t){t=String(t||'').trim();const m=t.match(/folders\/([\w-]{20,})/)||t.match(/[?&]id=([\w-]{20,})/)||t.match(/^([\w-]{25,})$/);return m?m[1]:''}
 function addAlbum(){const id=folderId($('alUrl').value),nm=$('alName').value.trim();if(!id){$('alMsg').textContent='看不出資料夾代號，請貼 Google Drive 資料夾的連結';return}
   if(PHOTO_ALBUMS.concat(MYALB).some(a=>a[0]===id)){$('alMsg').textContent='這個資料夾已經在相簿裡了';return}
+  if(FULL_COMIC_DIRS[id]){$('alMsg').textContent=FULL_COMIC_DIRS[id]+'是完整漫畫，在「漫畫」分頁看';return}
   MYALB.push([id,nm||'我的相簿 '+(MYALB.length+1)]);store('acc_lib_albums',MYALB);BYreset();render()}
 function delAlbum(id){MYALB=MYALB.filter(a=>a[0]!==id);store('acc_lib_albums',MYALB);BYreset();render()}
 const BY={};function book(id){if(CAT&&!Object.keys(BY).length){(CAT.all||CAT.books).forEach(b=>BY[b.id]=b);photoList().forEach(b=>{if(!BY[b.id])BY[b.id]=b})}return BY[id]}
