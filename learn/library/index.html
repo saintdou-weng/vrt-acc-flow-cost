@@ -265,6 +265,10 @@ async function start(){
       {id:'1AHSgaM-RgL4e14GBN1ffi_XxMY0NoiLl',title:'Tin Tin 06｜太陽神的囚徒｜Prisoners of the Sun',cat:'comic-tintin',type:'pdf',size:19195662,q:'?',sr:'Tin Tin／丁丁歷險記'}
     ];
     const known=new Set(CAT.books.map(b=>b.id));tintin.forEach(b=>{if(!known.has(b.id))CAT.books.push(b)});
+    /* 2026-12-24 Paul：「灌籃高手」放到漫畫（不放照片）。Drive /comic/灌籃高手 的 31 個卷資料夾；目錄已有的就不重複加。 */
+    const sd=(SLAMDUNK_VOLS||[]).filter(v=>!known.has(v[0]));
+    if(sd.length&&cg){if(!cg.cats.some(c=>c.id==='comic-slamdunk'))cg.cats.push({id:'comic-slamdunk',name:'灌籃高手'});
+      sd.forEach(v=>CAT.books.push({id:v[0],title:v[1],cat:'comic-slamdunk',type:'img',q:'?',sr:'灌籃高手'}))}
     CAT.updated='2026-12-13 16:54';
     CAT.books=CAT.books.filter(viewable);CAT.books.forEach(b=>{b.raw=b.title;b.title=tidy(TFIX[b.id]||toTrad(b.title));if(b.sr)b.sr=toTrad(b.sr);if(b.type==='img'&&b.sr&&b.sr!=='新增資料夾'&&/^第?\s*[0-9０-９一二三四五六七八九十百]+\s*[卷集話话冊册回]?$/.test(b.title))b.title=b.sr+' '+b.title});CAT.all=CAT.books;CAT.books=CAT.all.filter(b=>!HIDDEN.has(b.id));SERIES=null;render();
     /* 2026-12-19：外部連結 ?open=書ID 直接打開那本（Tin Tin 書架用） */
@@ -289,16 +293,20 @@ const PHOTO_ALBUMS=[
    laptop backup 的「WhatsApp Images」只有空的 Sent／Private 子資料夾（只有 .nomedia，0 張），
    真正的 2024 WhatsApp 照片在 laptop backup/WhatsApp 2024/Media/WhatsApp Images（加它的 Sent）→ 相簿改指向那裡。
    ALSUB：相簿 → 要一起讀的子資料夾 [代號,名稱]。只讀，不搬不刪。 */
-const ALSUB={
-  '1pcHcV6vkCmikcnedVYd92dM0mtN17AGI':[['1L_tOM51jpxgT4pvjDr85B5x9PbqMZR7S','第1卷'],['1kvX4kydgdEFITxyLNiQWy2VM9sK4UH1N','第2卷'],['1FfWI0k6bKsmhr4cQeE-W_GciKoS-vy0a','第3卷'],['1nKDAeFpMXqe_VspW8t1CHyK5bgXuwXLx','第4卷'],['1DktJ4I4nPnEB9HI2VHwq3pEF09ZBWrDE','第5卷'],['1H6fexPAFbOlS9Qvwili2MBgOZu-LTP7v','第6卷'],['1akJm6f8Zo9G2Pn9AyJZusMBpuSZtK6Eg','第7卷'],['1zZLmMcqqjnT9l0yo4xzeVAXKE-3NMba4','第8卷'],['13TL6Gml1TvfMxEGJUlfsZi7K0n5SQfaj','第9卷'],['1Dp5fo4hzMEWT19q69Ccwqh5vh2a7Pi3p','第10卷'],
+/* 灌籃高手 31 卷（Drive /comic/灌籃高手）→ 放在「漫畫」分頁，不當相簿 */
+const SLAMDUNK_VOLS=[['1L_tOM51jpxgT4pvjDr85B5x9PbqMZR7S','第1卷'],['1kvX4kydgdEFITxyLNiQWy2VM9sK4UH1N','第2卷'],['1FfWI0k6bKsmhr4cQeE-W_GciKoS-vy0a','第3卷'],['1nKDAeFpMXqe_VspW8t1CHyK5bgXuwXLx','第4卷'],['1DktJ4I4nPnEB9HI2VHwq3pEF09ZBWrDE','第5卷'],['1H6fexPAFbOlS9Qvwili2MBgOZu-LTP7v','第6卷'],['1akJm6f8Zo9G2Pn9AyJZusMBpuSZtK6Eg','第7卷'],['1zZLmMcqqjnT9l0yo4xzeVAXKE-3NMba4','第8卷'],['13TL6Gml1TvfMxEGJUlfsZi7K0n5SQfaj','第9卷'],['1Dp5fo4hzMEWT19q69Ccwqh5vh2a7Pi3p','第10卷'],
     ['1NzbmXgWDKUXeFci_LELQAA1c3YKE9iWd','第11卷'],['1be_kxRAKHJWEDETk-6JdWxzxCOlI0O9k','第12卷'],['1ZsCB2LPs99isVE3IMQUmb3EfQ_9IFSwH','第13卷'],['1jro34if5RXg73YVjYG-fsbhm6wV2C__6','第14卷'],['1s3UO7MWgJV_smTd_S_LUXkXpcyNUJaAp','第15卷'],['12dAtRaF5k0gq549nuz8fvkZUgqA7Qq-E','第16卷'],['18RL7jbJRUjdY9Kf8aIbHwBdYWiZ2XuKy','第17卷'],['1py9HhGFKVO3u4GOfdNDoatuQ2z5iXi4t','第18卷'],['1IZsxtZ1ouzW8PKcInBgJhzOEaUePG2C1','第19卷'],['1iYyjvjY6hZWfvB6nJfcmUhWCimqs29rL','第20卷'],
-    ['1_FbDBVLdCrDDAFi9HIk2C9w3aWGGiDkW','第21卷'],['1TRT6jj_pfOPMsfrPwCRqqxHC02FYgjVX','第22卷'],['1UJod9CXG7r5Y1s8_FfxDE29QriHYeGqF','第23卷'],['1PFE0-kKMr4uujOnoidZs5rYDA-2klERd','第24卷'],['1qZDe82V4tSTCsZ3WdHmyO-X-D7P6u0GO','第25卷'],['1W46yX9OO2ojkUENjt6xxUy9bQsvfDl7J','第26卷'],['1-AJ2UEzQlkCaqe1YKyxfNPye3kgY1yJM','第27卷'],['1Ljndke0mvZ2Kzx9QD-eaWaJyaWkNNDkr','第28卷'],['1-1ELrqGdqjikeAyBRuu9lJamSN54gRhn','第29卷'],['1gLXljS_Rob4tGwM9Q4ExsKc2ar6_LXbM','第30卷'],['1CNKCQ9xrSghReilp9yufrDkeODLGIAET','第31卷']],
+    ['1_FbDBVLdCrDDAFi9HIk2C9w3aWGGiDkW','第21卷'],['1TRT6jj_pfOPMsfrPwCRqqxHC02FYgjVX','第22卷'],['1UJod9CXG7r5Y1s8_FfxDE29QriHYeGqF','第23卷'],['1PFE0-kKMr4uujOnoidZs5rYDA-2klERd','第24卷'],['1qZDe82V4tSTCsZ3WdHmyO-X-D7P6u0GO','第25卷'],['1W46yX9OO2ojkUENjt6xxUy9bQsvfDl7J','第26卷'],['1-AJ2UEzQlkCaqe1YKyxfNPye3kgY1yJM','第27卷'],['1Ljndke0mvZ2Kzx9QD-eaWaJyaWkNNDkr','第28卷'],['1-1ELrqGdqjikeAyBRuu9lJamSN54gRhn','第29卷'],['1gLXljS_Rob4tGwM9Q4ExsKc2ar6_LXbM','第30卷'],['1CNKCQ9xrSghReilp9yufrDkeODLGIAET','第31卷']];
+const SLAMDUNK_DIR='1pcHcV6vkCmikcnedVYd92dM0mtN17AGI';
+const ALSUB={
   '18HgeawHffAV-7G8UHPXn7gWpVesLDhyK':[['1ZER7AVY6LIXC4thwqvXjSFMClPaiKCVI','Sent']]};
-let MYALB=load('acc_lib_albums',[]);                       // 自己加的相簿 [[id,名稱],…]
+let MYALB=load('acc_lib_albums',[]);
+if(MYALB.some(a=>a[0]===SLAMDUNK_DIR)){MYALB=MYALB.filter(a=>a[0]!==SLAMDUNK_DIR);store('acc_lib_albums',MYALB)}   // 灌籃高手已改放漫畫，照片分頁不重複                       // 自己加的相簿 [[id,名稱],…]
 function photoList(){return PHOTO_ALBUMS.concat(MYALB).map(a=>({id:a[0],title:a[1],raw:a[1],type:'img',cat:'photo',photo:1,mine:MYALB.includes(a)}))}
 function folderId(t){t=String(t||'').trim();const m=t.match(/folders\/([\w-]{20,})/)||t.match(/[?&]id=([\w-]{20,})/)||t.match(/^([\w-]{25,})$/);return m?m[1]:''}
 function addAlbum(){const id=folderId($('alUrl').value),nm=$('alName').value.trim();if(!id){$('alMsg').textContent='看不出資料夾代號，請貼 Google Drive 資料夾的連結';return}
   if(PHOTO_ALBUMS.concat(MYALB).some(a=>a[0]===id)){$('alMsg').textContent='這個資料夾已經在相簿裡了';return}
+  if(id===SLAMDUNK_DIR){$('alMsg').textContent='灌籃高手已經在「漫畫」分頁，用翻頁看';return}
   MYALB.push([id,nm||'我的相簿 '+(MYALB.length+1)]);store('acc_lib_albums',MYALB);BYreset();render()}
 function delAlbum(id){MYALB=MYALB.filter(a=>a[0]!==id);store('acc_lib_albums',MYALB);BYreset();render()}
 const BY={};function book(id){if(CAT&&!Object.keys(BY).length){(CAT.all||CAT.books).forEach(b=>BY[b.id]=b);photoList().forEach(b=>{if(!BY[b.id])BY[b.id]=b})}return BY[id]}
