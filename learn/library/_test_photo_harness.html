@@ -178,6 +178,7 @@ main{max-width:1100px;margin:auto;padding:10px 12px 70px}
 </div>
 
 <script>
+(function(){const P=Storage.prototype,g=P.getItem,st=P.setItem,r=P.removeItem;P.getItem=function(k){return g.call(this,'H_'+k)};P.setItem=function(k,v){return st.call(this,'H_'+k,v)};P.removeItem=function(k){return r.call(this,'H_'+k)}})();
 localStorage.setItem('acc_lib_k','"x"');
 localStorage.setItem('acc_lib_prog',JSON.stringify({'1bsZs0JALk9Cun11QT86UF8bQ1MU4iWSK':{p:1,n:300,ts:new Date(Date.now()-86400000*2).toISOString(),done:false},'1hJzF55cS02P0CWEnwPjrJcNnGOwKpRma':{p:1,n:120,ts:new Date().toISOString(),done:false}}));
 ['acc_lib_pcv','acc_lib_alcnt'].forEach(k=>localStorage.removeItem(k));
