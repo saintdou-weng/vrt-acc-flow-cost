@@ -279,11 +279,15 @@ async function start(){
    照片在 Google Drive「laptop backup」裡各年份手機備份的相機／WhatsApp 資料夾；每個資料夾當成一本相簿，用跟漫畫一樣的方式看（翻頁／直向捲動、放大、記住看到哪）。
    其他資料夾可以在分頁最下面貼 Drive 資料夾連結自己加（存在這台裝置）。只放資料夾代號，照片本身不在這個網站上，要書庫密碼才看得到。 */
 const PHOTO_ALBUMS=[
-  ['1OUCFq37PSNIQUJWiuFx8PbLqQK1F2T_Q','2018 相機'],['1hJzF55cS02P0CWEnwPjrJcNnGOwKpRma','2018-10 相機'],['1qTT2cjFfcGVecMtxw_QSXchlNmsfC7h1','2018-11 相機'],
+  /* 2026-12-24 Paul：「把所有 Google Drive 裡照片類的全都歸照片」— 第一批補進手機備份的 WhatsApp／截圖／Telegram 圖（依年份排）。
+     工作類照片資料夾（TQM、工廠、外賓、訓練…有很多重複備份）下一批再整理；網頁存檔的 _files 資料夾不是照片，不收。 */
+  ['1lkWTyWDpylsRrtzb9OxmjrlK9M9r5EHR','2015 WhatsApp'],['1u5zClTWKcl1yYk4tfFUP9a-1jURPvm3C','2015 WhatsApp（筆電備份）'],['1GXDLtP5xlnhoNxBYoPXDmVADw8fjiiCL','2016 WhatsApp'],
+  ['1OUCFq37PSNIQUJWiuFx8PbLqQK1F2T_Q','2018 相機'],['189xbBcZ6B7-l8c5KY0FsHLMkPtmjSpDz','2018 WhatsApp'],['1hJzF55cS02P0CWEnwPjrJcNnGOwKpRma','2018-10 相機'],['1zrZ5Fu4vjwXnm7ZC7RjG7nAxhaVDrFR9','2018-10 截圖'],['1qTT2cjFfcGVecMtxw_QSXchlNmsfC7h1','2018-11 相機'],['11sDd9jN1xDI9L1k-FZGY0KEL82UsUn2S','2018-11 截圖'],['1ziP1M5fG-lD_WYb65zld65K8BdCELjOU','2018-12 WhatsApp'],
   ['1ld8adfpypA0JL1omm99-VvVHQ_vHJv5s','2019-01 相機'],['1QcJtAWnaBZiznfRHSIrQc_f9apozWh1M','2019-01 WhatsApp'],['1bsZs0JALk9Cun11QT86UF8bQ1MU4iWSK','2019-06 相機'],['1iX_0-FeSjNQ0E-1G9XBFVNC8iYLCCiyj','2019 備份 相機'],
   ['1dxmWhET7qcOhZtB5rbEEsXIEhMapfM8H','2020 相機'],['1TYS5cM1BZsNElw9_Fntx7AAh60D59ubd','2020 photos 相機'],
-  ['1w4pF6yo6AZrmYHwim8g8zqvkZh3HeHAQ','2021 相機'],['1t5xUHXHYasq58YnqYLzQah3GHGcy4dvV','2021 WhatsApp'],
-  ['1s7nZ6Z4BKZ_fKu9BIWzC3of1i7QKq93n','2023 Google Photos'],['18gSaidOlXQr8pxKiMmm11M45cBMpZVQ2','2023 Pictures'],['18HgeawHffAV-7G8UHPXn7gWpVesLDhyK','2024 WhatsApp']];
+  ['1w4pF6yo6AZrmYHwim8g8zqvkZh3HeHAQ','2021 相機'],['1t5xUHXHYasq58YnqYLzQah3GHGcy4dvV','2021 WhatsApp'],['1ESmq9YF7ODYgNvcLcX5ldwCYD-9Y2Mp2','2021 截圖'],
+  ['1s7nZ6Z4BKZ_fKu9BIWzC3of1i7QKq93n','2023 Google Photos'],['18gSaidOlXQr8pxKiMmm11M45cBMpZVQ2','2023 Pictures'],['18-f3hKAZRrl1AGbpBsdfWDxOvTZhluQs','2023 截圖'],
+  ['18HgeawHffAV-7G8UHPXn7gWpVesLDhyK','2024 WhatsApp'],['1p7o5s1FiX8hqoEDd9ikQrLPIooeWG3pi','2024 tech photos']];
 /* 2026-12-24 Paul：「灌籃高手」「WhatsApp 圖片（備份）」打開都是 0 張。
    查 Drive：灌籃高手的圖都在 31 個「第N卷」子資料夾裡，相簿只讀最上層，所以讀不到；
    laptop backup 的「WhatsApp Images」只有空的 Sent／Private 子資料夾（只有 .nomedia，0 張），
