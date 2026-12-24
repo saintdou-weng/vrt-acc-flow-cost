@@ -302,13 +302,13 @@ const ICON={biz:'💼',fin:'💰',self:'🌱',lit:'📖',hum:'🏛️',sci:'🔬
 function gIcon(g){return ICON[g.id]||g.icon||'📚'}
 function catName(id){if(id==='photo')return '照片';for(const g of CAT.groups)for(const c of g.cats)if(c.id===id)return c.name;return id}
 function groupOf(id){for(const g of CAT.groups)if(g.cats.some(c=>c.id===id))return g;return null}
-function pct(id){const p=PROG[id];return p&&p.n?Math.min(100,Math.round(p.p/p.n*100)):0}
+function pct(id){const p=PROG[id],bk=book(id);if(bk&&bk.photo)return 0;return p&&p.n?Math.min(100,Math.round(p.p/p.n*100)):0}
 function ago(ts){if(!ts)return'';const d=(Date.now()-new Date(ts))/1000;return d<3600?Math.max(1,Math.round(d/60))+' 分鐘前':d<86400?Math.round(d/3600)+' 小時前':Math.round(d/86400)+' 天前'}
 
 function render(){
   document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB));
   const q=Q.toLowerCase();let h='';
-  const reading=Object.keys(PROG).filter(id=>book(id)&&!HIDDEN.has(id)&&+PROG[id].n!==-1).sort((a,b)=>(PROG[b].ts||'').localeCompare(PROG[a].ts||''));
+  const reading=Object.keys(PROG).filter(id=>book(id)&&!HIDDEN.has(id)&&+PROG[id].n!==-1&&(TAB==='hist'||!book(id).photo)).sort((a,b)=>(PROG[b].ts||'').localeCompare(PROG[a].ts||''));
   if(TAB==='shelf'&&!q){
     const now=reading.filter(id=>!PROG[id].done),done=reading.filter(id=>PROG[id].done);
     h+='<div class="stat">書架上 '+now.length+' 本在讀・'+done.length+' 本讀完・書庫共 '+CAT.books.length+' 本</div>';
@@ -324,7 +324,7 @@ function render(){
     h+='<div class="stat">共 <b>'+ids.length+'</b> 本書有精華・點一下看精華，裡面也可以直接打開這本書</div>';
     h+=ids.length?ids.map(id=>{const S=SM[id],b=book(id);return '<div class="hist" data-sumid="'+id+'">'+(b?cover(b,true):'<div class="cv">📝</div>')+'<div class="info"><b>'+esc(sumTitle(id))+'</b><small style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">'+esc(S.oneLine||'')+'</small><small style="opacity:.6">'+esc(b?catName(b.cat):'')+(S.at?'・'+esc(S.at):'')+'</small></div></div>'}).join(''):'<div class="empty">還沒有精華</div>';
   }else if(TAB==='hist'&&!q){
-    h+=reading.length?reading.slice(0,100).map(id=>{const b=book(id),p=PROG[id];return '<div class="hist" data-id="'+id+'">'+cover(b,true)+'<div class="info"><b>'+esc(b.title)+'</b><small>'+esc(catName(b.cat))+'・第 '+p.p+' / '+(p.n||'?')+' 頁・'+ago(p.ts)+(p.done?'・✅ 讀完':'')+'</small><div class="bar"><i style="width:'+pct(id)+'%"></i></div></div></div>'}).join(''):'<div class="empty">還沒有閱讀紀錄</div>';
+    h+=reading.length?reading.slice(0,100).map(id=>{const b=book(id),p=PROG[id];return '<div class="hist" data-id="'+id+'">'+cover(b,true)+'<div class="info"><b>'+esc(b.title)+'</b><small>'+(b.photo?'📷 相簿・'+(alCnt(id)!=null?alCnt(id)+' 張・':'')+ago(p.ts)+'看過':esc(catName(b.cat))+'・第 '+p.p+' / '+(p.n||'?')+' 頁・'+ago(p.ts)+(p.done?'・✅ 讀完':''))+'</small>'+(b.photo?'':'<div class="bar"><i style="width:'+pct(id)+'%"></i></div>')+'</div></div>'}).join(''):'<div class="empty">還沒有閱讀紀錄</div>';
     if(HIDDEN.size)h+='<div class="stat" style="margin-top:18px">🗑 已從書庫移除 '+HIDDEN.size+' 本（雲端檔案還在）</div>'+[...HIDDEN].map(id=>{const b=book(id);return b?'<div class="hist"><div class="info"><b>'+esc(b.title)+'</b><small><button onclick="hideBook(\''+id+'\',false);render()" style="font:inherit;border-radius:8px;padding:2px 10px">↩ 還原</button></small></div></div>':''}).join('');
   }else{
     const isC=TAB==='comic',GS=TAB==='lib'||isC?CAT.groups.filter(g=>(g.id==='comic')===isC):CAT.groups,inT=b=>GS.includes(groupOf(b.cat));
@@ -385,13 +385,42 @@ function serCard(k){const L=SERIES[k],b=L[0],done=L.filter(x=>PROG[x.id]&&PROG[x
   const cv=cover(b).replace('class="cv"','class="cv stack"').replace(/<span class="badge">[^<]*<\/span>/,'<span class="vols">'+L.length+(b.type==='img'?' 卷':' 冊')+'</span>');
   return '<div class="book" data-ser="'+esc(k)+'">'+cv+'<b>'+esc(serName(k))+'</b><small>'+(last?'讀到第 '+(L.indexOf(last)+1)+' '+(b.type==='img'?'卷':'冊'):'共 '+L.length+(b.type==='img'?' 卷':' 冊'))+(done?'・✅ '+done:'')+'</small></div>'}
 function nextInSeries(b){const L=SERIES&&SERIES[b._s];if(!L||L.length<2)return null;const i=L.indexOf(b);return i>=0&&i<L.length-1?L[i+1]:null}
-function card(b){const p=PROG[b.id];return '<div class="book" data-id="'+b.id+'">'+(FAIL.has(b.id)?'<span class="bk-fail">打不開</span>':'')+cover(b)+'<b>'+esc(b.title)+'</b><small>'+(p?(p.done?'✅ 讀完':'讀到 '+pct(b.id)+'%'):esc(catName(b.cat)))+'</small>'+((window.LIB_SUMS||{})[b.id]&&!window.LIB_SUMS[b.id].skip?'<small style="color:var(--acc,#b5651d)">📝 有精華</small>':'')+'</div>'}
+/* ===== 2026-12-24 Paul：相簿不是書 → 不顯示「讀到 x%」，改顯示張數和上次看的時間；
+   封面不再用「資料夾第一張」（備份資料夾第一張常常一樣），改從相簿自己的照片挑：
+   依相簿排列順序，先避開前面相簿已經有的同名照片，從中間挑一張相機照片；挑到的縮圖若和別本封面一樣就換下一張。
+   挑好的封面記在這台裝置，下次秒開。只讀照片清單和縮圖，不動、不刪任何照片。 */
+let ALCNT=load('acc_lib_alcnt',{}),PCV=load('acc_lib_pcv',{});
+const alCnt=id=>ALCNT[id]!=null?ALCNT[id]:(PROG[id]&&PROG[id].n>0?PROG[id].n:null);
+function alInfo(id){const n=alCnt(id),p=PROG[id];return '📷 '+(n!=null?n+' 張':'相簿')+(p&&p.ts?'・'+ago(p.ts)+'看過':'')}
+const ALP={};let alBusy=0;const alWait=[];
+function alList(id){return ALP[id]||(ALP[id]=(async()=>{let L=await cget('imgs:'+id);
+  if(!L){while(alBusy>=3)await new Promise(r=>alWait.push(r));alBusy++;
+    try{const j=await api('lib=imgs&id='+id);if(j&&j.ok){L=j.images;cput('imgs:'+id,L,JSON.stringify(L).length)}}catch(e){}
+    alBusy--;const w=alWait.shift();if(w)w()}
+  L=L||[];if(L.length){ALCNT[id]=L.length;store('acc_lib_alcnt',ALCNT);document.querySelectorAll('[data-alc="'+id+'"]').forEach(x=>x.textContent=alInfo(id))}
+  return L})())}
+const PCVD={};let pcvChain=Promise.resolve();
+function photoCover(el,id){pcvChain=pcvChain.then(()=>Promise.race([pickCover(id),new Promise(r=>setTimeout(()=>r(null),60000))])).then(src=>{if(src&&el.isConnected&&!el.querySelector('img')){const im=new Image();im.src=src;im.alt='';el.prepend(im)}}).catch(()=>{});return pcvChain}
+async function pickCover(id){const order=photoList().map(b=>b.id),k=order.indexOf(id);
+  if(PCV[id]){const s=await getThumb(PCV[id]);if(s){PCVD[id]=s;return s}}
+  const before=order.slice(0,Math.max(0,k)),lists=await Promise.all(before.concat(id).map(alList)),L=lists.pop();
+  for(const x of before)if(!PCVD[x]&&PCV[x]){const s=await getThumb(PCV[x]).catch(()=>null);if(s)PCVD[x]=s}
+  const seen=new Set();lists.forEach(l=>l.forEach(x=>seen.add(String(x.name||'').toLowerCase())));
+  const used=new Set(Object.keys(PCV).filter(x=>x!==id).map(x=>PCV[x])),usedImg=new Set(Object.keys(PCVD).filter(x=>x!==id).map(x=>PCVD[x]));
+  const all=L.filter(x=>x&&x.id&&!used.has(x.id)).sort((a,c)=>String(a.name).localeCompare(String(c.name),'en',{numeric:true}));
+  const own=all.filter(x=>!seen.has(String(x.name||'').toLowerCase())),pool=own.length?own:all;
+  const cam=pool.filter(x=>kindOf(x.name)==='相機照片'),P=cam.length?cam:pool;if(!P.length)return null;
+  const m=Math.floor(P.length/2),cand=[];for(let d=0;cand.length<P.length&&d<=P.length;d++){if(P[m+d])cand.push(P[m+d]);if(d&&P[m-d])cand.push(P[m-d])}
+  for(const x of cand.slice(0,6)){const s=await getThumb(x.id).catch(()=>null);if(!s||usedImg.has(s))continue;PCV[id]=x.id;store('acc_lib_pcv',PCV);PCVD[id]=s;return s}
+  return null}
+function card(b){const p=PROG[b.id];return '<div class="book" data-id="'+b.id+'">'+(FAIL.has(b.id)?'<span class="bk-fail">打不開</span>':'')+cover(b)+'<b>'+esc(b.title)+'</b><small'+(b.photo?' data-alc="'+b.id+'">'+alInfo(b.id):'>'+(p?(p.done?'✅ 讀完':'讀到 '+pct(b.id)+'%'):esc(catName(b.cat))))+'</small>'+((window.LIB_SUMS||{})[b.id]&&!window.LIB_SUMS[b.id].skip?'<small style="color:var(--acc,#b5651d)">📝 有精華</small>':'')+'</div>'}
 /* 封面：捲到才載入，存在本機下次秒開 */
 const CVC={};try{localStorage.removeItem('acc_lib_cv')}catch(e){}
 const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);putCover(e.target)}}),{rootMargin:'200px'}):null;
 function lazyCovers(){document.querySelectorAll('[data-cv]').forEach(el=>{if(CVC[el.dataset.cv])return putCover(el);io?io.observe(el):putCover(el)})}
 let cvBusy=0;
 async function putCover(el){const id=el.dataset.cv,b=book(id);if(!b||el.querySelector('img'))return;
+  if(b.photo)return photoCover(el,id);
   let src=CVC[id]||await cget('cv:'+id);
   if(src)CVC[id]=src;
   else{if(cvBusy>=3)return setTimeout(()=>putCover(el),700);cvBusy++;            // 封面最多同時 3 個
@@ -426,7 +455,7 @@ async function openAlbum(id){const b=book(id);if(!b)return;AL={id,title:b.title,
   $('album').classList.add('on');$('alTitle').textContent=b.title;$('alGrid').innerHTML='<div class="more">開相簿中…</div>';$('alKinds').innerHTML=$('alCats').innerHTML='';history.pushState({al:1},'');
   try{let L=await cget('imgs:'+id);if(!L){const j=await api('lib=imgs&id='+id);if(!j.ok)throw j.error;L=j.images;cput('imgs:'+id,L,JSON.stringify(L).length)}
     AL.L=L.map(x=>({id:x.id,name:x.name||'',k:kindOf(x.name)})).sort((a,c)=>a.name.localeCompare(c.name,'en',{numeric:true}));
-    PROG[id]={p:1,n:AL.L.length,ts:new Date().toISOString(),done:false};store('acc_lib_prog',PROG);
+    PROG[id]={p:1,n:AL.L.length,ts:new Date().toISOString(),done:false};store('acc_lib_prog',PROG);ALCNT[id]=AL.L.length;store('acc_lib_alcnt',ALCNT);
     renderAlbum();
     api('lib=sum&id='+id).then(j=>{const t=j&&j.ok&&j.summary&&j.summary.photoTags;if(t&&AL&&AL.id===id){AITAG=t;if(t._cats)t._cats.forEach(c=>{if(!PCATS.includes(c))PCATS.push(c)});renderAlbum()}}).catch(()=>{});
   }catch(e){$('alGrid').innerHTML='<div class="more">這本相簿開不起來：'+esc(e)+'</div>'}}
