@@ -283,7 +283,17 @@ const PHOTO_ALBUMS=[
   ['1ld8adfpypA0JL1omm99-VvVHQ_vHJv5s','2019-01 相機'],['1QcJtAWnaBZiznfRHSIrQc_f9apozWh1M','2019-01 WhatsApp'],['1bsZs0JALk9Cun11QT86UF8bQ1MU4iWSK','2019-06 相機'],['1iX_0-FeSjNQ0E-1G9XBFVNC8iYLCCiyj','2019 備份 相機'],
   ['1dxmWhET7qcOhZtB5rbEEsXIEhMapfM8H','2020 相機'],['1TYS5cM1BZsNElw9_Fntx7AAh60D59ubd','2020 photos 相機'],
   ['1w4pF6yo6AZrmYHwim8g8zqvkZh3HeHAQ','2021 相機'],['1t5xUHXHYasq58YnqYLzQah3GHGcy4dvV','2021 WhatsApp'],
-  ['1s7nZ6Z4BKZ_fKu9BIWzC3of1i7QKq93n','2023 Google Photos'],['18gSaidOlXQr8pxKiMmm11M45cBMpZVQ2','2023 Pictures'],['1goeVpC4f3xAjR7F--N2An_X1QpFt637m','WhatsApp 圖片（備份）']];
+  ['1s7nZ6Z4BKZ_fKu9BIWzC3of1i7QKq93n','2023 Google Photos'],['18gSaidOlXQr8pxKiMmm11M45cBMpZVQ2','2023 Pictures'],['18HgeawHffAV-7G8UHPXn7gWpVesLDhyK','2024 WhatsApp']];
+/* 2026-12-24 Paul：「灌籃高手」「WhatsApp 圖片（備份）」打開都是 0 張。
+   查 Drive：灌籃高手的圖都在 31 個「第N卷」子資料夾裡，相簿只讀最上層，所以讀不到；
+   laptop backup 的「WhatsApp Images」只有空的 Sent／Private 子資料夾（只有 .nomedia，0 張），
+   真正的 2024 WhatsApp 照片在 laptop backup/WhatsApp 2024/Media/WhatsApp Images（加它的 Sent）→ 相簿改指向那裡。
+   ALSUB：相簿 → 要一起讀的子資料夾 [代號,名稱]。只讀，不搬不刪。 */
+const ALSUB={
+  '1pcHcV6vkCmikcnedVYd92dM0mtN17AGI':[['1L_tOM51jpxgT4pvjDr85B5x9PbqMZR7S','第1卷'],['1kvX4kydgdEFITxyLNiQWy2VM9sK4UH1N','第2卷'],['1FfWI0k6bKsmhr4cQeE-W_GciKoS-vy0a','第3卷'],['1nKDAeFpMXqe_VspW8t1CHyK5bgXuwXLx','第4卷'],['1DktJ4I4nPnEB9HI2VHwq3pEF09ZBWrDE','第5卷'],['1H6fexPAFbOlS9Qvwili2MBgOZu-LTP7v','第6卷'],['1akJm6f8Zo9G2Pn9AyJZusMBpuSZtK6Eg','第7卷'],['1zZLmMcqqjnT9l0yo4xzeVAXKE-3NMba4','第8卷'],['13TL6Gml1TvfMxEGJUlfsZi7K0n5SQfaj','第9卷'],['1Dp5fo4hzMEWT19q69Ccwqh5vh2a7Pi3p','第10卷'],
+    ['1NzbmXgWDKUXeFci_LELQAA1c3YKE9iWd','第11卷'],['1be_kxRAKHJWEDETk-6JdWxzxCOlI0O9k','第12卷'],['1ZsCB2LPs99isVE3IMQUmb3EfQ_9IFSwH','第13卷'],['1jro34if5RXg73YVjYG-fsbhm6wV2C__6','第14卷'],['1s3UO7MWgJV_smTd_S_LUXkXpcyNUJaAp','第15卷'],['12dAtRaF5k0gq549nuz8fvkZUgqA7Qq-E','第16卷'],['18RL7jbJRUjdY9Kf8aIbHwBdYWiZ2XuKy','第17卷'],['1py9HhGFKVO3u4GOfdNDoatuQ2z5iXi4t','第18卷'],['1IZsxtZ1ouzW8PKcInBgJhzOEaUePG2C1','第19卷'],['1iYyjvjY6hZWfvB6nJfcmUhWCimqs29rL','第20卷'],
+    ['1_FbDBVLdCrDDAFi9HIk2C9w3aWGGiDkW','第21卷'],['1TRT6jj_pfOPMsfrPwCRqqxHC02FYgjVX','第22卷'],['1UJod9CXG7r5Y1s8_FfxDE29QriHYeGqF','第23卷'],['1PFE0-kKMr4uujOnoidZs5rYDA-2klERd','第24卷'],['1qZDe82V4tSTCsZ3WdHmyO-X-D7P6u0GO','第25卷'],['1W46yX9OO2ojkUENjt6xxUy9bQsvfDl7J','第26卷'],['1-AJ2UEzQlkCaqe1YKyxfNPye3kgY1yJM','第27卷'],['1Ljndke0mvZ2Kzx9QD-eaWaJyaWkNNDkr','第28卷'],['1-1ELrqGdqjikeAyBRuu9lJamSN54gRhn','第29卷'],['1gLXljS_Rob4tGwM9Q4ExsKc2ar6_LXbM','第30卷'],['1CNKCQ9xrSghReilp9yufrDkeODLGIAET','第31卷']],
+  '18HgeawHffAV-7G8UHPXn7gWpVesLDhyK':[['1ZER7AVY6LIXC4thwqvXjSFMClPaiKCVI','Sent']]};
 let MYALB=load('acc_lib_albums',[]);                       // 自己加的相簿 [[id,名稱],…]
 function photoList(){return PHOTO_ALBUMS.concat(MYALB).map(a=>({id:a[0],title:a[1],raw:a[1],type:'img',cat:'photo',photo:1,mine:MYALB.includes(a)}))}
 function folderId(t){t=String(t||'').trim();const m=t.match(/folders\/([\w-]{20,})/)||t.match(/[?&]id=([\w-]{20,})/)||t.match(/^([\w-]{25,})$/);return m?m[1]:''}
@@ -393,10 +403,16 @@ let ALCNT=load('acc_lib_alcnt',{}),PCV=load('acc_lib_pcv',{});
 const alCnt=id=>ALCNT[id]!=null?ALCNT[id]:(PROG[id]&&PROG[id].n>0?PROG[id].n:null);
 function alInfo(id){const n=alCnt(id),p=PROG[id];return '📷 '+(n!=null?n+' 張':'相簿')+(p&&p.ts?'・'+ago(p.ts)+'看過':'')}
 const ALP={};let alBusy=0;const alWait=[];
-function alList(id){return ALP[id]||(ALP[id]=(async()=>{let L=await cget('imgs:'+id);
-  if(!L){while(alBusy>=3)await new Promise(r=>alWait.push(r));alBusy++;
-    try{const j=await api('lib=imgs&id='+id);if(j&&j.ok){L=j.images;cput('imgs:'+id,L,JSON.stringify(L).length)}}catch(e){}
-    alBusy--;const w=alWait.shift();if(w)w()}
+async function imgsOf(fid){while(alBusy>=3)await new Promise(r=>alWait.push(r));alBusy++;
+  try{const j=await api('lib=imgs&id='+fid);return j&&j.ok?(j.images||[]):null}catch(e){return null}finally{alBusy--;const w=alWait.shift();if(w)w()}}
+/* 相簿全部照片：資料夾本身＋ALSUB 子資料夾（書城裡同名的漫畫資料夾也算）。空的不存快取，下次會再讀。 */
+async function albumFiles(id){let L=await cget('pimgs:'+id);if(L&&L.length)return L;
+  const b=book(id),title=b?String(b.raw||b.title):'';let subs=(ALSUB[id]||[]).slice();
+  const top=await imgsOf(id);L=(top||[]).map(x=>({id:x.id,name:x.name||''}));
+  if(!L.length&&!subs.length&&CAT&&title)subs=(CAT.all||CAT.books).filter(c=>c.type==='img'&&!c.photo&&c.sr&&c.sr===title).map(c=>[c.id,c.title]);
+  for(const r of await Promise.all(subs.map(async s=>({s,l:await imgsOf(s[0])}))))(r.l||[]).forEach(x=>L.push({id:x.id,name:x.name||'',sub:r.s[1]}));
+  if(L.length)cput('pimgs:'+id,L,JSON.stringify(L).length);else if(top===null)throw '連不到書庫，請稍後再試';return L}
+function alList(id){return ALP[id]||(ALP[id]=(async()=>{let L=await albumFiles(id).catch(()=>[]);
   L=L||[];if(L.length){ALCNT[id]=L.length;store('acc_lib_alcnt',ALCNT);document.querySelectorAll('[data-alc="'+id+'"]').forEach(x=>x.textContent=alInfo(id))}
   return L})())}
 const PCVD={};let pcvChain=Promise.resolve();
@@ -453,8 +469,8 @@ const thIO=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.fo
 function alFiltered(){let L=AL.L.filter(x=>(!AL.fk||x.k===AL.fk)&&(!AL.fc||(AL.fc==='-'?!tagOf(x.id):tagOf(x.id)===AL.fc)));if(AL.desc)L=L.slice().reverse();return L}
 async function openAlbum(id){const b=book(id);if(!b)return;AL={id,title:b.title,L:[],fk:'',fc:'',desc:true,sel:null,show:240};AITAG={};
   $('album').classList.add('on');$('alTitle').textContent=b.title;$('alGrid').innerHTML='<div class="more">開相簿中…</div>';$('alKinds').innerHTML=$('alCats').innerHTML='';history.pushState({al:1},'');
-  try{let L=await cget('imgs:'+id);if(!L){const j=await api('lib=imgs&id='+id);if(!j.ok)throw j.error;L=j.images;cput('imgs:'+id,L,JSON.stringify(L).length)}
-    AL.L=L.map(x=>({id:x.id,name:x.name||'',k:kindOf(x.name)})).sort((a,c)=>a.name.localeCompare(c.name,'en',{numeric:true}));
+  try{const L=await albumFiles(id);
+    AL.L=L.map(x=>({id:x.id,name:(x.sub?x.sub+' / ':'')+(x.name||''),k:kindOf(x.name)})).sort((a,c)=>a.name.localeCompare(c.name,'zh-Hant',{numeric:true}));
     PROG[id]={p:1,n:AL.L.length,ts:new Date().toISOString(),done:false};store('acc_lib_prog',PROG);ALCNT[id]=AL.L.length;store('acc_lib_alcnt',ALCNT);
     renderAlbum();
     api('lib=sum&id='+id).then(j=>{const t=j&&j.ok&&j.summary&&j.summary.photoTags;if(t&&AL&&AL.id===id){AITAG=t;if(t._cats)t._cats.forEach(c=>{if(!PCATS.includes(c))PCATS.push(c)});renderAlbum()}}).catch(()=>{});
@@ -463,7 +479,7 @@ function renderAlbum(){if(!AL)return;const cnt=(f)=>AL.L.filter(f).length,ks=['�
   $('alKinds').innerHTML='<span class="lb">性質</span><button data-k="" class="'+(AL.fk?'':'on')+'">全部<small>'+AL.L.length+'</small></button>'+ks.filter(k=>cnt(x=>x.k===k)).map(k=>'<button data-k="'+k+'" class="'+(AL.fk===k?'on':'')+'">'+k+'<small>'+cnt(x=>x.k===k)+'</small></button>').join('');
   $('alCats').innerHTML='<span class="lb">分類</span><button data-c="" class="'+(AL.fc?'':'on')+'">全部</button>'+PCATS.map(c=>'<button data-c="'+esc(c)+'" class="'+(AL.fc===c?'on':'')+'">'+esc(c)+'<small>'+cnt(x=>tagOf(x.id)===c)+'</small></button>').join('')+'<button data-c="-" class="'+(AL.fc==='-'?'on':'')+'">未分類<small>'+cnt(x=>!tagOf(x.id))+'</small></button><button id="alNewCat">＋ 新分類</button>';
   const F=alFiltered();LBF=F;$('alSort').textContent=AL.desc?'新→舊':'舊→新';$('alSel').classList.toggle('on',!!AL.sel);
-  $('alGrid').innerHTML=F.length?F.slice(0,AL.show).map((x,i)=>'<div class="ph'+(AL.sel&&AL.sel.has(x.id)?' sel':'')+'" data-i="'+i+'"><img data-th="'+x.id+'" alt="" loading="lazy">'+(tagOf(x.id)?'<span class="tg">'+esc(tagOf(x.id))+'</span>':'')+(AL.sel?'<span class="ck">'+(AL.sel.has(x.id)?'✓':'')+'</span>':'')+'</div>').join('')+(F.length>AL.show?'<div class="more"><button id="alMore">再看 '+Math.min(240,F.length-AL.show)+' 張（還有 '+(F.length-AL.show)+' 張）</button></div>':''):'<div class="more">這個分類還沒有照片</div>';
+  $('alGrid').innerHTML=F.length?F.slice(0,AL.show).map((x,i)=>'<div class="ph'+(AL.sel&&AL.sel.has(x.id)?' sel':'')+'" data-i="'+i+'"><img data-th="'+x.id+'" alt="" loading="lazy">'+(tagOf(x.id)?'<span class="tg">'+esc(tagOf(x.id))+'</span>':'')+(AL.sel?'<span class="ck">'+(AL.sel.has(x.id)?'✓':'')+'</span>':'')+'</div>').join('')+(F.length>AL.show?'<div class="more"><button id="alMore">再看 '+Math.min(240,F.length-AL.show)+' 張（還有 '+(F.length-AL.show)+' 張）</button></div>':''):'<div class="more">'+(AL.L.length?'這個分類還沒有照片':'這本相簿的 Drive 資料夾裡沒有照片（可能是空的，或照片在別的資料夾）')+'</div>';
   document.querySelectorAll('#alGrid img[data-th]').forEach(el=>{if(THC[el.dataset.th])el.src=THC[el.dataset.th];else if(thIO)thIO.observe(el);else{thQ.push(el);pumpTh()}});
   document.querySelectorAll('#alKinds [data-k]').forEach(b=>b.onclick=()=>{AL.fk=b.dataset.k;AL.show=240;renderAlbum();$('alGrid').scrollTop=0});
   document.querySelectorAll('#alCats [data-c]').forEach(b=>b.onclick=()=>{AL.fc=b.dataset.c;AL.show=240;renderAlbum();$('alGrid').scrollTop=0});
