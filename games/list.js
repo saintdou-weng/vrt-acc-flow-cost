@@ -29,6 +29,7 @@ window.ARC_GAMES = [
   { id: 'oddcolor',    file: 'odd-color.html',    t: 'ODD COLOR',    zh: '找不同色',   cat: 'puzzle',  c1: '#ff6b9a', c2: '#4dc3ff', v: 'V01' },
   { id: 'spotdiff',    file: 'spot-diff.html',    t: 'SPOT DIFF',    zh: '大家來找碴', cat: 'puzzle',  c1: '#39ff6a', c2: '#ffd23f', v: 'V01' },
   { id: 'whereisit',   file: 'where-is-it.html',  t: 'WHERE IS IT',  zh: '東西在哪',   cat: 'puzzle',  c1: '#d4935a', c2: '#ffe066', v: 'V01' },
-  { id: 'puffrally',   file: 'puff-rally.html',   t: 'PUFF RALLY',   zh: '放屁拉力車', cat: 'race',    c1: '#7fd0ff', c2: '#ffe14d', v: 'V01' }
+  { id: 'puffrally',   file: 'puff-rally.html',   t: 'PUFF RALLY',   zh: '放屁拉力車', cat: 'race',    c1: '#7fd0ff', c2: '#ffe14d', v: 'V01' },
+  { id: 'mergeup',     file: 'merge-up.html',     t: 'MERGE UP',     zh: '數字合合樂', cat: 'puzzle',  c1: '#ff8a3d', c2: '#ffd23f', v: 'V01' }
 ];
 window.ARC_CATS = { all: '全部', shoot: '🔫 射擊', puzzle: '🧩 益智', action: '🏃 動作', classic: '👾 經典', race: '🏎 競速', sport: '⚽ 運動' };
