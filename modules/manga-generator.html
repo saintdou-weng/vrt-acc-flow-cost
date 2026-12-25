@@ -138,6 +138,10 @@ input:focus, textarea:focus, select:focus { border-color: var(--ink); background
 .text-stats .stat strong { color: var(--ink); }
 
 /* Style toggles */
+.key-box { margin-top: 16px; border: 1px solid #ccc; padding: 8px 12px; font-size: 12px; }
+.key-box summary { cursor: pointer; padding: 4px 0; }
+.key-box p { margin: 6px 0; line-height: 1.6; }
+.key-box input { width: 100%; box-sizing: border-box; padding: 10px; font-size: 14px; border: 2px solid #ddd; }
 .page-cap-note { font-size: 12px; color: #8a5a00; margin-top: 6px; min-height: 0; }
 .toggle-row {
   display: flex;
@@ -396,15 +400,18 @@ input:focus, textarea:focus, select:focus { border-color: var(--ink); background
 }
 .panel-art svg { width: 100%; height: 100%; }
 
-/* Caption */
+/* Caption：旁白框（米色方框） */
 .panel-caption {
   position: absolute;
-  top: 0; left: 0; right: 0;
-  background: rgba(0,0,0,0.82);
-  color: #fff;
-  padding: 5px 10px;
+  top: 5px; left: 5px;
+  max-width: calc(100% - 10px);
+  box-sizing: border-box;
+  background: #fff8e1;
+  color: #1a1a1a;
+  border: 1.5px solid var(--ink);
+  padding: 3px 8px;
   font-size: 10.5px;
-  line-height: 1.55;
+  line-height: 1.5;
   z-index: 10;
   font-family: 'Noto Serif TC', serif;
 }
@@ -424,7 +431,21 @@ input:focus, textarea:focus, select:focus { border-color: var(--ink); background
   font-family: 'Noto Serif TC', serif;
 }
 .bubble b { font-size: 9px; display: block; color: #888; margin-bottom: 1px; }
-.bubble.thought { border-style: dashed; font-style: italic; border-radius: 40px; }
+.bubble.thought { font-style: italic; }
+/* 喊叫＝鋸齒框、思考＝雲朵框：外框用 SVG 畫（PNG／PDF 下載也印得出來） */
+.panel .bubble.shout, .panel .bubble.thought { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 12px 17px 22px; }
+.panel .bubble.thought.bl, .panel .bubble.thought.br { padding: 22px 17px 12px; }
+.panel .bubble.shout { font-weight: 700; padding: 16px 21px; }
+.bubble-shape { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.bubble-txt { position: relative; z-index: 1; }
+.panel .bubble.shout::after, .panel .bubble.thought::after { display: none; }
+.panel-tools { position: absolute; right: 4px; bottom: 4px; z-index: 14; }
+.panel-redraw { background: rgba(255,255,255,.92); border: 1px solid #111; color: #111; font-size: 11px; line-height: 1; min-width: 32px; min-height: 30px; padding: 4px 6px; cursor: pointer; }
+.pg-dl + .pg-dl { margin-left: 6px; }
+.char-edit label { display: block; font-size: 10px; margin: 6px 0 2px; }
+.char-edit textarea { width: 100%; min-height: 48px; font-size: 13px; padding: 6px; box-sizing: border-box; }
+.char-btn { margin-top: 8px; margin-right: 6px; background: #fff; border: 1px solid #111; color: #111; font-size: 12px; padding: 6px 10px; cursor: pointer; }
+.char-btn.main { background: #111; color: #fff; }
 .bubble.tl { top:8px; left:8px; }
 .panel.has-cap .bubble.tl, .panel.has-cap .bubble.tr { top:42px; }
 @media (max-width:560px){ .bubble{font-size:9.5px;padding:3px 7px;max-width:72%} .panel-caption{font-size:9.5px;padding:4px 7px} .panel.has-cap .bubble.tl,.panel.has-cap .bubble.tr{top:36px} .bubble.bl,.bubble.br{bottom:8px} }
@@ -437,20 +458,21 @@ input:focus, textarea:focus, select:focus { border-color: var(--ink); background
 .bubble.bl::after { content:''; position:absolute; top:-9px; left:18px; border:5px solid transparent; border-bottom-color:var(--ink); }
 .bubble.br::after { content:''; position:absolute; top:-9px; right:18px; border:5px solid transparent; border-bottom-color:var(--ink); }
 
-/* SFX */
+/* SFX：顏色依情緒、大小依格子寬度與字數（sfxMarkup） */
 .sfx {
   position: absolute;
   font-family: 'Zen Antique Soft', serif;
-  font-size: 30px;
   font-weight: 900;
-  color: var(--red);
-  -webkit-text-stroke: 1.5px var(--ink);
-  z-index: 8;
-  transform: rotate(-8deg);
-  right: 8px; top: 8px;
-  opacity: 0.75;
-  text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+  line-height: 1;
+  white-space: nowrap;
+  z-index: 11;
+  text-shadow: 1.5px 1.5px 0 #fff, -1.5px -1.5px 0 #fff, 1.5px -1.5px 0 #fff, -1.5px 1.5px 0 #fff, 3px 3px 0 #111;
+  pointer-events: none;
 }
+.sfx.tl { left: 10px; top: 46px; transform: rotate(-8deg); }
+.sfx.tr { right: 10px; top: 46px; transform: rotate(8deg); }
+.sfx.bl { left: 10px; bottom: 14px; transform: rotate(-8deg); }
+.sfx.br { right: 42px; bottom: 14px; transform: rotate(8deg); }
 
 /* Panel loading skeleton */
 .panel-skeleton {
@@ -677,6 +699,12 @@ input:focus, textarea:focus, select:focus { border-color: var(--ink); background
         </div>
       </div>
     </div>
+    <details class="key-box" id="img-key-box">
+      <summary>🔑 AI 繪圖金鑰（選填；圖片畫不出來時再填）</summary>
+      <p>繪圖服務 Pollinations 現在要申請金鑰。請到 <a href="https://enter.pollinations.ai" target="_blank" rel="noopener">enter.pollinations.ai</a> 登入取得，貼在下面。金鑰只存在這台裝置的瀏覽器，不會上傳到平台雲端；不填就先試免金鑰網址，畫不出來會顯示示意圖。</p>
+      <input type="password" id="img-api-key" autocomplete="off" placeholder="貼上 Pollinations 金鑰" aria-label="Pollinations 金鑰">
+      <div class="page-cap-note" id="img-key-state"></div>
+    </details>
     <label style="margin-top:18px;">漫畫畫風（只模仿線條、上色、構圖，不使用任何現有作品角色）</label>
     <div class="style-group-title">基本畫風</div>
     <div class="style-chips" id="style-chips-base"></div>
@@ -915,9 +943,10 @@ async function launchPipeline() {
   S.extraNotes = $('extra-char-notes').value.trim();
   S.styleCustom = ($('style-custom')?.value || '').trim();
   S.offline = S.engine === 'local';
+  S.noTranslate = false;
   IMGQ.q = [];
   const note = $('engine-note');
-  if (note) { note.classList.toggle('show', S.offline); note.textContent = S.offline ? '⚡ 使用本機快速分鏡：依對白「」與句子自動分格，不呼叫 AI。' : ''; }
+  if (note) { note.classList.toggle('show', S.offline); note.textContent = S.offline ? '⚡ 使用本機快速分鏡：依對白「」與句子自動分格，不呼叫 AI' + (S.lang === 'en' ? '（只有對白翻成英文時會用到 AI）。' : '。') : ''; }
   S.chunks = chunkWithCap(text);
   S.total = S.chunks.length;
   S.done = 0;
@@ -969,6 +998,7 @@ async function launchPipeline() {
         catch (err) { console.warn('AI 分鏡失敗，改用本機分鏡：', err.message); setOffline(err.message); }
       }
       if (!pageData || !Array.isArray(pageData.panels) || !pageData.panels.length) pageData = localStoryboard(chunk, S.characters);
+      if (pageData.local && S.lang === 'en') await translatePage(pageData);
       S.pages[chunk.id] = pageData;
       chunk.status = 'done';
       replaceSkeleton(chunk.id, chunk.episodeNum, chunk.pageNum, pageData);
@@ -1149,6 +1179,14 @@ const NAME_STOP = new Set(['他們','我們','你們','她們','自己','大家'
 // 狀聲句開頭（「轟的一聲」「砰地」「嘩啦啦」）不是人名
 const SFX_LEAD = /^(?:[砰轟隆啪咚嘩啦唰鏘喀嚓嗖噹碰咻叮呼哐嘭噗咕嘶吱]{1,3}(?:[的地一]|$)|.[的地]一)/;
 const NAME_PREFIX = /^[對向跟和與把被讓叫給朝替是在]/;
+// 三個字最後一字是動作／語氣字（蘇雨走、蘇雨說、守衛大喊的「守衛大」）→ 只留前兩字；補充說明寫過的名字不受影響
+const NAME_TAIL = /[說問喊叫答笑吼走跑站坐看拿拔點搖抬轉衝跳望推拉握皺嘆哭大低輕小怒冷急沉也又就卻便才正忙]$/;
+// 「走過來說」「回頭問」這類動作片語不是人名
+const NOT_NAME = /^(?:.?[過起出下上回進走][來去]|.?[點搖抬低回轉擺仰]頭|.?轉身|.?[皺揚]眉|.?開口)$/;
+function trimName(n) {
+  if (n && n.length === 3 && !(S.extraNotes || '').includes(n) && NAME_TAIL.test(n)) n = n.slice(0, 2);
+  return NOT_NAME.test(n || '') ? '' : n;
+}
 function cleanName(n, text) {
   n = (n || '').trim();
   if (n.length === 3 && NAME_PREFIX.test(n)) n = n.slice(1);
@@ -1156,13 +1194,14 @@ function cleanName(n, text) {
     const tail = n.slice(1), occ = x => text.split(x).length - 1;
     if (occ(tail) > occ(n) * 1.5) n = tail;
   }
+  n = trimName(n);
   return NAME_STOP.has(n) || SFX_LEAD.test(n) ? '' : n;
 }
 
 function localExtractCharacters(text, extraNotes) {
   const count = {};
   const occ = x => text.split(x).length - 1;
-  const okName = n => n && n.length >= 2 && !NAME_STOP.has(n) && !/[地著了得的氣聲們這那裡]$/.test(n) && !/^[我你他她它這那一不也就又在]/.test(n) && !SFX_LEAD.test(n);
+  const okName = n => n && n.length >= 2 && !NAME_STOP.has(n) && trimName(n) === n && !/[地著了得的氣聲們這那裡]$/.test(n) && !/^[我你他她它這那一不也就又在]/.test(n) && !SFX_LEAD.test(n);
   // ① 句首主詞：名字常出現在子句開頭（2 字與 3 字並比，決定第 3 字是否屬於名字）
   const g2 = {}, g3 = {};
   for (const m of text.matchAll(/(?:^|[。！？，；、\n」”])\s*([一-龥]{2,3})/gm)) {
@@ -1209,14 +1248,37 @@ function detectSfx(t) {
   return '';
 }
 
+// 本機分鏡只看得懂中文：English 模式時把整頁文字一次送 AI 翻譯；連不上就保留原文並說明
+async function translatePage(pd) {
+  if (S.noTranslate) return;
+  const slots = [];
+  const take = (o, k) => { if (o[k] && /[一-龥]/.test(o[k])) slots.push([o, k]); };
+  take(pd, 'pageTitle');
+  pd.panels.forEach(p => { take(p, 'caption'); (p.dialogues || []).forEach(d => { take(d, 'char'); take(d, 'text'); }); });
+  if (!slots.length) return;
+  try {
+    const raw = await callAPI('Translate each item of this comic script from Chinese into short, natural English for speech bubbles. Romanize personal names consistently. Reply with ONLY a JSON object {"t":["...", ...]} with exactly ' + slots.length + ' items in the same order.\n' + JSON.stringify(slots.map(([o, k]) => o[k])), 1500);
+    const r = safeParseJSON(raw);
+    if (!r || !Array.isArray(r.t) || r.t.length !== slots.length || r.t.some(x => typeof x !== 'string' || !x.trim())) throw new Error('翻譯格式不符');
+    slots.forEach(([o, k], i) => { o[k] = r.t[i].trim(); });
+  } catch (e) {
+    S.noTranslate = true;
+    const note = $('engine-note');
+    if (note) { note.classList.add('show'); note.textContent = '⚠ AI 翻譯暫時無法使用，對白保留中文原文（分鏡與畫面照常產生）。'; }
+  }
+}
+
 function localStoryboard(chunk, characters) {
-  const text = chunk.text.replace(/\r/g, '');
+  // 章節標題單獨一行 → 頁面小標，不放進格子旁白
+  const heads = [];
+  const text = chunk.text.replace(/\r/g, '').replace(/^[ \t　]*((?:第[一二三四五六七八九十百零〇\d]+[章節集回部]|Chapter\s*\d+)[^\n。！？「」，]{0,20})[ \t　]*$/gim, (m, h) => { heads.push(h.trim()); return ''; });
+  const pageTitle = heads.length > 1 ? heads[0] + ' ～ ' + heads[heads.length - 1] : heads[0] || '';
   const names = (characters || []).map(c => c.name);
   const units = [];
   let last = 0;
   const pushNarr = seg => {
-    seg.split(/(?<=[。！？!?…])\s*|\n+/).map(x => x.trim().replace(/[，,]\s*[^，,。！？]{0,8}[說道問喊叫答][：:]$/, '。'))
-      .filter(x => x.length > 1 && !/^[^。！？]{0,8}[說道問喊叫答][：:，,]?$/.test(x)).forEach(x => units.push({ kind: 'n', text: x }));
+    seg.split(/(?<=[。！？!?…])\s*|\n+/).map(x => x.trim().replace(/[，,]\s*[^，,。！？]{0,8}[說道問喊叫答想][：:]$/, '。'))
+      .filter(x => x.length > 1 && !/^[^。！？]{0,8}[說道問喊叫答想][：:，,]?$/.test(x)).forEach(x => units.push({ kind: 'n', text: x.replace(/[：:]$/, '。') }));
   };
   for (const m of text.matchAll(QUOTE_RE)) {
     const before = text.slice(last, m.index);
@@ -1224,7 +1286,15 @@ function localStoryboard(chunk, characters) {
     // 說話者：引號前 16 字內最後出現的已知角色，或「某某說：」
     const tail = text.slice(Math.max(0, m.index - 16), m.index);
     let speaker = '', pos = -1;
-    names.forEach(n => { const k = tail.lastIndexOf(n); if (k > pos) { pos = k; speaker = n; } });
+    // 先看緊接引號的那一句；裡面沒有已知角色但有「某某大喊：」時用那個名字，不往前一句找
+    const clause = tail.split(/[。！？!?」”\n]/).pop();
+    const near = t => names.forEach(n => { const k = t.lastIndexOf(n); if (k > pos) { pos = k; speaker = n; } });
+    near(clause);
+    if (!speaker) {
+      const cm = clause.match(/^\s*([一-龥]{2,3}?)(?:[大低輕小怒冷笑急連忙]{0,2})[說道問喊叫答吼][道著]?[：:，,]?\s*$/);
+      if (cm && !/^[我你他她它這那]/.test(cm[1])) speaker = cleanName(cm[1], text);
+    }
+    if (!speaker) near(tail);
     if (!speaker) {
       const after = text.slice(m.index + m[0].length, m.index + m[0].length + 14);
       const am = after.match(/^[，,]?\s*([一-龥]{2,3}?)(?:[^。！？「]{0,5})[說道問喊叫答]/);
@@ -1236,7 +1306,7 @@ function localStoryboard(chunk, characters) {
     last = m.index + m[0].length;
   }
   pushNarr(text.slice(last));
-  if (!units.length) units.push({ kind: 'n', text: text.slice(0, 60) });
+  if (!units.length) units.push({ kind: 'n', text: text.trim().slice(0, 60) || pageTitle });
 
   const fixedN = parseInt(S.panelsPerPage, 10) || 0;
   const N = fixedN || (units.length >= 6 ? 6 : units.length >= 4 ? 4 : Math.max(3, units.length));
@@ -1286,7 +1356,7 @@ function localStoryboard(chunk, characters) {
       focusChar: focus,
     });
   }
-  return { pageTitle: '', layoutType, panels, local: true };
+  return { pageTitle, layoutType, panels, local: true };
 }
 
 // ═══════════════════════════════════════════
@@ -1317,6 +1387,37 @@ function zhToPrompt(t) {
   return out.slice(0, 12).join(', ');
 }
 
+// 有填金鑰走新網址 gen.pollinations.ai，沒填先試舊的免金鑰網址。
+// 頁面 HTML 會被外殼「上傳／匯出」存走，所以金鑰絕不寫進 src／data-src，只在 loadWithKey 讀圖時帶上，畫面用 blob 網址。
+const IMG_KEY = 'pollinations_key_local';
+function imgKey() { try { return localStorage.getItem(IMG_KEY) || ''; } catch (e) { return S.imgKey || ''; } }
+function showKeyState() { $('img-key-state').textContent = imgKey() ? '✓ 已儲存金鑰（清空欄位再點別處＝刪除）' : ''; }
+(() => {
+  const el = $('img-api-key');
+  el.value = imgKey();
+  showKeyState();
+  el.addEventListener('change', () => {
+    const v = el.value.trim();
+    S.imgKey = v;
+    try { v ? localStorage.setItem(IMG_KEY, v) : localStorage.removeItem(IMG_KEY); } catch (e) {}
+    showKeyState();
+  });
+})();
+function imgURL(prompt, w, h, seed) {
+  return `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=${w}&height=${h}&seed=${seed}&nologo=true`;
+}
+
+async function loadWithKey(img, url) {
+  const u = url.replace('https://image.pollinations.ai/prompt/', 'https://gen.pollinations.ai/image/') + '&model=flux&key=' + encodeURIComponent(imgKey());
+  try {
+    const r = await fetch(u);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const b = await r.blob();
+    if (!/^image\//.test(b.type)) throw new Error('不是圖片');
+    img.src = URL.createObjectURL(b);
+  } catch (e) { img.onerror(); }
+}
+
 function buildImageURL(panel, index, chunkSeed) {
   const p = stylePreset();
   const ch = (S.characters || []).find(c => c.name && c.name === panel.focusChar);
@@ -1337,12 +1438,19 @@ function buildImageURL(panel, index, chunkSeed) {
   const tall = panel.span === 'rowspan2';
   const w = wide ? 768 : tall ? 448 : 576, h = tall ? 704 : 432;
   // 同一角色固定種子，讓前後格外觀較一致；無主角的格用頁碼＋格號
-  const seed = ch ? hashSeed(S.title + '|' + ch.name) : hashSeed(S.title + '|' + chunkSeed + '|' + index);
-  return `https://image.pollinations.ai/prompt/${encodeURIComponent(parts)}?width=${w}&height=${h}&seed=${seed}&nologo=true`;
+  const again = panel.redraw ? '|r' + panel.redraw : ''; // 按過「重畫」就換種子
+  const seed = ch ? hashSeed(S.title + '|' + ch.name + again) : hashSeed(S.title + '|' + chunkSeed + '|' + index + again);
+  return imgURL(parts, w, h, seed);
 }
 
 // 依序載入圖片（同時最多 2 張，失敗重試 1 次，最後保留示意圖）
 const IMGQ = { q: [], busy: 0, max: 2 };
+function imgFailNote() {
+  const note = $('engine-note');
+  if (!note || note.textContent.includes('AI 圖片')) return;
+  note.classList.add('show');
+  note.textContent += (note.textContent ? '　' : '') + (imgKey() ? '⚠ 有 AI 圖片畫不出來：請確認繪圖金鑰是否正確、額度是否用完；先用示意圖代替。' : '⚠ 有 AI 圖片畫不出來：繪圖服務可能需要金鑰，可按「重新開始」到「🔑 AI 繪圖金鑰」填寫；先用示意圖代替。');
+}
 function pumpImgs() {
   while (IMGQ.busy < IMGQ.max && IMGQ.q.length) {
     const img = IMGQ.q.shift();
@@ -1354,13 +1462,14 @@ function pumpImgs() {
       IMGQ.busy--;
       const art = img.parentElement;
       if (ok) { img.classList.add('loaded'); art && art.classList.add('has-img'); }
-      else { const w = art && art.querySelector('.img-wait'); if (w) w.textContent = '示意圖（AI 繪圖暫不可用）'; img.remove(); }
+      else { const w = art && art.querySelector('.img-wait'); if (w) w.textContent = '示意圖（AI 繪圖暫不可用）'; img.remove(); imgFailNote(); }
       pumpImgs();
     };
     const attempt = () => {
       clearTimeout(timer);
       timer = setTimeout(() => img.onerror(), 90000);
-      img.src = img.dataset.src + (tries ? '&retry=' + tries : '');
+      const u = img.dataset.src + (tries ? '&retry=' + tries : '');
+      if (imgKey()) loadWithKey(img, u); else img.src = u;
     };
     img.onload = () => finish(true);
     img.onerror = () => { if (finished) return; if (tries++ < 1) setTimeout(attempt, 5000); else finish(false); };
@@ -1373,18 +1482,46 @@ function pumpImgs() {
 // ═══════════════════════════════════════════
 function renderCharSheet() {
   if (!S.characters.length) return;
-  const sheet = $('char-sheet');
-  sheet.classList.add('show');
-  const list = $('char-cards-list');
-  list.innerHTML = S.characters.map(c => `
-    <div class="char-card">
-      <strong>${c.name}</strong>
-      <div class="char-role">${c.role}</div>
-      ${c.appearance ? `<div>外觀：${c.appearance}</div>` : '<div style="color:#999">外觀：未設定（可在「補充人物說明」填寫，AI 繪圖會更一致）</div>'}
-      ${c.personality ? `<div>個性：${c.personality}</div>` : ''}
-      ${c.signature ? `<div>標誌：${c.signature}</div>` : ''}
-    </div>
-  `).join('');
+  $('char-sheet').classList.add('show');
+  $('char-cards-list').innerHTML = S.characters.map((c, i) => `<div class="char-card" id="char-card-${i}">${charCardHTML(c, i)}</div>`).join('');
+}
+function charCardHTML(c, i) {
+  return `
+      <strong>${esc(c.name)}</strong>
+      <div class="char-role">${esc(c.role)}</div>
+      ${c.appearance ? `<div>外觀：${esc(c.appearance)}</div>` : '<div style="color:#767676">外觀：未設定（按「編輯外觀」填寫，AI 繪圖會更一致）</div>'}
+      ${c.personality ? `<div>個性：${esc(c.personality)}</div>` : ''}
+      ${c.signature ? `<div>標誌：${esc(c.signature)}</div>` : ''}
+      <button type="button" class="char-btn" onclick="editChar(${i})">✏️ 編輯外觀</button>`;
+}
+function editChar(i) {
+  const c = S.characters[i], el = $('char-card-' + i);
+  if (!c || !el) return;
+  el.innerHTML = `
+      <strong>${esc(c.name)}</strong>
+      <div class="char-edit">
+        <label for="ce-zh-${i}">外觀（中文）</label>
+        <textarea id="ce-zh-${i}" placeholder="例：黑色長髮、紅色斗篷、背長劍">${esc(c.appearance || '')}</textarea>
+        <label for="ce-en-${i}">外觀（英文，選填；AI 繪圖優先用這欄）</label>
+        <textarea id="ce-en-${i}" placeholder="long black hair, red cloak, sword on back">${esc(c.appearanceEn || '')}</textarea>
+      </div>
+      <button type="button" class="char-btn main" onclick="saveChar(${i}, true)">儲存並重畫</button>
+      <button type="button" class="char-btn" onclick="saveChar(${i}, false)">只儲存</button>
+      <button type="button" class="char-btn" onclick="cancelChar(${i})">取消</button>`;
+}
+function cancelChar(i) { $('char-card-' + i).innerHTML = charCardHTML(S.characters[i], i); }
+function saveChar(i, redraw) {
+  const c = S.characters[i];
+  const zh = $('ce-zh-' + i).value.trim(), en = $('ce-en-' + i).value.trim();
+  // 只改中文、沒改英文時，舊英文已不符，清掉改由中文轉換
+  c.appearanceEn = zh !== (c.appearance || '') && en === (c.appearanceEn || '') ? '' : en;
+  c.appearance = zh;
+  cancelChar(i);
+  if (!redraw) { dlToast('✓ 已儲存，之後畫的格子會用新外觀', 2500); return; }
+  let n = 0;
+  S.chunks.forEach(ch => ((S.pages[ch.id] || {}).panels || []).forEach((p, k) => { if (p.focusChar === c.name) { rerenderPanel(ch.id, k); n++; } }));
+  if (coverHero() === c) renderCover();
+  dlToast(`✓ 已用新外觀重畫「${c.name}」的 ${n} 格` + (coverHero() === c ? '和封面' : ''), 3000);
 }
 
 // ═══════════════════════════════════════════
@@ -1406,7 +1543,7 @@ function buildCoverURL(hero) {
     'original character, no text, no title, no logo, no watermark',
   ].filter(Boolean).join(', ').slice(0, 700);
   const seed = hero ? hashSeed(S.title + '|' + hero.name) : hashSeed(S.title + '|cover');
-  return `https://image.pollinations.ai/prompt/${encodeURIComponent(parts)}?width=768&height=1024&seed=${seed}&nologo=true`;
+  return imgURL(parts, 768, 1024, seed);
 }
 function renderCover() {
   const container = $('episodes-container');
@@ -1488,15 +1625,70 @@ function replaceSkeleton(chunkId, epNum, pageNum, pageData) {
       <span><strong>P.${pageNum}</strong> ${pageData.pageTitle ? '— ' + esc(pageData.pageTitle) : ''}</span>
       <span class="mono" style="font-size:9px;">${esc(stylePreset().zh)} · ${S.color === 'color' ? '彩色' : '黑白'}${S.offline ? ' · 本機分鏡' : ''}</span>
       <button class="pg-dl" data-html2canvas-ignore onclick="event.stopPropagation(); downloadPagePNG(this.closest('.manga-page'), ${pageNum})" title="把這一頁存成 PNG 圖片">⬇ PNG</button>
+      <button class="pg-dl pg-redraw" data-html2canvas-ignore onclick="redrawPage(${chunkId})" title="分鏡和對白不變，整頁換新畫面">🎲 重畫本頁</button>
     </div>
     <div class="manga-grid ${layoutClass}">
       ${panels.map((p, i) => renderPanelHTML(p, i, S.color, S.style, chunkId)).join('')}
     </div>
     <div class="page-stamp">P.${pageNum}</div>
   `;
+  fitBubbles(wrap.querySelector('.manga-grid'));
   wrap.querySelectorAll('img.ai-img[data-src]').forEach(img => IMGQ.q.push(img));
   pumpImgs();
 }
+
+// 兩個對話框互相蓋住或超出格子時：改成上下排、縮小一點；還放不下就把那一排加高
+function fitBubbles(grid) {
+  if (!grid) return;
+  [...grid.children].forEach(panel => {
+    const bs = [...panel.querySelectorAll('.bubble')];
+    if (!bs.length || !panel.clientHeight) return;
+    const cap = panel.querySelector('.panel-caption');
+    const top0 = cap ? cap.offsetTop + cap.offsetHeight + 4 : 6;
+    const H = () => panel.clientHeight;
+    const hit = () => bs.some(b => b.offsetTop < top0 - 1 || b.offsetTop + b.offsetHeight > H()) ||
+      (bs[1] && bs[0].offsetTop + bs[0].offsetHeight > bs[1].offsetTop - 2 && bs[0].offsetLeft + bs[0].offsetWidth > bs[1].offsetLeft && bs[1].offsetLeft + bs[1].offsetWidth > bs[0].offsetLeft && bs[1].offsetTop + bs[1].offsetHeight > bs[0].offsetTop);
+    if (!hit()) return;
+    let need = 0;
+    const stack = () => {
+      let y = top0;
+      bs.forEach((b, i) => {
+        const right = i === 1;
+        b.classList.remove('tl', 'tr', 'bl', 'br'); b.classList.add(right ? 'tr' : 'tl');
+        b.style.maxWidth = '92%'; b.style.bottom = 'auto'; b.style.top = y + 'px';
+        y += b.offsetHeight + 7;
+      });
+      need = y;
+    };
+    stack();
+    if (need > H()) { bs.forEach(b => { b.style.fontSize = '9px'; }); stack(); }
+    if (need > H()) {
+      const rows = getComputedStyle(grid).gridTemplateRows.split(' ').map(parseFloat);
+      let y = parseFloat(getComputedStyle(grid).paddingTop) || 0;
+      const gap = parseFloat(getComputedStyle(grid).rowGap) || 0, at = panel.offsetTop - grid.offsetTop, at2 = panel.offsetTop;
+      const rel = panel.offsetParent === grid ? at2 : at;
+      let r = 0;
+      while (r < rows.length - 1 && rel >= y + rows[r] + gap - 2) { y += rows[r] + gap; r++; }
+      rows[r] += Math.ceil(need - H());
+      grid.style.gridTemplateRows = rows.map(v => v + 'px').join(' ');
+    }
+  });
+}
+function rerenderPanel(chunkId, index) {
+  const pd = S.pages[chunkId], wrap = $('page-wrap-' + chunkId);
+  const old = wrap && wrap.querySelectorAll('.manga-grid > .panel')[index];
+  if (!pd || !old) return;
+  old.outerHTML = renderPanelHTML(pd.panels[index], index, S.color, S.style, chunkId).trim();
+  const img = wrap.querySelectorAll('.manga-grid > .panel')[index].querySelector('img.ai-img[data-src]');
+  fitBubbles(wrap.querySelector('.manga-grid'));
+  if (img) { IMGQ.q.unshift(img); pumpImgs(); }
+}
+function redrawPanel(chunkId, index) {
+  const p = S.pages[chunkId].panels[index];
+  p.redraw = (p.redraw || 0) + 1;
+  rerenderPanel(chunkId, index);
+}
+function redrawPage(chunkId) { S.pages[chunkId].panels.forEach((p, k) => redrawPanel(chunkId, k)); }
 
 function markSkeletonError(chunkId, msg) {
   const wrap = $(`page-wrap-${chunkId}`);
@@ -1514,7 +1706,7 @@ function renderPanelHTML(panel, index, colorMode, style, seed) {
   const spanClass = panel.span === 'span2' ? 'span2' : panel.span === 'span3' ? 'span3' : panel.span === 'rowspan2' ? 'rowspan2' : '';
   const isColor = colorMode === 'color';
 
-  const artSvg = buildPanelArt(panel, index, seed, isColor, (STYLE_PRESETS[style] || {}).svg || 'japanese');
+  const artSvg = buildPanelArt(panel, index + (panel.redraw || 0) * 101, seed, isColor, (STYLE_PRESETS[style] || {}).svg || 'japanese');
   const imgHTML = S.art === 'ai'
     ? `<img class="ai-img" alt="${esc(panel.sceneDesc || '')}" data-src="${esc(buildImageURL(panel, index, seed))}"><span class="img-wait">AI 繪圖中…</span>`
     : '';
@@ -1524,11 +1716,14 @@ function renderPanelHTML(panel, index, colorMode, style, seed) {
 
   const dialoguesHTML = (panel.dialogues || []).slice(0,2).map((d, di) => {
     const pos = d.pos || (di === 0 ? 'tl' : 'br');
-    const typeClass = d.type === 'thought' ? ' thought' : '';
-    return `<div class="bubble ${pos}${typeClass}"><b>${esc(d.char)}</b>${esc(d.text)}</div>`;
+    const type = d.type === 'thought' || d.type === 'shout' ? d.type : '';
+    const name = d.char ? `<b>${esc(d.char)}</b>` : '';
+    return type
+      ? `<div class="bubble ${pos} ${type}">${bubbleShape(type, pos)}<div class="bubble-txt">${name}${esc(d.text)}</div></div>`
+      : `<div class="bubble ${pos}">${name}${esc(d.text)}</div>`;
   }).join('');
 
-  const sfxHTML = panel.sfx ? `<div class="sfx">${esc(panel.sfx)}</div>` : '';
+  const sfxHTML = panel.sfx ? sfxMarkup(panel) : '';
 
   return `
     <div class="panel ${spanClass}${panel.caption ? ' has-cap' : ''}" onclick="zoomPanel(this, ${index}, ${seed})">
@@ -1536,7 +1731,47 @@ function renderPanelHTML(panel, index, colorMode, style, seed) {
       ${captionHTML}
       ${dialoguesHTML}
       ${sfxHTML}
+      <div class="panel-tools" data-html2canvas-ignore><button type="button" class="panel-redraw" title="這一格換一張新畫面" aria-label="重畫這一格" onclick="event.stopPropagation(); redrawPanel(${seed}, ${index})">🎲</button></div>
     </div>`;
+}
+
+// 對話框外形：座標 0～100，拉伸到文字大小；線寬不跟著拉伸
+function bubbleShape(type, pos) {
+  const pts = [], f = v => v.toFixed(1);
+  // 超橢圓：比圓形更貼近方形文字區
+  const sq = a => { const c = Math.cos(a), q = Math.sin(a), k = Math.pow(Math.pow(Math.abs(c), 4) + Math.pow(Math.abs(q), 4), -0.25); return [k * c, k * q]; };
+  let d;
+  if (type === 'shout') {
+    const n = 18;
+    for (let i = 0; i < n * 2; i++) {
+      const [x, y] = sq(Math.PI * i / n), r = i % 2 ? 37 : (i % 4 ? 44 : 48.5);
+      pts.push(f(50 + r * x) + ' ' + f(50 + r * y));
+    }
+    d = 'M' + pts.join('L') + 'Z';
+  } else {
+    const n = 12, cy = /^b/.test(pos) ? 58 : 42; // 雲朵留一邊給小泡泡
+    for (let i = 0; i < n; i++) { const [x, y] = sq(2 * Math.PI * i / n); pts.push([50 + 43 * x, cy + 35 * y]); }
+    d = 'M' + f(pts[0][0]) + ' ' + f(pts[0][1]);
+    for (let i = 1; i <= n; i++) {
+      const p = pts[i - 1], t = pts[i % n], r = Math.hypot(t[0] - p[0], t[1] - p[1]) * 0.56;
+      d += `A${f(r)} ${f(r)} 0 0 1 ${f(t[0])} ${f(t[1])}`;
+    }
+  }
+  const st = 'fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"';
+  const x = /l$/.test(pos) ? 24 : 76, up = /^b/.test(pos);
+  const dots = type === 'thought' ? `<ellipse cx="${x}" cy="${up ? 12 : 88}" rx="4" ry="5" ${st}/><ellipse cx="${x + (x < 50 ? 7 : -7)}" cy="${up ? 4 : 96}" rx="2.2" ry="3" ${st}/>` : '';
+  return `<svg class="bubble-shape" width="100" height="100" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" ${st}/>${dots}</svg>`;
+}
+
+const SFX_COLOR = { '緊張':'#e65100', '憤怒':'#c62828', '震驚':'#f9a825', '恐懼':'#6a1b9a', '悲傷':'#1565c0', '喜悅':'#d81b60', '平靜':'#37474f' };
+function sfxMarkup(panel) {
+  const used = (panel.dialogues || []).slice(0, 2).map((d, i) => d.pos || (i ? 'br' : 'tl'));
+  const pos = ['br', 'tr', 'bl', 'tl'].find(p => !used.includes(p)) || 'bl';
+  const text = String(panel.sfx), len = [...text].reduce((n, c) => n + (c.charCodeAt(0) < 256 ? 0.6 : 1), 0);
+  const big = panel.span === 'span3' || panel.span === 'span2';
+  const loud = /緊張|憤怒|震驚/.test(panel.mood || '');
+  const size = Math.max(16, Math.min(big ? 58 : loud ? 38 : 30, (big ? 200 : 96) / Math.max(1, len)));
+  return `<div class="sfx ${pos}" style="font-size:${size.toFixed(0)}px;color:${SFX_COLOR[panel.mood] || '#c62828'}">${esc(text)}</div>`;
 }
 
 // ═══════════════════════════════════════════
@@ -1821,6 +2056,7 @@ function zoomPanel(el, index, seed) {
   const overlay = $('zoom-overlay');
   const img = $('zoom-img');
   img.innerHTML = el.outerHTML;
+  img.querySelectorAll('.panel-tools').forEach(x => x.remove());
   img.querySelector('.panel').style.cssText = 'width:500px;height:400px;cursor:default;';
   overlay.classList.add('show');
 }
