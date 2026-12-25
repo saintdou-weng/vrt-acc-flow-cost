@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<!-- 2026-12-25 手動加課：義大利語入門（照 english-starter.html 格式）。進度見 learn/_auto/PLAN.md -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>義大利語從零開始 · 職場生活實用</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1E2A3A;        /* 深夜藍 */
+  --gold:#C79A2A;       /* 金邊塔金 */
+  --gold-soft:#F3E7C8;
+  --paper:#FBFAF6;
+  --card:#FFFFFF;
+  --green:#2E7D5B;      /* 學會綠 */
+  --red:#B8452F;
+  --line:#E6E1D5;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Noto Sans TC',sans-serif;background:var(--paper);color:var(--ink);font-size:18px;line-height:1.6}
+.khmer{font-family:'Noto Sans Khmer','Noto Sans TC',sans-serif}
+header{background:var(--ink);color:#fff;padding:22px 18px 18px;position:relative;overflow:hidden}
+header::after{content:"Bonjour";position:absolute;right:-6px;top:-18px;font-family:Georgia,serif;font-size:70px;color:rgba(199,154,42,.14);letter-spacing:6px;pointer-events:none}
+header h1{font-size:24px;font-weight:900}
+header p{color:var(--gold);font-size:15px;margin-top:2px}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 90px}
+.progress-band{background:var(--gold-soft);border-radius:14px;padding:12px 16px;margin-bottom:16px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.progress-band b{color:var(--green);font-size:22px}
+/* 課程卡 */
+.lesson-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:transform .1s}
+.lesson-card:active{transform:scale(.98)}
+.lesson-num{font-family:Georgia,serif;font-size:30px;color:var(--gold);min-width:46px;text-align:center;font-weight:700}
+.lesson-card h3{font-size:19px;font-weight:700}
+.lesson-card small{color:#7A7466;font-size:14px}
+.lesson-done{margin-left:auto;font-size:14px;color:var(--green);white-space:nowrap}
+/* 片語卡 */
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.btn-back{background:none;border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:16px;font-family:inherit;color:var(--ink);cursor:pointer}
+.phrase{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin-bottom:14px}
+.phrase .km{font-family:Georgia,'Noto Sans TC',serif;font-size:28px;font-weight:700;line-height:1.5}
+.phrase .roman{font-size:16px;color:var(--gold);font-weight:700;margin-top:2px}
+.phrase .zh{font-size:20px;font-weight:700;margin-top:6px}
+.phrase .memo{background:var(--gold-soft);border-radius:10px;padding:8px 12px;margin-top:10px;font-size:16px}
+.phrase .memo b{color:var(--red)}
+.phrase .row{display:flex;gap:10px;margin-top:12px}
+.btn-say{flex:1;background:var(--ink);color:#fff;border:none;border-radius:12px;padding:12px;font-size:17px;font-family:inherit;cursor:pointer}
+.btn-learn{flex:1;background:#fff;border:2px solid var(--green);color:var(--green);border-radius:12px;padding:12px;font-size:17px;font-family:inherit;cursor:pointer;font-weight:700}
+.btn-learn.on{background:var(--green);color:#fff}
+.tts-hint{background:#FFF4E5;border-radius:12px;padding:12px 14px;font-size:15px;margin-bottom:14px;display:none}
+/* 測驗 */
+.btn-quiz{width:100%;background:var(--gold);color:var(--ink);border:none;border-radius:14px;padding:16px;font-size:19px;font-weight:900;font-family:inherit;cursor:pointer;margin-top:6px}
+.quiz-q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px;text-align:center}
+.quiz-q .ask{font-size:17px;color:#7A7466}
+.quiz-q .big{font-size:26px;font-weight:900;margin:10px 0 18px}
+.opt{display:block;width:100%;background:#fff;border:2px solid var(--line);border-radius:12px;padding:14px;font-size:19px;font-family:inherit;margin-bottom:10px;cursor:pointer;text-align:left}
+.opt .k{font-family:Georgia,serif;font-size:20px}
+.opt.right{border-color:var(--green);background:#EAF6EF}
+.opt.wrong{border-color:var(--red);background:#FBECE8}
+.quiz-result{text-align:center;padding:30px 10px}
+.quiz-result .score{font-size:52px;font-weight:900;color:var(--gold)}
+.hidden{display:none}
+footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:10px;text-align:center;font-size:14px;color:#7A7466}
+</style>
+</head>
+<body>
+<header>
+  <h1>義大利語從零開始</h1>
+  <p>先練發音 · 一天 5 句 · 打招呼、工廠、客戶都用得上</p>
+</header>
+
+<div class="wrap">
+  <div id="home">
+    <div class="progress-band"><span>已學會片語</span><span><b id="learnedCount">0</b> / <span id="totalCount">0</span> 句</span></div>
+    <div id="lessonList"></div>
+  </div>
+
+  <div id="lessonView" class="hidden">
+    <div class="topbar">
+      <button class="btn-back" onclick="goHome()">← 返回</button>
+      <h2 id="lessonTitle" style="font-size:20px"></h2>
+    </div>
+    <div class="tts-hint" id="ttsHint">📢 你的裝置沒有找到義大利語語音。可以先看<b>金色音標</b>和<b>記法</b>練習；想聽發音，可在手機設定的「文字轉語音」下載義大利語語音（Italiano）。</div>
+    <div id="phraseList"></div>
+    <button class="btn-quiz" onclick="startQuiz()">✏️ 小測驗（5 題）</button>
+  </div>
+
+  <div id="quizView" class="hidden">
+    <div class="topbar">
+      <button class="btn-back" onclick="openLesson(curLesson)">← 返回課程</button>
+      <h2 style="font-size:20px">小測驗</h2>
+    </div>
+    <div id="quizBody"></div>
+  </div>
+</div>
+
+<footer>每天練 5 句、大聲唸出來，Buon lavoro! 💪</footer>
+
+<script>
+const LESSONS=[
+ {t:"發音入門",s:"義大利語最有特色的 8 個音",p:[
+  ["Ciao / cena","/ˈtʃao/ /ˈtʃena/","你好／晚餐","ci、ce 唸「七」「切」；c 遇到 a、o、u 才唸「ㄎ」"],
+  ["Chi / che","/ki/ /ke/","誰／什麼","ch 一定唸ㄎ（ki、ke），h 不發音"],
+  ["gnocchi / bagno","/ˈɲɔkki/ /ˈbaɲɲo/","麵疙瘩／浴室","gn 像「ㄋㄧ」一起發，類似西語 ñ"],
+  ["famiglia / figlio","/faˈmiʎʎa/ /ˈfiʎʎo/","家庭／兒子","gli 像「利」輕輕帶過，舌面貼上顎"],
+  ["pizza / grazie","/ˈpittsa/ /ˈɡrattsje/","披薩／謝謝","zz 發類似「ㄘ」，雙子音要停頓拉長"],
+  ["spaghetti / sbaglio","/spaˈɡetti/ /ˈzbaʎʎo/","義大利麵／錯誤","雙子音（tt、gg、ll）要明顯停一下，不是單音"],
+  ["casa / rosso","/ˈkaza/ /ˈrosso/","房子／紅色","r 輕輕彈舌；母音只有 a e i o u 五個，每個都唸清楚"],
+  ["Buongiorno","/bwonˈdʒorno/","早安","重音多在倒數第二個音節；g 遇 i、e 唸「ㄐ」音"]
+ ]},
+ {t:"打招呼・自我介紹",s:"第一次見面就用得上",p:[
+  ["Buongiorno!","/bwonˈdʒorno/","早安／午安","白天見面都可用，較正式"],
+  ["Buonasera!","/bwonaˈsera/","晚上好","傍晚以後見面用"],
+  ["Piacere.","/pjaˈtʃere/","很高興認識你","初次見面常說"],
+  ["Mi chiamo Paul.","/mi ˈkjamo paul/","我叫 Paul","chiamo 的 ch 唸ㄎ"],
+  ["Sono taiwanese.","/ˈsono taiwaˈneːze/","我是台灣人","男女同形，不用改字尾"],
+  ["Lavoro in una fabbrica tessile.","/laˈvoro in ˈuna ˈfabbrika ˈtessile/","我在紡織廠工作","fabbrica＝工廠，tessile＝紡織"],
+  ["Come sta?","/ˈkome sta/","您好嗎？","對客戶、長輩用；朋友說 Come stai?"],
+  ["Arrivederci!","/arriveˈdertʃi/","再見","正式場合都適用；朋友間也說 Ciao"]
+ ]},
+ {t:"數字・價錢",s:"報數量、講金額不出錯",p:[
+  ["uno, due, tre","/ˈuno ˈdue tre/","一、二、三","due 的 u 與 e 分開唸"],
+  ["quattro, cinque, sei","/ˈkwattro ˈtʃinkwe ˈsɛi/","四、五、六","cinque 的 ci 唸「七」"],
+  ["sette, otto, nove, dieci","/ˈsɛtte ˈɔtto ˈnɔve ˈdjɛtʃi/","七、八、九、十","tt 雙子音停頓拉長"],
+  ["venti, trenta, cento","/ˈventi ˈtrɛnta ˈtʃɛnto/","二十、三十、一百","cento 的 c 唸「ㄑ」"],
+  ["cinquanta, sessanta","/tʃinˈkwanta sesˈsanta/","五十、六十","數字字尾 -anta＝十位數"],
+  ["mille, duemila","/ˈmille duɛˈmila/","一千、兩千","一千 mille；兩千起改用 -mila"],
+  ["Quanto costa?","/ˈkwanto ˈkɔsta/","這個多少錢？","買東西、問報價都能用"],
+  ["Venti euro, per favore.","/ˈventi ˈɛuro per faˈvore/","請付二十歐元","per favore＝請，非常常用"]
+ ]},
+ {t:"時間・日期",s:"排班、約會議、交期",p:[
+  ["Che ora è?","/ke ˈora ɛ/","現在幾點？","問整點時用；ora 的 h 不發音"],
+  ["Sono le otto.","/ˈsono le ˈɔtto/","現在八點","一點是 È l'una，其餘用複數 Sono le…"],
+  ["Alle nove e mezza.","/ˈalle ˈnɔve e ˈmɛddza/","九點半","mezza＝一半；e＝和／加"],
+  ["lunedì, martedì, mercoledì","/luneˈdi marteˈdi merkoleˈdi/","週一、週二、週三","星期名稱小寫開頭，重音在字尾"],
+  ["giovedì, venerdì, sabato","/dʒoveˈdi venerˈdi ˈsabato/","週四、週五、週六","giovedì 的 g 唸「ㄐ」"],
+  ["oggi, domani, ieri","/ˈɔddʒi doˈmani ˈjɛri/","今天、明天、昨天","oggi 的 gg 唸「ㄐ」並拉長"],
+  ["La consegna è venerdì.","/la konˈseɲɲa ɛ venerˈdi/","週五交貨","consegna＝交貨、交期"],
+  ["Alle quattordici.","/ˈalle kwatˈtordiʧi/","下午兩點（24 小時制）","正式排班常用 24 小時制"]
+ ]},
+ {t:"工廠現場",s:"巡線、交代工作",p:[
+  ["Dov'è la linea di produzione?","/doˈvɛ la ˈlinea di produtˈtsjone/","生產線在哪裡？","dov'è＝在哪裡"],
+  ["Controlli la qualità, per favore.","/konˈtrɔlli la kwaliˈta per faˈvore/","請檢查品質","controllare＝檢查"],
+  ["C'è un difetto.","/tʃɛ un diˈfɛtto/","有瑕疵","difetto＝瑕疵、缺陷"],
+  ["La macchina è ferma.","/la ˈmakkina ɛ ˈferma/","機器停了","ferma＝停止"],
+  ["Indossi la protezione.","/inˈdɔssi la protetˈtsjone/","請戴好防護","安全帽、口罩、耳塞都可說"],
+  ["Pulisca la zona di lavoro.","/puˈliska la ˈdzona di laˈvoro/","請清潔工作區","對上司或長輩用敬語形"],
+  ["Quanti pezzi al giorno?","/ˈkwanti ˈpɛttsi al ˈdʒorno/","一天幾件？","pezzo＝件、片"],
+  ["Va bene così.","/va ˈbɛne koˈzi/","這樣就可以了","確認品質或動作時用"]
+ ]},
+ {t:"開會",s:"主持、發言、確認",p:[
+  ["Cominciamo la riunione.","/komintʃaˈmo la rjuˈnjone/","我們開始開會","riunione＝會議"],
+  ["L'ordine del giorno è questo.","/ˈordine del ˈdʒorno ɛ ˈkwesto/","議程如下","ordine del giorno＝議程"],
+  ["Posso dire una cosa?","/ˈpɔsso ˈdire ˈuna ˈkɔza/","我可以說一句嗎？","要插話時使用"],
+  ["Sono d'accordo.","/ˈsono dakˈkordo/","我同意","不同意：Non sono d'accordo"],
+  ["Non ho capito bene.","/non ɔ kaˈpito ˈbɛne/","我沒完全聽懂","聽不懂時用，再請對方重複"],
+  ["Qual è la scadenza?","/kwal ɛ la skaˈdɛntsa/","期限是什麼時候？","scadenza＝截止日"],
+  ["Chi se ne occupa?","/ki se ne okˈkupa/","誰負責？","確認負責人"],
+  ["La riunione è finita. Grazie!","/la rjuˈnjone ɛ fiˈnita ˈgrattsje/","會議結束，謝謝大家","結束會議時用"]
+ ]},
+ {t:"Email・電話",s:"寫信、接電話的固定句",p:[
+  ["Gentile signor Rossi,","/dʒenˈtile siɲˈɲor ˈrossi/","敬愛的羅西先生：","正式信件開頭"],
+  ["In allegato trova il documento.","/in alleˈgato ˈtrɔva il dokuˈmento/","附件是文件","allegato＝附件"],
+  ["Resto in attesa di una Sua risposta.","/ˈrɛsto in atˈteza di ˈuna ˈsua risˈposta/","期待您的回覆","信件結尾常用"],
+  ["Cordiali saluti,","/korˈdjali saˈluti/","此致敬禮","相當於 Best regards"],
+  ["Pronto?","/ˈpronto/","喂？（接電話）","接電話第一句"],
+  ["Sono Paul della ditta VRT.","/ˈsono paul ˈdella ˈditta/","我是 VRT 公司的 Paul","ditta＝公司、商號"],
+  ["Può ripetere, per favore?","/pwɔ ripeˈtere per faˈvore/","可以再說一次嗎？","電話聽不清楚時用"],
+  ["La richiamo più tardi.","/la rikjaˈmo pju ˈtardi/","我晚點回電給您","richiamare＝回電"]
+ ]},
+ {t:"接待客戶・驗廠",s:"客戶來訪時最常說",p:[
+  ["Benvenuti nella nostra fabbrica!","/benveˈnuti ˈnɛlla ˈnɔstra ˈfabbrika/","歡迎來到我們工廠","benvenuti＝歡迎（多人）"],
+  ["Prego, da questa parte.","/ˈprɛgo da ˈkwesta ˈparte/","請，這邊走","引導客戶時用"],
+  ["Vuole un caffè?","/ˈvwɔle un kafˈfɛ/","您要喝咖啡嗎？","義大利人愛喝咖啡"],
+  ["Questo è il nostro campione.","/ˈkwesto ɛ il ˈnɔstro kamˈpjone/","這是我們的樣品","campione＝樣品"],
+  ["Il controllo qualità è molto rigoroso.","/il konˈtrɔllo kwaliˈta ɛ ˈmolto rigoˈrozo/","我們的品管很嚴格","rigoroso＝嚴格"],
+  ["Può fare delle domande.","/pwɔ ˈfare ˈdɛlle doˈmande/","您可以問問題","歡迎客戶提問"],
+  ["Ecco il certificato.","/ˈɛkko il tʃertifiˈkato/","這是證書","ecco＝這就是"],
+  ["Grazie per la visita!","/ˈgrattsje per la viˈzita/","謝謝您來訪","送客時用"]
+ ]},
+ {t:"救援句",s:"聽不懂也不慌",p:[
+  ["Non parlo italiano.","/non ˈparlo itaˈljano/","我不會說義大利語","先說明狀況"],
+  ["Parla inglese?","/ˈparla inˈgleze/","您會說英語嗎？","找得到英語溝通時用"],
+  ["Più piano, per favore.","/pju ˈpjano per faˈvore/","請說慢一點","piano＝慢、輕"],
+  ["Come si dice … in italiano?","/ˈkome si ˈditʃe in itaˈljano/","……義大利語怎麼說？","中間比手畫腳或指東西"],
+  ["Può scriverlo?","/pwɔ ˈskriverlo/","可以寫下來嗎？","聽不懂數字、地址時用"],
+  ["Scusi.","/ˈskuzi/","不好意思／打擾一下","問路、叫人都可用"],
+  ["Mi dispiace.","/mi disˈpjatʃe/","對不起","道歉時用"],
+  ["Nessun problema.","/nesˈsun proˈblɛma/","沒問題","口語常說 Tranquillo"]
+ ]}
+];
+
+let learned={}, curLesson=0;
+
+async function loadProgress(){
+  try{
+    if(window.storage?.get){const r=await window.storage.get('italian-starter-learned');if(r)learned=JSON.parse(r.value);}
+    else learned=JSON.parse(localStorage.getItem('italian_starter_learned')||'{}');
+  }catch(e){learned={};}
+  renderHome();
+}
+async function saveProgress(){
+  try{
+    localStorage.setItem('italian_starter_learned',JSON.stringify(learned));
+    if(window.storage?.set)await window.storage.set('italian-starter-learned',JSON.stringify(learned));
+  }catch(e){}
+}
+function key(li,pi){return li+'-'+pi}
+function totalPhrases(){return LESSONS.reduce((a,l)=>a+l.p.length,0)}
+function learnedInLesson(li){return LESSONS[li].p.filter((_,i)=>learned[key(li,i)]).length}
+
+function renderHome(){
+  document.getElementById('totalCount').textContent=totalPhrases();
+  document.getElementById('learnedCount').textContent=Object.values(learned).filter(Boolean).length;
+  const el=document.getElementById('lessonList');el.innerHTML='';
+  LESSONS.forEach((l,i)=>{
+    const d=document.createElement('div');d.className='lesson-card';d.onclick=()=>openLesson(i);
+    const done=learnedInLesson(i);
+    d.innerHTML=`<div class="lesson-num">${i+1}</div>
+      <div><h3>第 ${i+1} 課 · ${l.t}</h3><small>${l.s}</small></div>
+      <div class="lesson-done">${done===l.p.length?'✅ 完成':done+'/'+l.p.length}</div>`;
+    el.appendChild(d);
+  });
+}
+function show(id){['home','lessonView','quizView'].forEach(v=>document.getElementById(v).classList.toggle('hidden',v!==id));window.scrollTo(0,0);}
+function goHome(){renderHome();show('home');}
+
+function openLesson(i){
+  curLesson=i;
+  document.getElementById('lessonTitle').textContent=`第 ${i+1} 課 · ${LESSONS[i].t}`;
+  const el=document.getElementById('phraseList');el.innerHTML='';
+  LESSONS[i].p.forEach((ph,pi)=>{
+    const on=!!learned[key(i,pi)];
+    const d=document.createElement('div');d.className='phrase';
+    d.innerHTML=`<div class="km">${ph[0]}</div>
+      <div class="roman">${ph[1]}</div>
+      <div class="zh">${ph[2]}</div>
+      <div class="memo">💡 <b>記法：</b>${ph[3]}</div>
+      <div class="row">
+        <button class="btn-say" onclick="speak('${ph[0].replace(/'/g,"\\'")}')">🔊 聽發音</button>
+        <button class="btn-learn ${on?'on':''}" onclick="toggleLearn(${i},${pi},this)">${on?'✓ 學會了':'標記學會'}</button>
+      </div>`;
+    el.appendChild(d);
+  });
+  checkTTS();
+  show('lessonView');
+}
+function toggleLearn(li,pi,btn){
+  learned[key(li,pi)]=!learned[key(li,pi)];
+  btn.classList.toggle('on');btn.textContent=learned[key(li,pi)]?'✓ 學會了':'標記學會';
+  saveProgress();
+}
+let kmVoice=null;
+function findVoice(){
+  const vs=speechSynthesis.getVoices();
+  kmVoice=vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith('it-it'))||vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith('it'))||null;
+}
+function checkTTS(){
+  if(!('speechSynthesis' in window)){document.getElementById('ttsHint').style.display='block';return;}
+  findVoice();
+  document.getElementById('ttsHint').style.display=kmVoice?'none':'block';
+}
+if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=findVoice;}
+function speak(text){
+  if(!('speechSynthesis' in window))return;
+  findVoice();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='it-IT';u.rate=0.8;
+  if(kmVoice)u.voice=kmVoice;
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+
+/* ---- 測驗 ---- */
+let quiz=[],qi=0,score=0;
+function startQuiz(){
+  const pool=LESSONS[curLesson].p.slice();
+  quiz=shuffle(pool).slice(0,Math.min(5,pool.length));
+  qi=0;score=0;show('quizView');renderQ();
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function renderQ(){
+  const body=document.getElementById('quizBody');
+  if(qi>=quiz.length){
+    body.innerHTML=`<div class="quiz-result">
+      <div class="score">${score} / ${quiz.length}</div>
+      <p style="margin:10px 0 20px">${score===quiz.length?'太厲害了！全對 🎉':score>=3?'很不錯，再複習一下 👍':'沒關係，回去多聽幾次再來 💪'}</p>
+      <button class="btn-quiz" onclick="startQuiz()">再測一次</button>
+      <button class="btn-back" style="margin-top:10px;width:100%;padding:14px" onclick="openLesson(curLesson)">回課程</button>
+    </div>`;return;
+  }
+  const q=quiz[qi];
+  const others=shuffle(LESSONS[curLesson].p.filter(p=>p!==q)).slice(0,2);
+  const opts=shuffle([q,...others]);
+  body.innerHTML=`<div class="quiz-q">
+    <div class="ask">第 ${qi+1} 題／共 ${quiz.length} 題 — 「${q[2]}」的義大利語是？</div>
+    <div class="big">${q[2]}</div>
+    ${opts.map(o=>`<button class="opt" onclick="answer(this,${o===q})"><span class="k">${o[0]}</span><br><span style="color:#C79A2A">${o[1]}</span></button>`).join('')}
+  </div>`;
+}
+function answer(btn,ok){
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  btn.classList.add(ok?'right':'wrong');
+  if(ok)score++;
+  setTimeout(()=>{qi++;renderQ();},900);
+}
+
+loadProgress();
+</script>
+<script src="https://saintdou-weng.github.io/PSJERP/music.js?v=2.29" defer></script><!-- 2026-11-25 Paul：ACC Flow 也套用 ♪ 音樂＋🎨 調色盤／背景／3D 等設定（每個平台各自記住） -->
+</body>
+</html>

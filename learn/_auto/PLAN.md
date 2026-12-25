@@ -21,13 +21,13 @@
 - 下一個：9 AI 寫作：改稿與語氣 → 10 AI 做簡報 → 11 AI 整理 Excel 資料 → 12 工作自動化：例行報告範本 → 13 工作自動化：排程與通知 → 14 AI 安全與查證
 
 ## 企業營運（365 行學堂 biz/trades）
-- 已完成：#1 小型按摩店（2026-11-30）
-- 下一個：2 麵店 → 3 早餐店 → 4 洗衣店 → 5 美髮店 → 6 手搖飲 → 7 報關行 → 8 旅行社 → 9 小貨運 → 10 補習班 → 11 診所櫃台 → 12 民宿 → 13 汽車美容 → 14 便當店 → 15 機車行 → 16 花店 → 17 寵物美容 → 18 印刷店 → 19 水電行 → 20 小型建材行…
+- 已完成：#1 小型按摩店（2026-11-30）、#2 麵店（2026-12-25 手動加課）
+- 下一個：3 早餐店 → 4 洗衣店 → 5 美髮店 → 6 手搖飲 → 7 報關行 → 8 旅行社 → 9 小貨運 → 10 補習班 → 11 診所櫃台 → 12 民宿 → 13 汽車美容 → 14 便當店 → 15 機車行 → 16 花店 → 17 寵物美容 → 18 印刷店 → 19 水電行 → 20 小型建材行…
 
 ## 語言學習（modules/language-learning.html）
 - 既有：祖魯語、泰語、西班牙語、越南語、日語、馬來語、高棉語（入門＋30 天）
-- 已完成（自動）：英語（modules/languages/english-starter.html，9 課 72 句：發音、打招呼、數字、時間、工廠、開會、Email 電話、接待客戶、救援句）（2026-12-02）、法語（modules/languages/french-starter.html，9 課 72 句，同英語格式，TTS fr-FR）（2026-12-09）、德語（modules/languages/german-starter.html，9 課 72 句，TTS de-DE）（2026-12-16）、韓語（modules/languages/korean-starter.html，9 課 72 句，TTS ko-KR，音標欄用羅馬拼音）（2026-12-23）
-- 下一個：義大利語 → 葡萄牙語 → 阿拉伯語 → 俄語 → 印尼語 → 印地語 → 土耳其語 → 緬甸語
+- 已完成（自動）：英語（modules/languages/english-starter.html，9 課 72 句：發音、打招呼、數字、時間、工廠、開會、Email 電話、接待客戶、救援句）（2026-12-02）、法語（modules/languages/french-starter.html，9 課 72 句，同英語格式，TTS fr-FR）（2026-12-09）、德語（modules/languages/german-starter.html，9 課 72 句，TTS de-DE）（2026-12-16）、韓語（modules/languages/korean-starter.html，9 課 72 句，TTS ko-KR，音標欄用羅馬拼音）（2026-12-23）、義大利語（modules/languages/italian-starter.html，9 課 72 句，TTS it-IT）（2026-12-25 手動加課）
+- 下一個：葡萄牙語 → 阿拉伯語 → 俄語 → 印尼語 → 印地語 → 土耳其語 → 緬甸語
 
 ## 基礎學科（category general；series：basics-weekly，learn/apps/courses/series-basics-weekly.*，每週一科＝一課）
 - 既有整門課：歷史、世界地理、心算、統計、經濟學、記憶術；learning：會計、微積分、統計、經濟、國貿
