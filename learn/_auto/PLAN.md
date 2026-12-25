@@ -36,8 +36,8 @@
 
 ## 科技工程（category science）
 - 既有整門課：生物技術、物理、土木、室內設計、水電、電機、食品加工
-- 已完成（自動）：（無）
-- 下一個：電腦網路 → 程式設計入門 → 品質管理（QC 七大手法）→ 太陽能 → 物聯網 → 機械基礎 → 空調冷凍 → 資訊安全
+- 已完成（自動）：第 1 科 電腦網路（series：science-weekly，learn/apps/courses/series-science-weekly.*）（2026-12-25 手動加課）
+- 下一個：程式設計入門 → 品質管理（QC 七大手法）→ 太陽能 → 物聯網 → 機械基礎 → 空調冷凍 → 資訊安全
 
 ## 茶・咖啡・酒（category drinks；series：drinks-daily，learn/apps/courses/series-drinks-daily.*）
 - 既有整門課：茶、咖啡、酒

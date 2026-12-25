@@ -1743,6 +1743,16 @@ window.AC_CATALOG.push(...[
     "desc": {"zh": "基礎學科 · 連載中，已上架 4 科 · 數學代數、化學、物理、生物、地球科學、會計、邏輯 · 圖解、例題與小測驗。", "en": "基礎學科", "km": "基礎學科"},
     "links": [{"label": {"zh": "開課／續讀", "en": "Open / resume", "km": "Open / resume"}, "url": "apps/courses/series-basics-weekly.html"}],
     "search": "基礎學科 數學 代數 方程式 一元一次 化學 原子 化學式 化學反應 配平 酸鹼 pH 化學品安全 SDS 物理 生物 地球科學 會計 邏輯 每週一科"
+  },
+  {
+    "id": "series-science-weekly",
+    "group": "learning",
+    "category": "science",
+    "icon": "🔧",
+    "title": {"zh": "科技工程每週一科｜電腦網路到太陽能（連載中）", "en": "Tech & Engineering, One Subject a Week", "km": "Tech & Engineering, One Subject a Week"},
+    "desc": {"zh": "科技工程 · 連載中，已上架 1 科 · 電腦網路、程式設計、品質管理、太陽能、物聯網、機械基礎 · 圖解、例題與小測驗。", "en": "科技工程", "km": "科技工程"},
+    "links": [{"label": {"zh": "開課／續讀", "en": "Open / resume", "km": "Open / resume"}, "url": "apps/courses/series-science-weekly.html"}],
+    "search": "科技工程 電腦網路 IP 位址 路由器 交換器 DNS DHCP Wi-Fi 防火牆 程式設計 品質管理 太陽能 物聯網 機械 每週一科"
   }
 ]);
 
