@@ -654,6 +654,13 @@ input:focus, textarea:focus, select:focus { border-color: var(--ink); background
           <option value="20">最多 20 頁</option>
         </select>
         <div class="page-cap-note" id="page-cap-note"></div>
+        <label style="margin-top:16px;">每頁格數</label>
+        <div class="toggle-row" id="panels-toggle">
+          <button class="on" data-val="auto">自動</button>
+          <button data-val="3">3 格</button>
+          <button data-val="4">4 格</button>
+          <button data-val="6">6 格</button>
+        </div>
         <label style="margin-top:16px;">每格畫面</label>
         <div class="toggle-row" id="art-toggle">
           <button class="on" data-val="ai">AI 繪圖</button>
@@ -709,6 +716,7 @@ const S = {
   art: 'ai',         // 每格畫面 ai（Pollinations）| svg
   offline: false,    // AI 分鏡服務失敗後自動改用本機分鏡
   density: 'normal',
+  panelsPerPage: 'auto', // auto | 3 | 4 | 6
   title: '',
   rawText: '',
   extraNotes: '',
@@ -850,6 +858,7 @@ document.querySelectorAll('.toggle-row').forEach(row => {
       if (row.id === 'engine-toggle') S.engine = btn.dataset.val;
       if (row.id === 'art-toggle') S.art = btn.dataset.val;
       if (row.id === 'density-toggle') { S.density = btn.dataset.val; updateStats(); }
+      if (row.id === 'panels-toggle') S.panelsPerPage = btn.dataset.val;
     });
   });
 });
@@ -1076,7 +1085,7 @@ ${chunk.text}
 
 layoutType說明：
 A=2列×3行(各格normal) B=左寬右窄×2行 C=3列×2行 D=1列×3行 E=左窄右寬×2行
-根據故事節奏選最適合的版型。共生成6個panels，大小搭配要有韻律感。
+${S.panelsPerPage === 'auto' ? '根據故事節奏選最適合的版型。共生成6個panels' : '使用者指定每頁 ' + S.panelsPerPage + ' 格：共生成 ' + S.panelsPerPage + ' 個panels，layoutType 只能用 ' + (S.panelsPerPage === '3' ? 'D' : S.panelsPerPage === '4' ? 'B 或 E' : 'A 或 C')}，大小搭配要有韻律感。
 重點：人物外觀必須與固定設定一致，世界觀不得改變。`;
 
   const raw = await callAPI(prompt, 1000);
@@ -1218,12 +1227,24 @@ function localStoryboard(chunk, characters) {
   pushNarr(text.slice(last));
   if (!units.length) units.push({ kind: 'n', text: text.slice(0, 60) });
 
-  const N = units.length >= 6 ? 6 : units.length >= 4 ? 4 : Math.max(3, units.length);
+  const fixedN = parseInt(S.panelsPerPage, 10) || 0;
+  const N = fixedN || (units.length >= 6 ? 6 : units.length >= 4 ? 4 : Math.max(3, units.length));
+  // 指定格數多於內容時，把最長的旁白在逗號處拆開，讓每格都有內容
+  for (let guard = 0; units.length < N && guard < 12; guard++) {
+    let bi = -1, bl = 0;
+    units.forEach((u, k) => { if (u.kind === 'n' && u.text.length > bl && /[，,；;]/.test(u.text.slice(2, -2))) { bi = k; bl = u.text.length; } });
+    if (bi < 0) break;
+    const t = units[bi].text, mid = t.length / 2;
+    let cut = -1;
+    t.replace(/[，,；;]/g, (c, k) => { if (k > 1 && k < t.length - 2 && (cut < 0 || Math.abs(k - mid) < Math.abs(cut - mid))) cut = k; return c; });
+    units.splice(bi, 1, { kind: 'n', text: t.slice(0, cut + 1) }, { kind: 'n', text: t.slice(cut + 1) });
+  }
   const layoutType = N === 6 ? (chunk.pageNum % 2 ? 'A' : 'C') : N === 4 ? (chunk.pageNum % 2 ? 'B' : 'E') : 'D';
   const per = units.length / N;
   const panels = [];
   for (let i = 0; i < N; i++) {
-    const group = units.slice(Math.floor(i * per), Math.floor((i + 1) * per) || undefined);
+    const group = units.length >= N ? units.slice(Math.floor(i * per), i === N - 1 ? undefined : Math.floor((i + 1) * per)) : (units[i] ? [units[i]] : []);
+    const prevP = panels[i - 1];
     const narr = group.filter(u => u.kind === 'n').map(u => u.text).join('');
     const dias = group.filter(u => u.kind === 'd');
     const sfxU = group.find(u => u.kind === 's');
@@ -1236,11 +1257,12 @@ function localStoryboard(chunk, characters) {
     else if (mood === '震驚' || mood === '憤怒' || mood === '悲傷') cam = '特寫';
     else if (dias.length) cam = i % 3 === 2 ? '近景' : '中景';
     else cam = i % 2 ? '中景' : '遠景';
-    const focus = (dias[0] && dias[0].char) || names.find(n => all.includes(n)) || '';
+    const focus = (dias[0] && dias[0].char) || names.find(n => all.includes(n)) || (!all && prevP ? prevP.focusChar : '') || '';
+    if (!all && prevP) cam = '特寫'; // 沒有內容的格子＝前一格的反應特寫
     panels.push({
       id: i + 1,
       span: 'normal',
-      sceneDesc: (narr || all).slice(0, 40),
+      sceneDesc: (narr || all).slice(0, 40) || (prevP ? (focus ? focus + '的表情反應' : prevP.sceneDesc) : ''),
       cameraAngle: cam,
       caption: narr && dias.length ? narr.slice(0, 25) + (narr.length > 25 ? '…' : '') : (!dias.length ? narr.slice(0, 40) + (narr.length > 40 ? '…' : '') : ''),
       dialogues: dias.slice(0, 2).map((d, di) => ({ char: d.char, text: d.text.length > 40 ? d.text.slice(0, 39) + '…' : d.text, type: /^[（(].*[)）]$|心想|暗想/.test(d.text) ? 'thought' : (/[！!]{1,}$/.test(d.text) ? 'shout' : 'speech'), pos: di === 0 ? 'tl' : 'br' })),
