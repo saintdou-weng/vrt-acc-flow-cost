@@ -372,6 +372,10 @@ input:focus, textarea:focus, select:focus { border-color: var(--ink); background
 .layout-C { grid-template-columns: 1fr 1fr 1fr;   grid-template-rows: 200px 140px; }
 .layout-D { grid-template-columns: 1fr;           grid-template-rows: 180px 140px 140px; }
 .layout-E { grid-template-columns: 1fr 2fr;       grid-template-rows: 180px 180px; }
+/* 跨欄大格版型：F=上大橫格＋下 2 格（3 格）、G=上大橫格＋中 2 格＋下大橫格（4 格）、H=上大橫格＋中 3 格＋下寬窄 2 格（6 格） */
+.layout-F { grid-template-columns: 1fr 1fr;       grid-template-rows: 220px 170px; }
+.layout-G { grid-template-columns: 1fr 1fr;       grid-template-rows: 200px 150px 170px; }
+.layout-H { grid-template-columns: 1fr 1fr 1fr;   grid-template-rows: 200px 140px 150px; }
 
 /* Panel */
 .panel {
@@ -661,6 +665,11 @@ input:focus, textarea:focus, select:focus { border-color: var(--ink); background
           <button data-val="4">4 格</button>
           <button data-val="6">6 格</button>
         </div>
+        <label style="margin-top:16px;">跨欄大格</label>
+        <div class="toggle-row" id="bigpanel-toggle">
+          <button class="on" data-val="on">開（每隔一頁用大格開場）</button>
+          <button data-val="off">關</button>
+        </div>
         <label style="margin-top:16px;">每格畫面</label>
         <div class="toggle-row" id="art-toggle">
           <button class="on" data-val="ai">AI 繪圖</button>
@@ -717,6 +726,7 @@ const S = {
   offline: false,    // AI 分鏡服務失敗後自動改用本機分鏡
   density: 'normal',
   panelsPerPage: 'auto', // auto | 3 | 4 | 6
+  bigPanel: 'on',        // 跨欄大格版型 on | off
   title: '',
   rawText: '',
   extraNotes: '',
@@ -859,6 +869,7 @@ document.querySelectorAll('.toggle-row').forEach(row => {
       if (row.id === 'art-toggle') S.art = btn.dataset.val;
       if (row.id === 'density-toggle') { S.density = btn.dataset.val; updateStats(); }
       if (row.id === 'panels-toggle') S.panelsPerPage = btn.dataset.val;
+      if (row.id === 'bigpanel-toggle') S.bigPanel = btn.dataset.val;
     });
   });
 });
@@ -1084,8 +1095,8 @@ ${chunk.text}
 }
 
 layoutType說明：
-A=2列×3行(各格normal) B=左寬右窄×2行 C=3列×2行 D=1列×3行 E=左窄右寬×2行
-${S.panelsPerPage === 'auto' ? '根據故事節奏選最適合的版型。共生成6個panels' : '使用者指定每頁 ' + S.panelsPerPage + ' 格：共生成 ' + S.panelsPerPage + ' 個panels，layoutType 只能用 ' + (S.panelsPerPage === '3' ? 'D' : S.panelsPerPage === '4' ? 'B 或 E' : 'A 或 C')}，大小搭配要有韻律感。
+A=2列×3行(各格normal) B=左寬右窄×2行 C=3列×2行 D=1列×3行 E=左窄右寬×2行 F=2列：第1格span3大橫格＋下2格(共3格) G=2列：第1格span3＋中2格＋第4格span3(共4格) H=3列：第1格span3＋中3格＋第5格span2＋第6格(共6格)
+${S.panelsPerPage === 'auto' ? '根據故事節奏選最適合的版型。共生成6個panels' : '使用者指定每頁 ' + S.panelsPerPage + ' 格：共生成 ' + S.panelsPerPage + ' 個panels，layoutType 只能用 ' + (S.panelsPerPage === '3' ? 'D 或 F' : S.panelsPerPage === '4' ? 'B、E 或 G' : 'A、C 或 H')}，大小搭配要有韻律感。
 重點：人物外觀必須與固定設定一致，世界觀不得改變。`;
 
   const raw = await callAPI(prompt, 1000);
@@ -1239,7 +1250,11 @@ function localStoryboard(chunk, characters) {
     t.replace(/[，,；;]/g, (c, k) => { if (k > 1 && k < t.length - 2 && (cut < 0 || Math.abs(k - mid) < Math.abs(cut - mid))) cut = k; return c; });
     units.splice(bi, 1, { kind: 'n', text: t.slice(0, cut + 1) }, { kind: 'n', text: t.slice(cut + 1) });
   }
-  const layoutType = N === 6 ? (chunk.pageNum % 2 ? 'A' : 'C') : N === 4 ? (chunk.pageNum % 2 ? 'B' : 'E') : 'D';
+  // 開啟跨欄大格時，奇數頁（含第 1 頁）用大格開場版型
+  const big = S.bigPanel !== 'off' && chunk.pageNum % 2 === 1;
+  const layoutType = big ? (N === 6 ? 'H' : N === 4 ? 'G' : 'F')
+    : N === 6 ? (chunk.pageNum % 2 ? 'A' : 'C') : N === 4 ? (chunk.pageNum % 2 ? 'B' : 'E') : 'D';
+  const SPANS = { F: ['span3', 'normal', 'normal'], G: ['span3', 'normal', 'normal', 'span3'], H: ['span3', 'normal', 'normal', 'normal', 'span2', 'normal'] };
   const per = units.length / N;
   const panels = [];
   for (let i = 0; i < N; i++) {
@@ -1261,7 +1276,7 @@ function localStoryboard(chunk, characters) {
     if (!all && prevP) cam = '特寫'; // 沒有內容的格子＝前一格的反應特寫
     panels.push({
       id: i + 1,
-      span: 'normal',
+      span: (SPANS[layoutType] || [])[i] || 'normal',
       sceneDesc: (narr || all).slice(0, 40) || (prevP ? (focus ? focus + '的表情反應' : prevP.sceneDesc) : ''),
       cameraAngle: cam,
       caption: narr && dias.length ? narr.slice(0, 25) + (narr.length > 25 ? '…' : '') : (!dias.length ? narr.slice(0, 40) + (narr.length > 40 ? '…' : '') : ''),
