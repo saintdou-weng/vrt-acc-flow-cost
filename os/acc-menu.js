@@ -39,6 +39,7 @@
       ['🍵','茶・咖啡・酒','Tea · Coffee · Wine','../learn/index.html?view=learning&category=drinks','茶、咖啡、酒三門入門到專業課程']]},
     {id:'acc',icon:'👤',zh:'個人工具',en:'Personal Tools',color:'#9a713c',items:[
       ['👤','個人專用','Personal','../learn/index.html?view=personal','原有個人中心'],
+      ['📄','履歷表','Resume','https://claude.ai/artifact/V8zDYzGdABrWHfRtE9vKNj','中英文・只有本人登入才能開'],
       ['🧰','全部工具','All tools','../learn/index.html?view=personal&section=tools','個人專用工具'],
       ['⌨️','嘸蝦米','Boshiamy','../learn/apps/personal/boshiamy.html#boshiamy-study','輸入法練習'],
       ['📈','台股財報','TWSE','../modules/twse-stock-analyzer.html','財報研究'],
