@@ -1730,9 +1730,9 @@ window.AC_CATALOG.push(...[
     "category": "drinks",
     "icon": "🧋",
     "title": {"zh": "飲品研究室｜每五天認識一杯（連載中）", "en": "Drinks Lab, One Every Five Days", "km": "Drinks Lab, One Every Five Days"},
-    "desc": {"zh": "茶・咖啡・酒 · 連載中，已上架 8 杯 · 珍珠奶茶、冷萃咖啡、氣泡飲、清酒… · 由來、原料、做法比例、器具、品鑑、保存與安全。", "en": "茶・咖啡・酒", "km": "茶・咖啡・酒"},
+    "desc": {"zh": "茶・咖啡・酒 · 連載中，已上架 9 杯 · 珍珠奶茶、冷萃咖啡、氣泡飲、清酒、威士忌高球… · 由來、原料、做法比例、器具、品鑑、保存與安全。", "en": "茶・咖啡・酒", "km": "茶・咖啡・酒"},
     "links": [{"label": {"zh": "開課／續讀", "en": "Open / resume", "km": "Open / resume"}, "url": "apps/courses/series-drinks-daily.html"}],
-    "search": "飲品 珍珠奶茶 bubble tea 奶茶 咖啡 冷萃 cold brew 濃縮液 冰滴 氣泡飲 果汁 清酒 調飲 做法"
+    "search": "飲品 珍珠奶茶 bubble tea 奶茶 咖啡 冷萃 cold brew 濃縮液 冰滴 氣泡飲 果汁 清酒 威士忌 高球 highball 蘇打水 調飲 做法"
   },
   {
     "id": "series-basics-weekly",
