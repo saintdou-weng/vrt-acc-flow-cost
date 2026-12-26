@@ -1710,9 +1710,9 @@ window.AC_CATALOG.push(...[
     "category": "creative",
     "icon": "🤖",
     "title": {"zh": "AI 創作每日一課｜從提示詞到工作自動化（連載中）", "en": "AI Creation, One Lesson a Day", "km": "AI Creation, One Lesson a Day"},
-    "desc": {"zh": "AI 與創作 · 連載中，已上架 14 課 · 提示詞、AI 繪圖、影片、音樂、寫作、簡報、工作自動化 · 範例提示詞、練習與小測驗。", "en": "AI 與創作", "km": "AI 與創作"},
+    "desc": {"zh": "AI 與創作 · 連載中，已上架 15 課 · 提示詞、AI 繪圖、影片、音樂、寫作、簡報、工作自動化 · 範例提示詞、練習與小測驗。", "en": "AI 與創作", "km": "AI 與創作"},
     "links": [{"label": {"zh": "開課／續讀", "en": "Open / resume", "km": "Open / resume"}, "url": "apps/courses/series-ai-creative.html"}],
-    "search": "AI 創作 每日一課 提示詞 prompt 繪圖 風格 構圖 光線 三分法 景深 修圖 局部重繪 擴圖 角色一致性 影片 音樂 寫作 簡報 自動化"
+    "search": "AI 創作 每日一課 提示詞 prompt 繪圖 風格 構圖 光線 三分法 景深 修圖 局部重繪 擴圖 角色一致性 影片 音樂 寫作 簡報 自動化 翻譯 多語"
   },
   {
     "id": "series-classics-daily",
@@ -1750,9 +1750,9 @@ window.AC_CATALOG.push(...[
     "category": "science",
     "icon": "🔧",
     "title": {"zh": "科技工程每週一科｜電腦網路到太陽能（連載中）", "en": "Tech & Engineering, One Subject a Week", "km": "Tech & Engineering, One Subject a Week"},
-    "desc": {"zh": "科技工程 · 連載中，已上架 4 科 · 電腦網路、程式設計、品質管理、太陽能、物聯網、機械基礎 · 圖解、例題與小測驗。", "en": "科技工程", "km": "科技工程"},
+    "desc": {"zh": "科技工程 · 連載中，已上架 5 科 · 電腦網路、程式設計、品質管理、太陽能、物聯網、機械基礎 · 圖解、例題與小測驗。", "en": "科技工程", "km": "科技工程"},
     "links": [{"label": {"zh": "開課／續讀", "en": "Open / resume", "km": "Open / resume"}, "url": "apps/courses/series-science-weekly.html"}],
-    "search": "科技工程 電腦網路 IP 位址 路由器 交換器 DNS DHCP Wi-Fi 防火牆 程式設計 品質管理 太陽能 物聯網 機械 每週一科"
+    "search": "科技工程 電腦網路 IP 位址 路由器 交換器 DNS DHCP Wi-Fi 防火牆 程式設計 品質管理 太陽能 物聯網 IoT 感測器 LoRa 機械 每週一科"
   }
 ]);
 
