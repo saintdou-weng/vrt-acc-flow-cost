@@ -465,6 +465,7 @@ body{padding-bottom:40px}
     </div>
     <div class="card">
       <div class="ct"><span class="ct-icon">🧮</span>財務篩選</div>
+      <div class="source-line" id="watchInfo" style="margin:-4px 0 8px">觀察清單載入中…</div>
       <div class="toolbar">
         <input class="inp" id="q" placeholder="輸入代號或公司名稱" oninput="renderMainTable()">
         <select id="industryF" onchange="renderMainTable()"><option value="">全部產業</option></select>
@@ -524,6 +525,14 @@ const EP={
 };
 const STUDY_CODES=['1451','1467','1473','1460','1417','4439','4438','1477','4441','1476','2331','2332','2352','2353','2312','2376','2345','2382','2357','3231'];
 const STUDY_LABEL='20家研究池：10家成衣/紡織＋10家AI/科技（全部TWSE上市）';
+/* 2026-12-27 觀察清單改讀 data/twse-watchlist.json（依產業分類、每類 5～10 家），原 20 家研究池保留併入 */
+let WATCH_CODES=[...STUDY_CODES];const WATCH_SECTOR={};let WATCH_INFO='';
+const TWSE_IND={'01':'水泥工業','02':'食品工業','03':'塑膠工業','04':'紡織纖維','05':'電機機械','06':'電器電纜','08':'玻璃陶瓷','09':'造紙工業','10':'鋼鐵工業','11':'橡膠工業','12':'汽車工業','14':'建材營造','15':'航運業','16':'觀光餐旅','17':'金融保險業','18':'貿易百貨業','20':'其他','21':'化學工業','22':'生技醫療業','23':'油電燃氣業','24':'半導體業','25':'電腦及週邊設備業','26':'光電業','27':'通信網路業','28':'電子零組件業','29':'電子通路業','30':'資訊服務業','31':'其他電子業','35':'綠能環保','36':'數位雲端','37':'運動休閒','38':'居家生活'};
+function industryName(c,raw){if(WATCH_SECTOR[c])return WATCH_SECTOR[c];const v=String(raw||'').trim();return TWSE_IND[v.padStart(2,'0')]||v||'未分類'}
+async function applyWatchlist(){try{const wl=await loadWatchlist();let ns=0;for(const s of wl.sectors||[]){let k=0;for(const x of s.stocks||[]){const c=String(x.code||'').trim();if(/^\d{4}$/.test(c)){if(!WATCH_SECTOR[c])WATCH_SECTOR[c]=s.name;k++}}if(k)ns++}
+ const wc=Object.keys(WATCH_SECTOR);WATCH_CODES=[...new Set([...wc,...STUDY_CODES])];const extra=WATCH_CODES.length-wc.length;
+ WATCH_INFO=wc.length?`觀察清單 ${ns} 類 ${wc.length} 家（data/twse-watchlist.json${wl.updated?'，'+wl.updated:''}）${extra?`＋原研究池另 ${extra} 家`:''}，共 ${WATCH_CODES.length} 家`:`觀察清單讀不到，暫用 ${STUDY_LABEL}`}catch(e){WATCH_INFO=`觀察清單讀不到，暫用 ${STUDY_LABEL}`}
+ const el=$('watchInfo');if(el)el.textContent=WATCH_INFO}
 const INCOME_KEYS=['inc_ci','inc_basi','inc_bd','inc_fh','inc_ins','inc_mim'];
 const BS_KEYS=['bs_ci','bs_basi','bs_bd','bs_fh','bs_ins','bs_mim'];
 const G={raw:{},rows:[],byCode:{},diag:{},updated:null,selected:null,history:null,fromCache:false};
@@ -565,7 +574,7 @@ function gasJsonp(params,ms=45000){return new Promise((resolve,reject)=>{
  tm=setTimeout(()=>{cleanup();reject(new Error('GAS JSONP timeout '+ms+'ms'))},ms);document.head.appendChild(sc);
  })}
 async function fetchBundle(keys){
- const start=performance.now();const payload=await gasJsonp({mode:'bundle',keys:keys.join(','),codes:STUDY_CODES.join(',')},60000);
+ const start=performance.now();const payload=await gasJsonp({mode:'bundle',keys:keys.join(','),codes:WATCH_CODES.join(',')},60000);
  if(!payload||payload.ok!==true||!payload.data)throw new Error(payload&&payload.error?payload.error:'GAS bundle 回傳格式錯誤');
  const sd=payload.diag||{};for(const k of keys){const d=sd[k]||{};G.diag[k]={ok:!!d.ok,mode:d.ok?'GAS-JSONP':'FAIL',rows:d.rows||0,ms:d.ms||Math.round(performance.now()-start),url:BASE+EP[k],error:d.error||''}}
  return payload.data;
@@ -609,9 +618,9 @@ function financialScore(r){
 }
 function buildRows(){
  const basic=mapByCode(G.raw.basic), monthly=mapByCode(G.raw.monthly), income=combineLayout(INCOME_KEYS), bs=combineLayout(BS_KEYS), val=mapByCode(G.raw.valuation), price=mapByCode(G.raw.price);
- const codes=Object.keys(basic).filter(c=>/^\d{4}$/.test(c)&&STUDY_CODES.includes(c)); const rows=[];
+ const codes=Object.keys(basic).filter(c=>/^\d{4}$/.test(c)&&WATCH_CODES.includes(c)); const rows=[];
  for(const c of codes){const b=basic[c]||{},m=parseMonthly(monthly[c]),inc=parseIncome(income[c]),bal=parseBS(bs[c]); const rev=inc.revenue, gross=inc.gross, op=inc.op, net=inc.parent??inc.net;
-  const r={code:c,name:nameOf(b)||nameOf(monthly[c])||nameOf(income[c])||nameOf(price[c]),industry:String(first(b,['產業別','產業類別'])||'未分類'),monthly:m,inc,bal,
+  const r={code:c,name:nameOf(b)||nameOf(monthly[c])||nameOf(income[c])||nameOf(price[c]),industry:industryName(c,first(b,['產業別','產業類別'])),monthly:m,inc,bal,
    mRev:moneyYiFromK(m.rev),mYoY:m.yoy,ytdRev:moneyYiFromK(m.ytd),ytdYoY:m.ytdYoy,
    finRev:moneyYiFromK(rev),grossYi:moneyYiFromK(gross),opYi:moneyYiFromK(op),netYi:moneyYiFromK(net),gm:rev&&gross!=null?gross/rev*100:null,opm:rev&&op!=null?op/rev*100:null,nm:rev&&net!=null?net/rev*100:null,eps:inc.eps,
    assetsYi:moneyYiFromK(bal.ta),liabYi:moneyYiFromK(bal.tl),equityYi:moneyYiFromK(bal.eq),debt:bal.ta&&bal.tl!=null?bal.tl/bal.ta*100:null,current:bal.cl&&bal.ca!=null?bal.ca/bal.cl*100:null,
@@ -678,6 +687,7 @@ async function refreshOfficial(manual=false){
  }
  setStatus('loading','GAS 正在伺服器端抓 TWSE 官方資料');warn('');$('modeBadge').textContent='GAS→TWSE 更新中';$('modeBadge').className='data-badge warn';
  const keys=['basic','monthly',...INCOME_KEYS,...BS_KEYS,'valuation','price'];
+ await applyWatchlist();
  try{
    const out=await fetchBundle(keys);Object.assign(G.raw,out);const successful=keys.filter(k=>G.diag[k]?.ok).length;
    if((G.raw.basic||[]).length){buildRows();G.updated=new Date();G.fromCache=false;saveCache();renderAll();const state=successful===keys.length?'online':'partial';setStatus(state,`TWSE 官方端點 ${successful}/${keys.length} 成功`);$('modeBadge').textContent=`GAS JSONP ${successful}/${keys.length}`;$('modeBadge').className='data-badge '+(state==='online'?'ok':'warn');if(successful<keys.length)warn(`部分官方端點失敗（${successful}/${keys.length}成功）。已保留成功資料；缺失欄位顯示 —，請到「資料診斷」查看。`)}
@@ -721,7 +731,7 @@ async function loadIntel(){const body=$('intelBody'),badge=$('intelBadge');if(!b
 (function init(){
  const oldGas=normalizeGas(safeStore.getItem(OLD_GAS_KEY)||'');if(!safeStore.getItem(GAS_KEY)&&oldGas)safeStore.setItem(GAS_KEY,oldGas);$('gasUrl').value=getGas();renderSources();
  if(loadCache()){renderAll();setStatus('cache','先顯示快取，背景經 GAS 更新官方資料');$('modeBadge').textContent='快取→GAS更新中';$('modeBadge').className='data-badge warn'}
- refreshOfficial(false);loadIntel();
+ applyWatchlist();refreshOfficial(false);loadIntel();
 })();
 </script>
 <script src="https://saintdou-weng.github.io/PSJERP/music.js?v=2.29" defer></script><!-- 2026-11-25 Paul：ACC Flow 也套用 ♪ 音樂＋🎨 調色盤／背景／3D 等設定（每個平台各自記住） -->
