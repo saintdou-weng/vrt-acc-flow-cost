@@ -416,6 +416,7 @@ body{padding-bottom:40px}
 #detailBack{margin-bottom:10px}
 .hist-table{min-width:700px}
 .source-line{font-size:9px;color:var(--T3);margin-top:5px;line-height:1.5}
+.intel-body{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}@media(max-width:850px){.intel-body{grid-template-columns:1fr}}.intel-box{background:var(--BG1);border:1px solid rgba(184,135,12,.14);border-radius:9px;padding:10px;font-size:12px;line-height:1.7;min-width:0}.intel-box h4{margin:0 0 4px;font-size:12px;color:var(--G3)}.intel-big{font-size:20px;font-weight:900}.intel-row{display:flex;justify-content:space-between;gap:8px}.intel-row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.intel-old{grid-column:1/-1;background:#FFF9EA;border:1px solid rgba(184,135,12,.25);border-radius:9px;padding:10px;font-size:12px;line-height:1.7}
 .notice{font-size:11px;line-height:1.7;color:var(--T2);background:#FFF9EA;border:1px solid rgba(184,135,12,.18);padding:9px 11px;border-radius:8px;margin-bottom:11px}
 
 </style>
@@ -447,6 +448,11 @@ body{padding-bottom:40px}
 <main id="WRAP">
   <section id="tab-dash" class="page on">
     <div class="notice"><b>V2 改版原則：</b>只建立「上市（TWSE）」公司母體；財務分析只採 TWSE 官方月營收、財報與公開估值資料。任何官方欄位抓不到時顯示「—」，不以亂數、模擬基本面或第三方資料補值。</div>
+    <div class="card" id="intelCard">
+      <div class="fb" style="gap:8px;flex-wrap:wrap"><div class="ct" style="margin:0"><span class="ct-icon">📰</span>今日情報（打開頁面即時讀 TWSE）</div><div><span id="intelBadge" class="data-badge warn">讀取中</span> <button class="btn secondary" style="padding:4px 10px" onclick="loadIntel()">↻</button></div></div>
+      <div id="intelBody" class="intel-body"><div class="source-line">正在讀取大盤、三大法人與觀察清單…</div></div>
+      <div class="source-line" style="margin-top:6px">資料：TWSE 每日市場成交資訊（FMTQIK）、三大法人買賣金額（BFI82U）、上市個股日成交（STOCK_DAY_ALL）＋觀察清單 data/twse-watchlist.json。讀不到時改用 data/twse-intel.json 舊檔並標日期。僅供參考，不是投資建議。</div>
+    </div>
     <div class="card">
       <div class="ct"><span class="ct-icon">🌐</span>官方資料總覽</div>
       <div class="g5">
@@ -680,10 +686,42 @@ async function refreshOfficial(manual=false){
    const cached=loadCache();if(cached){renderAll();setStatus('cache','GAS/TWSE 失敗，顯示最近快取');$('modeBadge').textContent='舊快取（非即時）';$('modeBadge').className='data-badge warn';warn(`GAS/TWSE 更新失敗：${e.message}。目前顯示最近快取，沒有使用模擬資料。`)}else{setStatus('offline','GAS/TWSE 無法取得');$('modeBadge').textContent='無資料';$('modeBadge').className='data-badge err';warn(`GAS/TWSE 無法取得官方資料：${e.message}。請確認 GAS Web App 已部署為「任何人」可存取。`);renderDiag()}
  }
 }
+/* 2026-12-26 今日情報：頁面打開時自己讀 TWSE（大盤、三大法人、觀察清單產業強弱、漲跌前幾名、休市判斷），twse-intel.json 只當備援 */
+const INTEL={};
+function twToday(){const d=new Date(Date.now()+8*3600e3);return {ymd:d.toISOString().slice(0,10),dow:d.getUTCDay(),hm:d.getUTCHours()*60+d.getUTCMinutes()}}
+function rocYmd(v){const s=String(v||'').trim();let m=s.match(/^(\d{2,3})\/(\d{1,2})\/(\d{1,2})$/);if(m)return `${+m[1]+1911}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;m=s.replace(/\D/g,'');if(m.length===7)return `${+m.slice(0,3)+1911}-${m.slice(3,5)}-${m.slice(5,7)}`;if(m.length===8)return `${m.slice(0,4)}-${m.slice(4,6)}-${m.slice(6,8)}`;return ''}
+async function fetchJson(url,ms=15000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{signal:c.signal,cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
+function rwdRows(j){if(!j)return [];const t=(j.tables||[]).find(x=>x.data&&x.data.length)||j;const f=t.fields||[];return (t.data||[]).map(row=>Object.fromEntries(f.map((k,i)=>[String(k).trim(),row[i]])))}
+async function intelMarket(){ // 大盤：先 OpenAPI，再 www.twse.com.tw rwd
+ const tries=[async()=>{const a=await fetchJson(BASE+'/exchangeReport/FMTQIK');return a.map(o=>({date:rocYmd(o.Date),value:n(o.TradeValue),idx:n(o.TAIEX),chg:n(o.Change)}))},
+  async()=>rwdRows(await fetchJson('https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?response=json')).map(o=>({date:rocYmd(o['日期']),value:n(o['成交金額']),idx:n(o['發行量加權股價指數']),chg:n(o['漲跌點數'])}))];
+ for(const f of tries){try{const a=(await f()).filter(x=>x.date&&x.idx!=null);if(a.length)return a}catch(e){}}return null}
+async function intelFlows(){try{const a=rwdRows(await fetchJson('https://www.twse.com.tw/rwd/zh/fund/BFI82U?response=json'));if(!a.length)return null;const net={};for(const r of a){const ks=Object.keys(r);net[String(r['單位名稱']??r[ks[0]]).trim()]=n(r['買賣差額']??r[ks[3]])}return net}catch(e){return null}}
+async function loadWatchlist(){if(INTEL.wl)return INTEL.wl;try{INTEL.wl=await fetchJson('data/twse-watchlist.json?v='+Date.now())}catch(e){INTEL.wl={sectors:[]}}return INTEL.wl}
+async function intelPrices(codes){ // STOCK_DAY_ALL：先 OpenAPI 直讀，再經 GAS
+ try{const a=await fetchJson(BASE+'/exchangeReport/STOCK_DAY_ALL',20000);if(Array.isArray(a)&&a.length)return a}catch(e){}
+ try{return await fetchOfficial('price',codes)}catch(e){return null}}
+function intelFallbackHtml(j,why){if(!j||!j.market)return `<div class="intel-old">${esc(why)}；備援舊檔也讀不到。</div>`;const age=Math.round((Date.parse(twToday().ymd)-Date.parse(j.date))/864e5);const m=j.market;return `<div class="intel-old"><span class="data-badge ${age>3?'err':'warn'}">${age>3?'⚠ 已過期':'舊資料'}：${esc(j.date)}（${age} 天前）</span><div style="margin-top:6px">${esc(why)}，以下是備援舊檔：</div><div><b>加權指數</b> ${esc(m.index||'—')}　${esc(m.change||'')}</div><div><b>成交</b> ${esc(m.volume||'—')}</div><div><b>法人</b> ${esc(m.flows||'—')}</div></div>`}
+async function loadIntel(){const body=$('intelBody'),badge=$('intelBadge');if(!body)return;badge.className='data-badge warn';badge.textContent='讀取中';
+ const wl=await loadWatchlist();const codes=[...new Set((wl.sectors||[]).flatMap(s=>(s.stocks||[]).map(x=>x.code)))];
+ const [mk,fl,pr]=await Promise.all([intelMarket(),intelFlows(),intelPrices(codes)]);const T=twToday();const boxes=[];
+ if(mk&&mk.length){const L=mk[mk.length-1],P=mk[mk.length-2];const pc=L.chg!=null&&L.idx?L.chg/(L.idx-L.chg)*100:null;const isToday=L.date===T.ymd;
+  let st;if(isToday)st='今日已收盤';else if(T.dow===0||T.dow===6)st=`今日休市（週末），顯示 ${L.date} 收盤`;else if(T.hm<14*60)st=`今日尚未收盤（13:30 收盤、資料約 14:00 後更新），顯示 ${L.date}`;else st=`今日無收盤資料（可能休市或尚未更新），顯示 ${L.date}`;
+  const vchg=P&&P.value&&L.value?(L.value/P.value-1)*100:null;
+  boxes.push(`<div class="intel-box"><h4>📈 加權指數 · ${esc(L.date)}</h4><div class="intel-big ${colorCls(L.chg)}">${num(L.idx,2)}</div><div class="${colorCls(L.chg)}">${L.chg>0?'+':''}${num(L.chg,2)} 點（${pc==null?'—':(pc>0?'+':'')+num(pc,2)+'%'}）</div><div>成交金額 ${L.value==null?'—':num(L.value/1e8,0)+' 億元'}${vchg==null?'':`（較前日 ${vchg>0?'+':''}${num(vchg,1)}%）`}</div><div class="source-line">${esc(st)}</div></div>`);
+  badge.className='data-badge '+(isToday?'ok':'warn');badge.textContent=isToday?'即時 · 今日':'即時 · 最近交易日';}
+ if(fl){const pick=k=>{const key=Object.keys(fl).find(x=>x.includes(k));return key?fl[key]:null};const total=pick('合計'),fi=pick('外資及陸資'),it=pick('投信');const dAll=Object.entries(fl).filter(([k])=>k.startsWith('自營商'));const dPlain=dAll.filter(([k])=>k==='自營商');const dl=dPlain.length?dPlain:dAll;const dv=dl.length?dl.reduce((a,[,v])=>a+(v||0),0):null;const yi=v=>v==null?'—':`<span class="${colorCls(v)}">${v>0?'+':''}${num(v/1e8,2)} 億</span>`;
+  boxes.push(`<div class="intel-box"><h4>🏦 三大法人買賣超</h4><div class="intel-row"><span>外資及陸資</span>${yi(fi)}</div><div class="intel-row"><span>投信</span>${yi(it)}</div><div class="intel-row"><span>自營商</span>${yi(dv)}</div><div class="intel-row"><b>合計</b>${yi(total)}</div><div class="source-line">綠＝買超、紅＝賣超（與本頁漲跌同色）</div></div>`)}
+ if(pr&&pr.length){const by={};for(const r of pr)by[String(first(r,['Code','證券代號'])||'').trim()]=r;const sec=[],mv=[];
+  for(const s of wl.sectors||[]){const arr=[];for(const st of s.stocks||[]){const r=by[st.code];if(!r)continue;const c=n(first(r,['ClosingPrice','收盤價'])),ch=n(first(r,['Change','漲跌價差']));if(c==null||ch==null||c-ch<=0)continue;const p=ch/(c-ch)*100;arr.push(p);mv.push({code:st.code,name:st.name,close:c,p})}if(arr.length)sec.push({name:s.name,avg:arr.reduce((a,b)=>a+b,0)/arr.length})}
+  sec.sort((a,b)=>b.avg-a.avg);mv.sort((a,b)=>b.p-a.p);const sp=v=>`<span class="${colorCls(v)}">${v>0?'+':''}${num(v,2)}%</span>`;
+  if(sec.length)boxes.push(`<div class="intel-box"><h4>🏭 觀察清單產業強弱（${sec.length} 類）</h4>${sec.slice(0,3).map(x=>`<div class="intel-row"><span>${esc(x.name)}</span>${sp(x.avg)}</div>`).join('')}<div class="source-line">…</div>${sec.slice(-3).map(x=>`<div class="intel-row"><span>${esc(x.name)}</span>${sp(x.avg)}</div>`).join('')}<h4 style="margin-top:6px">漲幅前 3</h4>${mv.slice(0,3).map(x=>`<div class="intel-row"><span>${esc(x.code+' '+x.name)}</span>${sp(x.p)}</div>`).join('')}<h4 style="margin-top:6px">跌幅前 3</h4>${mv.slice(-3).reverse().map(x=>`<div class="intel-row"><span>${esc(x.code+' '+x.name)}</span>${sp(x.p)}</div>`).join('')}</div>`)}
+ if(!mk){let j=null;try{j=await fetchJson('data/twse-intel.json?v='+Date.now())}catch(e){}boxes.unshift(intelFallbackHtml(j,'即時大盤資料讀不到（TWSE 可能擋跨網域或連線失敗）'));badge.className='data-badge '+(boxes.length>1?'warn':'err');badge.textContent=boxes.length>1?'部分即時＋備援':'備援舊檔'}
+ body.innerHTML=boxes.join('')}
 (function init(){
  const oldGas=normalizeGas(safeStore.getItem(OLD_GAS_KEY)||'');if(!safeStore.getItem(GAS_KEY)&&oldGas)safeStore.setItem(GAS_KEY,oldGas);$('gasUrl').value=getGas();renderSources();
  if(loadCache()){renderAll();setStatus('cache','先顯示快取，背景經 GAS 更新官方資料');$('modeBadge').textContent='快取→GAS更新中';$('modeBadge').className='data-badge warn'}
- refreshOfficial(false);
+ refreshOfficial(false);loadIntel();
 })();
 </script>
 <script src="https://saintdou-weng.github.io/PSJERP/music.js?v=2.29" defer></script><!-- 2026-11-25 Paul：ACC Flow 也套用 ♪ 音樂＋🎨 調色盤／背景／3D 等設定（每個平台各自記住） -->
