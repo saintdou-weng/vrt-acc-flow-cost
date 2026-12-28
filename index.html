@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
-<head>
+<head><script src="shared/acc-entry-lock.js?v=20261228.1"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="description" content="PSJ WIP, finished goods and factory expense analytics">
@@ -873,10 +873,10 @@ function initEvents(){
 }
 function applyLaunchParams(){const q=new URLSearchParams(location.search),requestedTool=q.get('tool')||'';if(TOOL_MODULES[requestedTool]){ACTIVE_TOOL=requestedTool;PAGE='tool'}else{const requested=(q.get('module')||q.get('page')||'').toLowerCase(),aliases={factory:'expense',cost:'expense',finished:'fg',finishedgoods:'fg'};const page=aliases[requested]||requested;if(['overview','wip','fg','expense','time','cross','anomaly','history'].includes(page))PAGE=page}LAUNCH_PERIOD=q.get('period')||'';const gas=q.get('gas')||'';if(/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(?:\?|$)/.test(gas)){SETTINGS.gasUrl=canonicalGasUrl(gas);saveSettings()}}
 async function init(){loadSettings();loadSyncMeta();applyLaunchParams();initEvents();loading(true,'Loading…');await loadState();STATE=migrateState(STATE);const periods=allPeriods();ACTIVE_PERIOD=periods.includes(LAUNCH_PERIOD)?LAUNCH_PERIOD:(periods.slice(-1)[0]||'');loading(false);buildPeriodSelect();$$('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG));$$('[data-i]').forEach(el=>{const k=el.dataset.i;if(I18N[LANG][k])el.textContent=I18N[LANG][k]});render();if(SETTINGS.gasUrl){cloudStatus(SYNC.pending?(isOnline()?'dirty':'offline'):'syncing');setTimeout(()=>autoCloudSync(SYNC.pending?(SYNC.lastReason||'startup-reconcile'):'startup-reconcile',{showNotice:false}),450)}else checkCloud();SYNC.pollTimer=setInterval(()=>{if(document.visibilityState==='visible'&&SETTINGS.gasUrl&&!SYNC.inFlight)autoCloudSync('poll',{showNotice:false})},5*60*1000)}
-window.addEventListener('DOMContentLoaded',init);
-window.addEventListener('online',()=>{if(SETTINGS.gasUrl)setTimeout(()=>autoCloudSync(SYNC.pending?(SYNC.lastReason||'network-restored'):'network-restored',{showNotice:false}),120)});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SETTINGS.gasUrl&&isOnline())setTimeout(()=>autoCloudSync(SYNC.pending?(SYNC.lastReason||'resume'):'resume',{showNotice:false}),150)});
-window.addEventListener('pageshow',event=>{if(event.persisted&&SETTINGS.gasUrl&&isOnline())setTimeout(()=>autoCloudSync(SYNC.pending?(SYNC.lastReason||'pageshow'):'pageshow',{showNotice:false}),150)});
+window.addEventListener('DOMContentLoaded',()=>{if(window.ACCEntryLock)window.ACCEntryLock.ready.then(init);});
+window.addEventListener('online',()=>{if(window.ACCEntryLock?.authorized()&&SETTINGS.gasUrl)setTimeout(()=>autoCloudSync(SYNC.pending?(SYNC.lastReason||'network-restored'):'network-restored',{showNotice:false}),120)});
+document.addEventListener('visibilitychange',()=>{if(window.ACCEntryLock?.authorized()&&document.visibilityState==='visible'&&SETTINGS.gasUrl&&isOnline())setTimeout(()=>autoCloudSync(SYNC.pending?(SYNC.lastReason||'resume'):'resume',{showNotice:false}),150)});
+window.addEventListener('pageshow',event=>{if(window.ACCEntryLock?.authorized()&&event.persisted&&SETTINGS.gasUrl&&isOnline())setTimeout(()=>autoCloudSync(SYNC.pending?(SYNC.lastReason||'pageshow'):'pageshow',{showNotice:false}),150)});
 </script>
 <script>'use strict';
 /* 2026-11-06：會計三項（WIP／成品入庫／製造費用）改在 VRT ERP（PSJERP）› 財務 顯示。
