@@ -17,8 +17,8 @@
 - 備註：既有整門課已有道德經、莊子、易經、佛學、道教，連載以「一句一課」短課為主，不重複整門課。
 
 ## AI 與創作（series：ai-creative）
-- 已完成：第 1 課 提示詞入門：五個要素（2026-11-30）、第 2 課 提示詞進階：給範例、分步驟、要它先問你（2026-12-02）、第 3 課 AI 繪圖入門：畫面描述公式（2026-12-08）、第 4 課 AI 繪圖：風格、構圖、光線（2026-12-10）、第 5 課 AI 繪圖：修圖與一致性（2026-12-16）、第 6 課 AI 影片：一句話到 5 秒鏡頭（2026-12-24）、第 7 課 AI 音樂（12-25 手動加課）、第 8 課 AI 寫作：大綱到初稿（12-25）、第 9～14 課 改稿語氣、做簡報、整理 Excel、例行報告範本、排程通知、AI 安全與查證（12-25）、第 15 課 AI 翻譯與多語溝通（2026-12-26）
-- 下一個：16 AI 做圖表與儀表板 → AI 會議紀錄 → AI 客服與 FAQ
+- 已完成：第 1 課 提示詞入門：五個要素（2026-11-30）、第 2 課 提示詞進階：給範例、分步驟、要它先問你（2026-12-02）、第 3 課 AI 繪圖入門：畫面描述公式（2026-12-08）、第 4 課 AI 繪圖：風格、構圖、光線（2026-12-10）、第 5 課 AI 繪圖：修圖與一致性（2026-12-16）、第 6 課 AI 影片：一句話到 5 秒鏡頭（2026-12-24）、第 7 課 AI 音樂（12-25 手動加課）、第 8 課 AI 寫作：大綱到初稿（12-25）、第 9～14 課 改稿語氣、做簡報、整理 Excel、例行報告範本、排程通知、AI 安全與查證（12-25）、第 15 課 AI 翻譯與多語溝通（2026-12-26）、第 16 課 AI 做圖表與儀表板（2026-12-30）
+- 下一個：17 AI 會議紀錄 → AI 客服與 FAQ
 
 ## 企業營運（365 行學堂 biz/trades）
 - 已完成：#1 小型按摩店（2026-11-30）、#2 麵店、#3 早餐店、#4 洗衣店（2026-12-25 手動加課）、#5 美髮店（2026-12-26 使用者要求續做）
@@ -26,8 +26,8 @@
 
 ## 語言學習（modules/language-learning.html）
 - 既有：祖魯語、泰語、西班牙語、越南語、日語、馬來語、高棉語（入門＋30 天）
-- 已完成（自動）：英語（modules/languages/english-starter.html，9 課 72 句：發音、打招呼、數字、時間、工廠、開會、Email 電話、接待客戶、救援句）（2026-12-02）、法語（modules/languages/french-starter.html，9 課 72 句，同英語格式，TTS fr-FR）（2026-12-09）、德語（modules/languages/german-starter.html，9 課 72 句，TTS de-DE）（2026-12-16）、韓語（modules/languages/korean-starter.html，9 課 72 句，TTS ko-KR，音標欄用羅馬拼音）（2026-12-23）、義大利語（modules/languages/italian-starter.html，9 課 72 句，TTS it-IT）（2026-12-25 手動加課）、葡萄牙語（portuguese-starter.html，巴西，TTS pt-BR）（2026-12-25 手動加課）
-- 下一個： 阿拉伯語 → 俄語 → 印尼語 → 印地語 → 土耳其語 → 緬甸語
+- 已完成（自動）：英語（modules/languages/english-starter.html，9 課 72 句：發音、打招呼、數字、時間、工廠、開會、Email 電話、接待客戶、救援句）（2026-12-02）、法語（modules/languages/french-starter.html，9 課 72 句，同英語格式，TTS fr-FR）（2026-12-09）、德語（modules/languages/german-starter.html，9 課 72 句，TTS de-DE）（2026-12-16）、韓語（modules/languages/korean-starter.html，9 課 72 句，TTS ko-KR，音標欄用羅馬拼音）（2026-12-23）、義大利語（modules/languages/italian-starter.html，9 課 72 句，TTS it-IT）（2026-12-25 手動加課）、葡萄牙語（portuguese-starter.html，巴西，TTS pt-BR）（2026-12-25 手動加課）、阿拉伯語（arabic-starter.html，9 課 72 句，TTS ar-SA，RTL）（2026-12-30）
+- 下一個： 俄語 → 印尼語 → 印地語 → 土耳其語 → 緬甸語
 
 ## 基礎學科（category general；series：basics-weekly，learn/apps/courses/series-basics-weekly.*，每週一科＝一課）
 - 既有整門課：歷史、世界地理、心算、統計、經濟學、記憶術；learning：會計、微積分、統計、經濟、國貿

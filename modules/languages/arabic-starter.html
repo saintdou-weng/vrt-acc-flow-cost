@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<!-- 2026-12-30 自動加課：阿拉伯語入門（照 portuguese-starter.html 格式）。進度見 learn/_auto/PLAN.md -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>阿拉伯語從零開始 · 職場生活實用</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1E2A3A;        /* 深夜藍 */
+  --gold:#C79A2A;       /* 金邊塔金 */
+  --gold-soft:#F3E7C8;
+  --paper:#FBFAF6;
+  --card:#FFFFFF;
+  --green:#2E7D5B;      /* 學會綠 */
+  --red:#B8452F;
+  --line:#E6E1D5;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Noto Sans TC',sans-serif;background:var(--paper);color:var(--ink);font-size:18px;line-height:1.6}
+.khmer{font-family:'Noto Sans Khmer','Noto Sans TC',sans-serif}
+header{background:var(--ink);color:#fff;padding:22px 18px 18px;position:relative;overflow:hidden}
+header::after{content:"مرحبا";position:absolute;right:-6px;top:-18px;font-family:Georgia,serif;font-size:70px;color:rgba(199,154,42,.14);letter-spacing:6px;pointer-events:none}
+header h1{font-size:24px;font-weight:900}
+header p{color:var(--gold);font-size:15px;margin-top:2px}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 90px}
+.progress-band{background:var(--gold-soft);border-radius:14px;padding:12px 16px;margin-bottom:16px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.progress-band b{color:var(--green);font-size:22px}
+/* 課程卡 */
+.lesson-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:transform .1s}
+.lesson-card:active{transform:scale(.98)}
+.lesson-num{font-family:Georgia,serif;font-size:30px;color:var(--gold);min-width:46px;text-align:center;font-weight:700}
+.lesson-card h3{font-size:19px;font-weight:700}
+.lesson-card small{color:#7A7466;font-size:14px}
+.lesson-done{margin-left:auto;font-size:14px;color:var(--green);white-space:nowrap}
+/* 片語卡 */
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.btn-back{background:none;border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:16px;font-family:inherit;color:var(--ink);cursor:pointer}
+.phrase{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin-bottom:14px}
+.phrase .km{text-align:right;font-family:Georgia,'Noto Sans TC',serif;font-size:28px;font-weight:700;line-height:1.5}
+.phrase .roman{font-size:16px;color:var(--gold);font-weight:700;margin-top:2px}
+.phrase .zh{font-size:20px;font-weight:700;margin-top:6px}
+.phrase .memo{background:var(--gold-soft);border-radius:10px;padding:8px 12px;margin-top:10px;font-size:16px}
+.phrase .memo b{color:var(--red)}
+.phrase .row{display:flex;gap:10px;margin-top:12px}
+.btn-say{flex:1;background:var(--ink);color:#fff;border:none;border-radius:12px;padding:12px;font-size:17px;font-family:inherit;cursor:pointer}
+.btn-learn{flex:1;background:#fff;border:2px solid var(--green);color:var(--green);border-radius:12px;padding:12px;font-size:17px;font-family:inherit;cursor:pointer;font-weight:700}
+.btn-learn.on{background:var(--green);color:#fff}
+.tts-hint{background:#FFF4E5;border-radius:12px;padding:12px 14px;font-size:15px;margin-bottom:14px;display:none}
+/* 測驗 */
+.btn-quiz{width:100%;background:var(--gold);color:var(--ink);border:none;border-radius:14px;padding:16px;font-size:19px;font-weight:900;font-family:inherit;cursor:pointer;margin-top:6px}
+.quiz-q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px;text-align:center}
+.quiz-q .ask{font-size:17px;color:#7A7466}
+.quiz-q .big{font-size:26px;font-weight:900;margin:10px 0 18px}
+.opt{display:block;width:100%;background:#fff;border:2px solid var(--line);border-radius:12px;padding:14px;font-size:19px;font-family:inherit;margin-bottom:10px;cursor:pointer;text-align:left}
+.opt .k{font-family:Georgia,serif;font-size:20px}
+.opt.right{border-color:var(--green);background:#EAF6EF}
+.opt.wrong{border-color:var(--red);background:#FBECE8}
+.quiz-result{text-align:center;padding:30px 10px}
+.quiz-result .score{font-size:52px;font-weight:900;color:var(--gold)}
+.hidden{display:none}
+footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:10px;text-align:center;font-size:14px;color:#7A7466}
+</style>
+</head>
+<body>
+<header>
+  <h1>阿拉伯語從零開始</h1>
+  <p>先練發音 · 一天 5 句 · 打招呼、工廠、客戶都用得上</p>
+</header>
+
+<div class="wrap">
+  <div id="home">
+    <div class="progress-band"><span>已學會片語</span><span><b id="learnedCount">0</b> / <span id="totalCount">0</span> 句</span></div>
+    <div id="lessonList"></div>
+  </div>
+
+  <div id="lessonView" class="hidden">
+    <div class="topbar">
+      <button class="btn-back" onclick="goHome()">← 返回</button>
+      <h2 id="lessonTitle" style="font-size:20px"></h2>
+    </div>
+    <div class="tts-hint" id="ttsHint">📢 你的裝置沒有找到阿拉伯語語音。可以先看<b>金色音標</b>和<b>記法</b>練習；想聽發音，可在手機設定的「文字轉語音」下載阿拉伯語語音（العربية）。</div>
+    <div id="phraseList"></div>
+    <button class="btn-quiz" onclick="startQuiz()">✏️ 小測驗（5 題）</button>
+  </div>
+
+  <div id="quizView" class="hidden">
+    <div class="topbar">
+      <button class="btn-back" onclick="openLesson(curLesson)">← 返回課程</button>
+      <h2 style="font-size:20px">小測驗</h2>
+    </div>
+    <div id="quizBody"></div>
+  </div>
+</div>
+
+<footer>每天練 5 句、大聲唸出來，Biʿawn Allāh! 💪</footer>
+
+<script>
+const LESSONS=[
+ {t:"發音入門",s:"阿拉伯語由右往左寫，先認 8 個關鍵音",p:[
+  ["ب ت ث","bā' tā' thā'","b、t、th 三個字母","同一個字形，靠點的位置與數量分辨：1 點在下＝b，2 點在上＝t，3 點在上＝th"],
+  ["ح / خ","ḥā' / khā'","喉嚨深處的 h／像「ㄏ」帶摩擦","ḥ 像用力呵氣；kh 像清嗓子"],
+  ["ع","ʿayn","喉部收緊的特殊音","沒有中文對應，先模仿聲音，從喉嚨壓出來"],
+  ["ص / ض / ط","ṣād / ḍād / ṭā'","加重的 s／d／t","嘴巴後縮、聲音厚重，是「強調音」"],
+  ["ق","qāf","舌根碰軟顎的 k","比一般 k 更後面，口語常變成喉塞音"],
+  ["ا و ي","alif wāw yā'","長母音 ā、ū、ī","這三個字母兼當長母音，要拉長唸"],
+  ["َ ُ ِ","fatḥa ḍamma kasra","短母音 a、u、i","短母音是字母上下的小符號，一般文章常省略不寫"],
+  ["من اليمين إلى اليسار","min al-yamīn ilā al-yasār","由右往左","書寫從右到左；數字例外，仍由左往右"]
+ ]},
+ {t:"打招呼・自我介紹",s:"第一次見面就用得上",p:[
+  ["السلام عليكم","as-salāmu ʿalaykum","願你平安（你好）","最通用的問候；回答：وعليكم السلام（wa ʿalaykumu s-salām）"],
+  ["صباح الخير","ṣabāḥ al-khayr","早安","回應：صباح النور（ṣabāḥ an-nūr）"],
+  ["مساء الخير","masā' al-khayr","晚安（傍晚見面時）","傍晚、晚上見面都可用"],
+  ["اسمي بول","ismī Būl","我的名字是 Paul","ismī＝我的名字，後面接你的名字"],
+  ["أنا من تايوان","anā min Tāyuwān","我來自台灣","anā＝我，min＝來自"],
+  ["أعمل في مصنع نسيج","aʿmalu fī maṣnaʿ nasīj","我在紡織廠工作","maṣnaʿ＝工廠，nasīj＝紡織品"],
+  ["تشرفنا","tasharrafnā","很榮幸認識您","第一次見面後說"],
+  ["كيف حالك؟","kayfa ḥāluka","你好嗎？","對女性說 ḥāluki；回答：الحمد لله（al-ḥamdu li-llāh）"]
+ ]},
+ {t:"數字・價錢",s:"報數量、講金額不出錯",p:[
+  ["١ ٢ ٣","wāḥid, ithnān, thalātha","一、二、三","阿拉伯數字寫法：١ ٢ ٣"],
+  ["٤ ٥ ٦","arbaʿa, khamsa, sitta","四、五、六","四是 ٤，五是 ٥（圓點像 0），六是 ٦"],
+  ["٧ ٨ ٩ ١٠","sabʿa, thamāniya, tisʿa, ʿashara","七、八、九、十","十寫作 ١٠，由左往右讀"],
+  ["عشرون، ثلاثون","ʿishrūn, thalāthūn","二十、三十","整十位多以 -ūn 結尾"],
+  ["مئة","mi'a","一百","寫成 مئة 或 مائة"],
+  ["ألف","alf","一千","兩千是 ألفان（alfān）"],
+  ["بكم هذا؟","bikam hādhā","這個多少錢？","買東西、問報價都能用"],
+  ["من فضلك","min faḍlika","請","對女性說 min faḍliki"]
+ ]},
+ {t:"時間・日期",s:"排班、約會議、交期",p:[
+  ["كم الساعة؟","kam as-sāʿa","現在幾點？","sāʿa＝小時、鐘點"],
+  ["الساعة الثامنة","as-sāʿa ath-thāmina","八點","用序數：第八個小時"],
+  ["الأحد، الاثنين","al-aḥad, al-ithnayn","週日、週一","阿拉伯地區的一週常從週日開始"],
+  ["الثلاثاء، الأربعاء","ath-thulāthā', al-arbiʿā'","週二、週三","字根與數字「三、四」相同"],
+  ["الخميس","al-khamīs","週四","字根與 khamsa（五）相同，意思是「第五天」"],
+  ["الجمعة","al-jumʿa","週五（聚禮日）","許多阿拉伯國家週五休息"],
+  ["اليوم، غدًا، أمس","al-yawm, ghadan, ams","今天、明天、昨天","排班與交期必用"],
+  ["التسليم يوم الخميس","at-taslīm yawm al-khamīs","週四交貨","taslīm＝交貨"]
+ ]},
+ {t:"工廠現場",s:"巡線、交代工作",p:[
+  ["أين خط الإنتاج؟","ayna khaṭṭ al-intāj","生產線在哪裡？","ayna＝在哪裡"],
+  ["افحص الجودة من فضلك","ifḥaṣ al-jawda min faḍlika","請檢查品質","jawda＝品質"],
+  ["هناك عيب","hunāka ʿayb","有瑕疵","ʿayb＝缺點、瑕疵"],
+  ["الآلة متوقفة","al-āla mutawaqqifa","機器停了","āla＝機器"],
+  ["ارتدِ معدات الوقاية","irtadi miʿaddāt al-wiqāya","請穿戴防護裝備","wiqāya＝防護"],
+  ["نظّف منطقة العمل","naẓẓif minṭaqat al-ʿamal","請清潔工作區","minṭaqa＝區域"],
+  ["كم قطعة في اليوم؟","kam qiṭʿa fī al-yawm","一天幾件？","qiṭʿa＝一件、零件"],
+  ["هذا جيد","hādhā jayyid","這樣可以","確認品質時用"]
+ ]},
+ {t:"開會",s:"主持、發言、確認",p:[
+  ["لنبدأ الاجتماع","li-nabda' al-ijtimāʿ","我們開始開會","ijtimāʿ＝會議"],
+  ["جدول الأعمال هو هذا","jadwal al-aʿmāl huwa hādhā","議程如下","jadwal al-aʿmāl＝議程"],
+  ["هل يمكنني أن أتكلم؟","hal yumkinuni an atakallam","我可以發言嗎？","要插話時使用"],
+  ["أوافق","uwāfiq","我同意","不同意：لا أوافق（lā uwāfiq）"],
+  ["لم أفهم جيدًا","lam afham jayyidan","我沒完全聽懂","請對方再說一次"],
+  ["ما هو الموعد النهائي؟","mā huwa al-mawʿid an-nihā'ī","最後期限是什麼時候？","mawʿid＝約定時間、期限"],
+  ["من المسؤول؟","man al-mas'ūl","誰負責？","確認負責人"],
+  ["انتهى الاجتماع، شكرًا","intahā al-ijtimāʿ, shukran","會議結束，謝謝","結束會議時用"]
+ ]},
+ {t:"Email・電話",s:"寫信、接電話的固定句",p:[
+  ["السيد المحترم،","as-sayyid al-muḥtaram","敬愛的先生：","正式信件開頭"],
+  ["مرفق الملف","murfaq al-malaff","附上檔案","murfaq＝附件"],
+  ["بانتظار ردكم","bi-intiẓār raddikum","期待您的回覆","信件結尾常用"],
+  ["مع أطيب التحيات","maʿa aṭyab at-taḥiyyāt","謹致問候","相當於 Best regards"],
+  ["ألو؟","allō","喂？（接電話）","接電話第一句"],
+  ["معك بول من شركة VRT","maʿaka Būl min sharikat VRT","我是 VRT 公司的 Paul","sharika＝公司"],
+  ["هل يمكنك أن تكرر؟","hal yumkinuka an tukarrir","可以再說一次嗎？","電話聽不清楚時用"],
+  ["سأتصل بك لاحقًا","sa-attaṣil bika lāḥiqan","我晚點打給您","lāḥiqan＝之後"]
+ ]},
+ {t:"接待客戶・驗廠",s:"客戶來訪時最常說",p:[
+  ["أهلًا وسهلًا بكم في مصنعنا","ahlan wa sahlan bikum fī maṣnaʿinā","歡迎來到我們工廠","ahlan wa sahlan＝歡迎"],
+  ["تفضلوا من هنا","tafaḍḍalū min hunā","請這邊走","tafaḍḍal＝請（邀請）"],
+  ["هل تريد قهوة أو شايًا؟","hal turīd qahwa aw shāyan","要喝咖啡或茶嗎？","阿拉伯地區重視待客，奉茶或咖啡是禮貌"],
+  ["هذه عيّنتنا","hādhihi ʿayyinatunā","這是我們的樣品","ʿayyina＝樣品"],
+  ["رقابة الجودة لدينا صارمة","riqābat al-jawda ladaynā ṣārima","我們的品管很嚴格","ṣārima＝嚴格"],
+  ["تفضل بالسؤال","tafaḍḍal bi-s-su'āl","請提問","歡迎客戶提問"],
+  ["هذه هي الشهادة","hādhihi hiya ash-shahāda","這是證書","shahāda＝證書"],
+  ["شكرًا على زيارتكم","shukran ʿalā ziyāratikum","謝謝您來訪","送客時用"]
+ ]},
+ {t:"救援句",s:"聽不懂也不慌",p:[
+  ["لا أتكلم العربية","lā atakallam al-ʿarabiyya","我不會說阿拉伯語","先說明狀況"],
+  ["هل تتكلم الإنجليزية؟","hal tatakallam al-injlīziyya","你會說英語嗎？","找得到英語溝通時用"],
+  ["ببطء من فضلك","bi-buṭ' min faḍlika","請說慢一點","buṭ'＝慢"],
+  ["كيف تقول … بالعربية؟","kayfa taqūl … bi-l-ʿarabiyya","……阿拉伯語怎麼說？","中間可指東西或比手畫腳"],
+  ["هل يمكنك أن تكتب؟","hal yumkinuka an taktub","可以寫下來嗎？","聽不懂數字、地址時用"],
+  ["عفوًا","ʿafwan","不好意思／不客氣","借過、請求注意都可用"],
+  ["آسف","āsif","對不起","女性說 āsifa"],
+  ["لا مشكلة","lā mushkila","沒問題","口語常用"]
+ ]}
+];
+
+let learned={}, curLesson=0;
+
+async function loadProgress(){
+  try{
+    if(window.storage?.get){const r=await window.storage.get('arabic-starter-learned');if(r)learned=JSON.parse(r.value);}
+    else learned=JSON.parse(localStorage.getItem('arabic_starter_learned')||'{}');
+  }catch(e){learned={};}
+  renderHome();
+}
+async function saveProgress(){
+  try{
+    localStorage.setItem('arabic_starter_learned',JSON.stringify(learned));
+    if(window.storage?.set)await window.storage.set('arabic-starter-learned',JSON.stringify(learned));
+  }catch(e){}
+}
+function key(li,pi){return li+'-'+pi}
+function totalPhrases(){return LESSONS.reduce((a,l)=>a+l.p.length,0)}
+function learnedInLesson(li){return LESSONS[li].p.filter((_,i)=>learned[key(li,i)]).length}
+
+function renderHome(){
+  document.getElementById('totalCount').textContent=totalPhrases();
+  document.getElementById('learnedCount').textContent=Object.values(learned).filter(Boolean).length;
+  const el=document.getElementById('lessonList');el.innerHTML='';
+  LESSONS.forEach((l,i)=>{
+    const d=document.createElement('div');d.className='lesson-card';d.onclick=()=>openLesson(i);
+    const done=learnedInLesson(i);
+    d.innerHTML=`<div class="lesson-num">${i+1}</div>
+      <div><h3>第 ${i+1} 課 · ${l.t}</h3><small>${l.s}</small></div>
+      <div class="lesson-done">${done===l.p.length?'✅ 完成':done+'/'+l.p.length}</div>`;
+    el.appendChild(d);
+  });
+}
+function show(id){['home','lessonView','quizView'].forEach(v=>document.getElementById(v).classList.toggle('hidden',v!==id));window.scrollTo(0,0);}
+function goHome(){renderHome();show('home');}
+
+function openLesson(i){
+  curLesson=i;
+  document.getElementById('lessonTitle').textContent=`第 ${i+1} 課 · ${LESSONS[i].t}`;
+  const el=document.getElementById('phraseList');el.innerHTML='';
+  LESSONS[i].p.forEach((ph,pi)=>{
+    const on=!!learned[key(i,pi)];
+    const d=document.createElement('div');d.className='phrase';
+    d.innerHTML=`<div class="km" dir="rtl" lang="ar">${ph[0]}</div>
+      <div class="roman">${ph[1]}</div>
+      <div class="zh">${ph[2]}</div>
+      <div class="memo">💡 <b>記法：</b>${ph[3]}</div>
+      <div class="row">
+        <button class="btn-say" onclick="speak('${ph[0].replace(/'/g,"\\'")}')">🔊 聽發音</button>
+        <button class="btn-learn ${on?'on':''}" onclick="toggleLearn(${i},${pi},this)">${on?'✓ 學會了':'標記學會'}</button>
+      </div>`;
+    el.appendChild(d);
+  });
+  checkTTS();
+  show('lessonView');
+}
+function toggleLearn(li,pi,btn){
+  learned[key(li,pi)]=!learned[key(li,pi)];
+  btn.classList.toggle('on');btn.textContent=learned[key(li,pi)]?'✓ 學會了':'標記學會';
+  saveProgress();
+}
+let kmVoice=null;
+function findVoice(){
+  const vs=speechSynthesis.getVoices();
+  kmVoice=vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith('ar-sa'))||vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith('ar'))||null;
+}
+function checkTTS(){
+  if(!('speechSynthesis' in window)){document.getElementById('ttsHint').style.display='block';return;}
+  findVoice();
+  document.getElementById('ttsHint').style.display=kmVoice?'none':'block';
+}
+if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=findVoice;}
+function speak(text){
+  if(!('speechSynthesis' in window))return;
+  findVoice();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='ar-SA';u.rate=0.8;
+  if(kmVoice)u.voice=kmVoice;
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+
+/* ---- 測驗 ---- */
+let quiz=[],qi=0,score=0;
+function startQuiz(){
+  const pool=LESSONS[curLesson].p.slice();
+  quiz=shuffle(pool).slice(0,Math.min(5,pool.length));
+  qi=0;score=0;show('quizView');renderQ();
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function renderQ(){
+  const body=document.getElementById('quizBody');
+  if(qi>=quiz.length){
+    body.innerHTML=`<div class="quiz-result">
+      <div class="score">${score} / ${quiz.length}</div>
+      <p style="margin:10px 0 20px">${score===quiz.length?'太厲害了！全對 🎉':score>=3?'很不錯，再複習一下 👍':'沒關係，回去多聽幾次再來 💪'}</p>
+      <button class="btn-quiz" onclick="startQuiz()">再測一次</button>
+      <button class="btn-back" style="margin-top:10px;width:100%;padding:14px" onclick="openLesson(curLesson)">回課程</button>
+    </div>`;return;
+  }
+  const q=quiz[qi];
+  const others=shuffle(LESSONS[curLesson].p.filter(p=>p!==q)).slice(0,2);
+  const opts=shuffle([q,...others]);
+  body.innerHTML=`<div class="quiz-q">
+    <div class="ask">第 ${qi+1} 題／共 ${quiz.length} 題 — 「${q[2]}」的阿拉伯語是？</div>
+    <div class="big">${q[2]}</div>
+    ${opts.map(o=>`<button class="opt" onclick="answer(this,${o===q})"><span class="k">${o[0]}</span><br><span style="color:#C79A2A">${o[1]}</span></button>`).join('')}
+  </div>`;
+}
+function answer(btn,ok){
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  btn.classList.add(ok?'right':'wrong');
+  if(ok)score++;
+  setTimeout(()=>{qi++;renderQ();},900);
+}
+
+loadProgress();
+</script>
+<script src="https://saintdou-weng.github.io/PSJERP/music.js?v=2.29" defer></script><!-- 2026-11-25 Paul：ACC Flow 也套用 ♪ 音樂＋🎨 調色盤／背景／3D 等設定（每個平台各自記住） -->
+</body>
+</html>
