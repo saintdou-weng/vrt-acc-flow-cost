@@ -1710,7 +1710,7 @@ window.AC_CATALOG.push(...[
     "category": "creative",
     "icon": "🤖",
     "title": {"zh": "AI 創作每日一課｜從提示詞到工作自動化（連載中）", "en": "AI Creation, One Lesson a Day", "km": "AI Creation, One Lesson a Day"},
-    "desc": {"zh": "AI 與創作 · 連載中，已上架 16 課 · 提示詞、AI 繪圖、影片、音樂、寫作、簡報、工作自動化 · 範例提示詞、練習與小測驗。", "en": "AI 與創作", "km": "AI 與創作"},
+    "desc": {"zh": "AI 與創作 · 連載中，已上架 17 課 · 提示詞、AI 繪圖、影片、音樂、寫作、簡報、工作自動化 · 範例提示詞、練習與小測驗。", "en": "AI 與創作", "km": "AI 與創作"},
     "links": [{"label": {"zh": "開課／續讀", "en": "Open / resume", "km": "Open / resume"}, "url": "apps/courses/series-ai-creative.html"}],
     "search": "AI 創作 每日一課 提示詞 prompt 繪圖 風格 構圖 光線 三分法 景深 修圖 局部重繪 擴圖 角色一致性 影片 音樂 寫作 簡報 自動化 翻譯 多語 圖表 儀表板"
   },
@@ -1720,9 +1720,9 @@ window.AC_CATALOG.push(...[
     "category": "classics",
     "icon": "📜",
     "title": {"zh": "古書每日一課｜一句經典，用在今天（連載中）", "en": "Classics, One Line a Day", "km": "Classics, One Line a Day"},
-    "desc": {"zh": "古書與傳統文化 · 連載中，已上架 16 課 · 論語、孟子、道德經、孫子兵法、易經、三字經、菜根譚、史記故事 · 原文、白話、職場例子與小測驗。", "en": "古書與傳統文化", "km": "古書與傳統文化"},
+    "desc": {"zh": "古書與傳統文化 · 連載中，已上架 17 課 · 論語、孟子、道德經、孫子兵法、易經、三字經、菜根譚、史記故事 · 原文、白話、職場例子與小測驗。", "en": "古書與傳統文化", "km": "古書與傳統文化"},
     "links": [{"label": {"zh": "開課／續讀", "en": "Open / resume", "km": "Open / resume"}, "url": "apps/courses/series-classics-daily.html"}],
-    "search": "古書 每日一課 論語 學而 吾日三省吾身 曾子 己所不欲 勿施於人 恕 子貢 道德經 上善若水 老子 不爭 孫子兵法 謀攻 知彼知己 百戰不殆 天行健 自強不息 厚德載物 人之初 性本善 修身齊家 上兵伐謀 不戰而屈人之兵 中庸 博學 菜根譚 莊子 庖丁解牛 史記 完璧歸趙 負荊請罪 三人行 必有我師 孟子 魚與熊掌 取捨 捨生取義 述而 易經 三字經 大學 中庸 菜根譚 莊子 史記 經典"
+    "search": "古書 每日一課 論語 學而 吾日三省吾身 曾子 己所不欲 勿施於人 恕 子貢 道德經 上善若水 老子 不爭 孫子兵法 謀攻 知彼知己 百戰不殆 天行健 自強不息 厚德載物 人之初 性本善 修身齊家 上兵伐謀 不戰而屈人之兵 中庸 博學 菜根譚 莊子 庖丁解牛 史記 完璧歸趙 負荊請罪 三人行 必有我師 孟子 魚與熊掌 取捨 知足不辱 知止不殆 老子 第四十四章 捨生取義 述而 易經 三字經 大學 中庸 菜根譚 莊子 史記 經典"
   },
   {
     "id": "series-drinks-daily",
@@ -1740,9 +1740,9 @@ window.AC_CATALOG.push(...[
     "category": "general",
     "icon": "📐",
     "title": {"zh": "基礎學科每週一科｜數理化生到會計（連載中）", "en": "Basics, One Subject a Week", "km": "Basics, One Subject a Week"},
-    "desc": {"zh": "基礎學科 · 連載中，已上架 7 科 · 數學代數、化學、物理、生物、地球科學、會計、邏輯 · 圖解、例題與小測驗。", "en": "基礎學科", "km": "基礎學科"},
+    "desc": {"zh": "基礎學科 · 連載中，已上架 8 科 · 數學代數、化學、物理、生物、地球科學、會計、邏輯、公民與法律 · 圖解、例題與小測驗。", "en": "基礎學科", "km": "基礎學科"},
     "links": [{"label": {"zh": "開課／續讀", "en": "Open / resume", "km": "Open / resume"}, "url": "apps/courses/series-basics-weekly.html"}],
-    "search": "基礎學科 數學 代數 方程式 一元一次 化學 原子 化學式 化學反應 配平 酸鹼 pH 化學品安全 SDS 物理 生物 地球科學 會計 邏輯 每週一科"
+    "search": "基礎學科 數學 代數 方程式 一元一次 化學 原子 化學式 化學反應 配平 酸鹼 pH 化學品安全 SDS 物理 生物 地球科學 會計 邏輯 公民 法律 契約 權利 義務 每週一科"
   },
   {
     "id": "series-science-weekly",
