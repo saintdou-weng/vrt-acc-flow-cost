@@ -25,6 +25,7 @@ window.AC_CATALOG = [
  ],
  "search": "無蝦米 嘸蝦米 部首 速打 注音 拼音 拆碼 Google"
 },
+ {"id":"personal-yigo-study","group":"personal","icon":"☯","title":{"zh":"圖易・棋道｜易經與圍棋","en":"Yigo · I Ching & Go","km":"图易・棋道 | I Ching & Go"},"desc":{"zh":"從零學習：八卦、六十四卦、注音圖解與圍棋互動棋盤；保存進度，可安裝離線版。","en":"Beginner I Ching diagrams and interactive Go lessons (Traditional Chinese); progress saved on this device.","km":"I Ching និង Go សម្រាប់អ្នកចាប់ផ្តើម (ភាសាចិនបុរាណ)"},"links":[{"label":{"zh":"開始學習","en":"Open","km":"បើក"},"url":"apps/personal/yigo/index.html"},{"label":{"zh":"易經","en":"I Ching","km":"I Ching"},"url":"apps/personal/yigo/index.html#yi"},{"label":{"zh":"圍棋","en":"Go","km":"Go"},"url":"apps/personal/yigo/index.html#go"}],"search":"圖易 棋道 易經 周易 八卦 六十四卦 陰陽 注音 圍棋 棋藝 Go I Ching weiqi"},
  {
   "id": "personal-palm-study",
   "group": "personal",
